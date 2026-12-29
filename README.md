@@ -68,6 +68,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
+Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle Rasteraufbau benötigt darstellbare JavaScript-Arraylängen, sichere Zellindizes und Speicher für die gesamte Fläche. Sehr große Karten können den Browser überlasten. Ein Entwurf ist erst spielbar, wenn die stehende Figur am Spawnpunkt vollständig Platz hat.
+
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
 
 Ein Ausgang wechselt nur dann in ein anderes Level, wenn sein `targetLevel` explizit auf eine Datei aus dem Manifest zeigt. Ein Ausgang ohne `targetLevel` beendet das Spiel. Schalter verweisen mit `targetDoor` auf die eindeutige ID einer Tür im selben Level. `levelCore.js` enthält die gemeinsam von Spiel, Editor und Tests verwendete Normalisierung, Validierung und Übergangslogik; `level.js` baut daraus die Laufzeitgeometrie und die getrennten Levelobjekte auf.

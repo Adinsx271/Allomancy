@@ -22,10 +22,10 @@ function check(overrides, expected) {
 
 test("Editor und Spiel lehnen unzulässige Größen vor dem Rasteraufbau ab", () => {
     for (const [width, height] of [
-        [7, 8],
-        [8, 7],
-        [301, 120],
-        [300, 121],
+        [0, 8],
+        [8, -1],
+        [Number.MAX_SAFE_INTEGER + 1, 2],
+        [2 ** 32, 2],
         [8.5, 9],
         [1e9, 1e9],
     ]) {
@@ -62,4 +62,21 @@ test("Der Editor rundet einen bündigen Spawn nicht in eine Decke", () => {
     const level = serializeLevel(parseDefinition({ ...base, spawn, objects: [{ type: "metal", x: 2, y: 3 }] }));
     assert.deepEqual(level.spawn, spawn);
     check(level);
+});
+
+test("Kleine und große Raster bleiben beim Austausch mit dem Editor unverändert", () => {
+    for (const [width, height] of [
+        [1, 3],
+        [6, 5],
+        [301, 121],
+        [512, 144],
+    ]) {
+        const draft = createBlankLevel("Raster", width, height, true);
+        const level = serializeLevel(parseDefinition(serializeLevel(draft)));
+        assert.deepEqual([level.width, level.height], [width, height]);
+        check(level);
+    }
+    const tiny = serializeLevel(createBlankLevel("Entwurf", 1, 1));
+    assert.equal(tiny.height, 1);
+    check(tiny, /Levelrand/);
 });

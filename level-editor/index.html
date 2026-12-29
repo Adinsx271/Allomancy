@@ -28,8 +28,8 @@
                     <h2>Level</h2>
                     <label>Name <input id="level-name" type="text" maxlength="80" /></label>
                     <div class="field-pair">
-                        <label>Breite <input id="level-width" type="number" min="8" max="300" /></label>
-                        <label>Höhe <input id="level-height" type="number" min="8" max="120" /></label>
+                        <label>Breite <input id="level-width" type="number" step="1" /></label>
+                        <label>Höhe <input id="level-height" type="number" step="1" /></label>
                     </div>
                     <button id="resize-level" type="button">Größe übernehmen</button>
                 </section>
@@ -192,8 +192,8 @@
                 <h2>Neues Level</h2>
                 <label>Name <input id="new-name" value="Neues Level" maxlength="80" /></label>
                 <div class="field-pair">
-                    <label>Breite <input id="new-width" type="number" required min="8" max="300" value="48" /></label>
-                    <label>Höhe <input id="new-height" type="number" required min="8" max="120" value="24" /></label>
+                    <label>Breite <input id="new-width" type="number" required step="1" value="48" /></label>
+                    <label>Höhe <input id="new-height" type="number" required step="1" value="24" /></label>
                 </div>
                 <label class="checkbox"
                     ><input id="new-floor" type="checkbox" checked /> Boden über die gesamte Breite anlegen</label

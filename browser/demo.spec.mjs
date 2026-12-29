@@ -46,7 +46,7 @@ test("Editor verhindert ungültige Größen und lässt blockierte Spawnpunkte ko
     await page.goto("/level-editor/");
     await expect(page.locator("#level-name")).toHaveValue("Testlevel");
     await page.locator("#new-level").click();
-    await page.locator("#new-width").fill("301");
+    await page.locator("#new-width").fill("0");
     await page.locator("#confirm-new").click();
     await expect(page.locator("#new-dialog")).toBeVisible();
     await page.locator("#new-dialog button[value=cancel]").click();
@@ -67,4 +67,20 @@ test("Editor verhindert ungültige Größen und lässt blockierte Spawnpunkte ko
     const exported = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
     expect(exported.width).toBe(70);
     expect(exported.spawn).toEqual([6.5, 17]);
+});
+
+test("Editor erstellt große Level und verkleinert sie unter die früheren Mindestmaße", async ({ page }) => {
+    await page.goto("/level-editor/");
+    await expect(page.locator("#level-name")).toHaveValue("Testlevel");
+    await page.locator("#new-level").click();
+    await page.locator("#new-width").fill("301");
+    await page.locator("#new-height").fill("121");
+    await page.locator("#confirm-new").click();
+    await expect(page.locator("#level-width")).toHaveValue("301");
+    await expect(page.locator("#level-height")).toHaveValue("121");
+    await page.locator("#level-width").fill("5");
+    await page.locator("#level-height").fill("4");
+    await page.locator("#resize-level").click();
+    await expect(page.locator("#spawn-y")).toHaveValue("4");
+    await expect(page.locator("#spawn-x")).toHaveValue("4.5");
 });

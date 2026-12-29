@@ -1,4 +1,4 @@
-import { LevelCore, LEVEL_LIMITS } from "../levelCore.js";
+import { LevelCore, isValidLevelSize } from "../levelCore.js";
 
 import { TILE_SIZE } from "../gameConfig.js";
 export { TILE_SIZE };
@@ -40,22 +40,21 @@ export const TILE_COLORS = Object.freeze({
 });
 
 export function createBlankLevel(name, width, height, withFloor = false) {
-    const safeWidth = clampInteger(width, LEVEL_LIMITS.minWidth, LEVEL_LIMITS.maxWidth);
-    const safeHeight = clampInteger(height, LEVEL_LIMITS.minHeight, LEVEL_LIMITS.maxHeight);
+    if (!isValidLevelSize(width, height)) throw new Error("Ungültige Levelgröße");
+    const surface = Math.min(height, Math.max(2, height - 7));
     const result = {
         fileName: "level-01.json",
         name: String(name ?? "").trim() || "Unbenanntes Level",
-        width: safeWidth,
-        height: safeHeight,
-        spawn: [Math.min(6.5, safeWidth - 0.5), Math.max(2, safeHeight - 7)],
-        tiles: createTileGrid(safeWidth, safeHeight),
-        visuals: createVisualGrid(safeWidth, safeHeight),
+        width,
+        height,
+        spawn: [Math.min(6.5, width - 0.5), surface],
+        tiles: createTileGrid(width, height),
+        visuals: createVisualGrid(width, height),
         goalTargets: {},
         objectData: {},
     };
     if (withFloor) {
-        const surface = Math.max(2, safeHeight - 7);
-        for (let y = surface; y < safeHeight; y++) {
+        for (let y = surface; y < height; y++) {
             result.tiles[y].fill(TILE.solid);
             result.visuals[y].fill(DEFAULT_VISUAL[TILE.solid]);
         }

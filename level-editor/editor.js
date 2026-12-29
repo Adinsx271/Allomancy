@@ -852,7 +852,7 @@ function resizeLevel() {
             return x >= 0 && y >= 0 && x < width && y < height && tiles[y][x] >= TILE.metal;
         }),
     );
-    level.spawn[0] = Math.max(0, Math.min(width - 0.01, level.spawn[0]));
+    if (level.spawn[0] >= width) level.spawn[0] = width - 0.5;
     level.spawn[1] = Math.max(0, Math.min(height, level.spawn[1]));
     syncForm();
     refreshEditor();
@@ -1217,10 +1217,14 @@ function showToast(message, isError = false) {
     toastTimer = setTimeout(() => elements.toast.classList.remove("visible"), 2600);
 }
 
-function createNewLevel() {
+function createNewLevel(event) {
     const name = document.getElementById("new-name").value;
-    const width = document.getElementById("new-width").value;
-    const height = document.getElementById("new-height").value;
+    const width = document.getElementById("new-width").valueAsNumber;
+    const height = document.getElementById("new-height").valueAsNumber;
+    if (!isValidLevelSize(width, height)) {
+        event.preventDefault();
+        return showToast("Ungültige Levelgröße", true);
+    }
     const floor = document.getElementById("new-floor").checked;
     pushHistory();
     level = createBlankLevel(name, width, height, floor);
@@ -1400,7 +1404,7 @@ function bindEvents() {
     document.getElementById("clear-level").addEventListener("click", clearLevel);
     document.getElementById("new-level").addEventListener("click", () => elements.newDialog.showModal());
     elements.newDialog.querySelector("form").addEventListener("submit", (event) => {
-        if (event.submitter?.id === "confirm-new") createNewLevel();
+        if (event.submitter?.id === "confirm-new") createNewLevel(event);
     });
     document.getElementById("import-level").addEventListener("click", () => elements.fileInput.click());
     document.getElementById("export-level").addEventListener("click", exportLevel);

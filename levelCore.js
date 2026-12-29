@@ -1,6 +1,5 @@
 import { HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 
-export const LEVEL_LIMITS = Object.freeze({ minWidth: 8, maxWidth: 300, minHeight: 8, maxHeight: 120 });
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
 const TILESET_TILE_COUNT = 640;
@@ -25,20 +24,15 @@ function normalizeManifest(manifest) {
 }
 
 export function isValidLevelSize(width, height) {
-    return (
-        Number.isInteger(width) &&
-        Number.isInteger(height) &&
-        width >= LEVEL_LIMITS.minWidth &&
-        width <= LEVEL_LIMITS.maxWidth &&
-        height >= LEVEL_LIMITS.minHeight &&
-        height <= LEVEL_LIMITS.maxHeight
-    );
+    // Das aktuelle Raster benötigt gültige JS-Arraylängen und exakte Zellindizes.
+    const validAxis = (value) => value > 0 && value >>> 0 === value && Number.isSafeInteger(value * TILE_SIZE);
+    return validAxis(width) && validAxis(height) && Number.isSafeInteger(width * height);
 }
 
 function normalizeLevelDefinition(definition, fileName = "level.json") {
     if (!definition || !isValidLevelSize(definition.width, definition.height)) {
         throw new Error(
-            `${fileName}: Ungültige Levelgröße. Breite ${LEVEL_LIMITS.minWidth}–${LEVEL_LIMITS.maxWidth}, Höhe ${LEVEL_LIMITS.minHeight}–${LEVEL_LIMITS.maxHeight} (ganze Tiles).`,
+            `${fileName}: Ungültige Levelgröße. Breite und Höhe müssen positive, im Raster darstellbare ganze Zahlen sein.`,
         );
     }
     if (!Array.isArray(definition.spawn) || definition.spawn.length !== 2 || !definition.spawn.every(Number.isFinite)) {
