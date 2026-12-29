@@ -18,6 +18,8 @@ Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vor
 
 Die direkte Charaktersteuerung mit `A`, `D`, `W` und `S` ist testweise nur bei Bodenkontakt aktiv. In der Luft behält der Charakter seinen vorhandenen Impuls; Richtungsänderungen müssen dort über Allomantie erfolgen.
 
+Mit `S` duckt sich die Figur am Boden auf 35 Pixel Kollisionshöhe. Sie läuft dann mit halber Geschwindigkeit. Wer schneller ins Ducken wechselt, schlittert mit verringerter Reibung weiter. Nach dem Loslassen steht die Figur erst bei ausreichend Platz auf. Erst dann ist ein Sprung möglich.
+
 Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent einer freien Blockkante, greift er sie automatisch und zieht sich mit einer kurzen Animation auf den Block. Das Hochziehen wird nur gestartet, wenn über der Zielposition genügend Platz ist.
 
 | Taste                   | Aktion                                                |

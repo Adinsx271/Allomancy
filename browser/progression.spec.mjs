@@ -90,3 +90,38 @@ test("Nach einem Sturz aus der Spielwelt setzt R den Versuch zurück", async ({ 
     expect(start).toMatchObject({ state: "playing", shots: 0, coins: GAMEPLAY.startingCoins, ground: true });
     expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Laufen, Schlittern, Ducken und Aufstehen über die Tastatur", async ({ page }) => {
+    await page.clock.install();
+    await openTitle(page);
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const movement = () =>
+        page.evaluate(async () => {
+            const { hero } = (await import("/gameRuntime.js")).game;
+            return { speed: hero.vel[0], height: hero.size[1], ground: hero.isGrounded, pose: hero.animation.state };
+        });
+    await page.keyboard.down("d");
+    await page.clock.fastForward(200);
+    await page.clock.fastForward(100);
+    const running = await movement();
+    expect(running.speed).toBeGreaterThan(0);
+    await page.keyboard.down("s");
+    await page.clock.fastForward(50);
+    const sliding = await movement();
+    expect(sliding.speed).toBeLessThan(running.speed);
+    expect(sliding.speed).toBeGreaterThan(running.speed / 2);
+    expect(sliding.height).toBe(Math.round(running.height * 0.6));
+    expect(sliding.pose).toBe("crouch");
+    await page.keyboard.press("w");
+    await page.clock.fastForward(200);
+    await page.clock.fastForward(200);
+    expect(await movement()).toMatchObject({ ground: true, speed: running.speed / 2 });
+    await page.keyboard.up("s");
+    await page.clock.fastForward(50);
+    expect((await movement()).height).toBe(running.height);
+    await page.keyboard.press("w");
+    await page.clock.fastForward(50);
+    expect((await movement()).ground).toBe(false);
+    expect(await page.pageErrors()).toEqual([]);
+});

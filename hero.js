@@ -2,6 +2,10 @@ import { GAMEPLAY, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 import { calculateFallDamage, calculateRegenerationRate } from "./health.js";
 import { isSolidTile, isSpriteGrounded, moveSpriteWithTileCollisions } from "./level.js";
 
+const CROUCH_HEIGHT = Math.round(HERO_SIZE[1] * 0.6);
+const CROUCH_SPEED_FACTOR = 0.5;
+const SLIDE_FRICTION_FACTOR = 0.25;
+
 export class Hero {
     constructor(x, y) {
         this.spawnPos = [x, y];
@@ -148,14 +152,33 @@ export class Hero {
         return this.takeDamage(damage, false);
     }
 
+    updateCrouch(requested, level) {
+        if (requested && this.isGrounded) {
+            this.isCrouching = true;
+            this.size[1] = CROUCH_HEIGHT;
+        } else if (this.isCrouching && this.canOccupy(this.globalPos[0], this.globalPos[1], level, HERO_SIZE[1], 0)) {
+            this.isCrouching = false;
+            this.size[1] = HERO_SIZE[1];
+        }
+        if (this.isCrouching) this.jumpBufferTime = 0;
+    }
+
     applyMovementInput(direction, deltaTime) {
         this.isRunning = direction !== 0;
         const speedMultiplier = this.getSpeedMultiplier();
         const pewterMultiplier = this.getPewterMultiplier();
+        const maxSpeed =
+            this.maxRunningSpeed * speedMultiplier * pewterMultiplier * (this.isCrouching ? CROUCH_SPEED_FACTOR : 1);
+        const speed = Math.abs(this.vel[0]);
+        if (this.isGrounded && this.isCrouching && speed > maxSpeed) {
+            // Der bestehende Impuls klingt auch bei gehaltener Lauftaste ab.
+            const friction = this.groundDeceleration * SLIDE_FRICTION_FACTOR * deltaTime;
+            this.vel[0] = Math.sign(this.vel[0]) * Math.max(maxSpeed, speed - friction);
+            return;
+        }
         if (direction !== 0) {
             const control = this.isGrounded ? 1 : this.airControl;
             const acceleration = this.runAcceleration * control * speedMultiplier * pewterMultiplier;
-            const maxSpeed = this.maxRunningSpeed * speedMultiplier * pewterMultiplier;
             this.vel[0] += direction * acceleration * deltaTime;
             this.vel[0] = Math.max(-maxSpeed, Math.min(maxSpeed, this.vel[0]));
         } else if (this.isGrounded) {
@@ -260,11 +283,11 @@ export class Hero {
         return true;
     }
 
-    canOccupy(centerX, feetY, level) {
-        const firstColumn = Math.floor((centerX - this.size[0] / 2 + 2) / TILE_SIZE);
-        const lastColumn = Math.floor((centerX + this.size[0] / 2 - 2) / TILE_SIZE);
-        const firstRow = Math.floor((feetY - this.size[1] + 2) / TILE_SIZE);
-        const lastRow = Math.floor((feetY - 2) / TILE_SIZE);
+    canOccupy(centerX, feetY, level, height = this.size[1], inset = 2) {
+        const firstColumn = Math.floor((centerX - this.size[0] / 2 + inset) / TILE_SIZE);
+        const lastColumn = Math.ceil((centerX + this.size[0] / 2 - inset) / TILE_SIZE) - 1;
+        const firstRow = Math.floor((feetY - height + inset) / TILE_SIZE);
+        const lastRow = Math.ceil((feetY - inset) / TILE_SIZE) - 1;
         for (let row = firstRow; row <= lastRow; row++) {
             for (let column = firstColumn; column <= lastColumn; column++) {
                 if (isSolidTile(level, column, row)) return false;
@@ -295,7 +318,7 @@ export class Hero {
         let state = "idle";
         if (this.ledgeClimb) state = "climb";
         else if (this.attackTime > 0) state = this.attackType === "ranged" ? "coinThrow" : "attack";
-        else if (this.isCrouching && this.isGrounded) state = "crouch";
+        else if (this.isCrouching) state = "crouch";
         else if (!this.isGrounded) state = "jump";
         else if (Math.abs(this.vel[0]) > 15) state = "run";
         if (state !== this.animation.state) this.animation = { state, frame: 0, elapsed: 0 };

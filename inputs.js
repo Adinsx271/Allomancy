@@ -1,5 +1,5 @@
 import { fireCoin } from "./coins.js";
-import { game, setGameState } from "./gameRuntime.js";
+import { currentLevel, game, setGameState } from "./gameRuntime.js";
 import { findClosestTargetInCone } from "./MathLib.js";
 import { getMetalMode, getMetalTargets } from "./metal.js";
 import { resetGame, startGame } from "./gameStates.js";
@@ -98,8 +98,8 @@ export class InputController {
         const direction = movementEnabled
             ? Number(this.pressedKeys.has("KeyD")) - Number(this.pressedKeys.has("KeyA"))
             : 0;
+        hero.updateCrouch(this.pressedKeys.has("KeyS"), currentLevel);
         hero.applyMovementInput(direction, deltaTime);
-        hero.isCrouching = movementEnabled && this.pressedKeys.has("KeyS");
         hero.consumeBufferedJump();
         this.updateMetalTarget();
     }
