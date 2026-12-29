@@ -36,7 +36,14 @@ const audioElement = document.getElementById("theAudio");
 async function initializeGame() {
     const test = new URLSearchParams(window.location.search).get("test");
     const session = await createGameSession({
-        directory: test === "combat" ? "levels/combat" : test === "objects" ? "levels/test" : "levels",
+        directory:
+            test === "guards"
+                ? "levels/guards"
+                : test === "combat"
+                  ? "levels/combat"
+                  : test === "objects"
+                    ? "levels/test"
+                    : "levels",
         autoStart: AUTO_START,
     });
     Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites });

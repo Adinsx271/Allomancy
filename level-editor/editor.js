@@ -1,3 +1,4 @@
+import { GUARD, GUARD_SETTINGS } from "../gameConfig.js";
 import { drawBullseye } from "../trainingTarget.js";
 import { drawVial } from "../vial.js";
 import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
@@ -207,6 +208,11 @@ function drawTiles(size) {
             }
             context.strokeStyle = "#00000055";
             context.strokeRect(x * size + 0.5, y * size + 0.5, size - 1, size - 1);
+            if (tile === TILE.guard) {
+                context.fillStyle = "#732e30";
+                context.fillRect(x * size, y * size, size, size);
+                drawObjectSymbol(x, y, size, tile);
+            }
             if (tile === TILE.training) drawBullseye(context, (x + 0.5) * size, (y + 0.5) * size, (size * 15) / 32);
             if (tile === TILE.vial) drawVial(context, x * size, y * size, size);
             if (tile === TILE.metal) drawMetalSymbol(x, y, size);
@@ -239,7 +245,7 @@ function drawGoalSymbol(x, y, size) {
 }
 
 function drawObjectSymbol(x, y, size, tile) {
-    const symbols = { [TILE.door]: "D", [TILE.switch]: "S", [TILE.hazard]: "!" };
+    const symbols = { [TILE.guard]: "W", [TILE.door]: "D", [TILE.switch]: "S", [TILE.hazard]: "!" };
     context.fillStyle = tile === TILE.hazard ? "#ff5e58" : "#eaf5ff";
     context.font = `bold ${Math.max(9, size * 0.38)}px system-ui, sans-serif`;
     context.textAlign = "center";
@@ -559,6 +565,7 @@ function getInspectorTypeLabels() {
         hazard: "Gefahr",
         vial: "Metallphiole",
         training: "Trainingsziel",
+        guard: "Wache",
     };
 }
 
@@ -595,7 +602,53 @@ function createInspectorPreview(tileIndex) {
     return preview;
 }
 
+function guardSettings(data) {
+    const labels = {
+        health: "Lebenspunkte",
+        sight: "Sicht (px)",
+        pursuit: "Verfolgung (px)",
+        reach: "Reichweite (px)",
+        windup: "Vorbereitung (s)",
+        damage: "Schaden",
+        recovery: "Pause (s)",
+        patrolTiles: "Radius (Felder)",
+    };
+    const details = document.createElement("details");
+    const heading = document.createElement("summary");
+    heading.textContent = "Wachenwerte";
+    details.append(heading);
+    for (const key of GUARD_SETTINGS) {
+        const integer = ["health", "damage", "patrolTiles"].includes(key);
+        const min = key === "patrolTiles" ? 0 : integer ? 1 : 0.01;
+        details.append(
+            createObjectField(
+                labels[key],
+                data[key] ?? GUARD[key],
+                (value) => {
+                    const next = Number(value);
+                    if (!value || !Number.isFinite(next) || next < min || (integer && !Number.isSafeInteger(next))) {
+                        showToast("Ungültiger Wert für " + labels[key], true);
+                        return;
+                    }
+                    const settings = { ...GUARD, ...data, [key]: next };
+                    if (settings.reach > settings.sight || settings.sight > settings.pursuit) {
+                        showToast(
+                            "Reichweite ≤ Sicht ≤ Verfolgung. Bitte die Werte in passender Reihenfolge ändern.",
+                            true,
+                        );
+                        return;
+                    }
+                    data[key] = next;
+                },
+                { type: "number", min, step: integer ? 1 : 0.01 },
+            ),
+        );
+    }
+    return details;
+}
+
 function appendObjectProperties(fragment, objectData, type, x, y) {
+    if (type === "guard") fragment.append(guardSettings(objectData));
     const key = coordinateKey(x, y);
     fragment.append(
         createObjectField("Objekt-ID", objectData.id, (value) => {
@@ -825,6 +878,7 @@ function updateToolStatus() {
         hazard: "Gefahr",
         vial: "Metallphiole",
         training: "Trainingsziel",
+        guard: "Wache",
     };
     const selectedName = activeTile === "solid" ? getVisualTileName(selectedVisualTile) : tileNames[activeTile];
     elements.toolStatus.textContent = `${toolNames[activeTool]} · ${selectedName}`;
@@ -944,6 +998,7 @@ function updateObjectList() {
         hazard: "Gefahr",
         vial: "Metallphiole",
         training: "Trainingsziel",
+        guard: "Wache",
     };
     const objects = getObjects();
     elements.objectList.replaceChildren(
@@ -962,6 +1017,8 @@ function updateObjectList() {
                     }),
                 );
             }
+            if (object.type === "guard")
+                content.append(guardSettings(level.objectData[coordinateKey(object.x, object.y)]));
             if (object.type === "goal") {
                 content.append(
                     createObjectField(
@@ -1382,6 +1439,7 @@ function onKeyDown(event) {
         Digit7: "hazard",
         Digit8: "vial",
         Digit9: "training",
+        Digit0: "guard",
     };
     if (tools[event.code]) setTool(tools[event.code]);
     if (tiles[event.code]) setTileType(tiles[event.code]);

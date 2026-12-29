@@ -1,6 +1,6 @@
 import { LevelCore, isValidLevelSize } from "../levelCore.js";
 
-import { TILE_SIZE } from "../gameConfig.js";
+import { GUARD_SETTINGS, TILE_SIZE } from "../gameConfig.js";
 export { TILE_SIZE };
 export const TILE = Object.freeze({
     empty: 0,
@@ -12,6 +12,7 @@ export const TILE = Object.freeze({
     hazard: 6,
     vial: 7,
     training: 8,
+    guard: 9,
 });
 export const TILESET_COLUMNS = 64;
 export const TILESET_ROWS = 10;
@@ -21,6 +22,7 @@ export const DEFAULT_VISUAL = Object.freeze({
     [TILE.goal]: 44 + TILESET_COLUMNS * 6,
     [TILE.door]: LevelCore.DEFAULT_OBJECT_TILES.door,
     [TILE.switch]: LevelCore.DEFAULT_OBJECT_TILES.switch,
+    [TILE.guard]: LevelCore.DEFAULT_OBJECT_TILES.guard,
     [TILE.training]: LevelCore.DEFAULT_OBJECT_TILES.training,
     [TILE.vial]: LevelCore.DEFAULT_OBJECT_TILES.vial,
     [TILE.hazard]: LevelCore.DEFAULT_OBJECT_TILES.hazard,
@@ -35,6 +37,7 @@ export const TILE_NAMES = Object.freeze({
     6: "Gefahr",
     7: "Metallphiole",
     8: "Trainingsziel",
+    9: "Wache",
 });
 export const TILE_COLORS = Object.freeze({
     1: ["#5d687f", "#8490a8"],
@@ -42,6 +45,7 @@ export const TILE_COLORS = Object.freeze({
     3: ["#c29d22", "#ffe47b"],
     4: ["#754a2b", "#d29a68"],
     5: ["#9c7718", "#f6cd58"],
+    9: ["#732e30", "#f1ac55"],
     8: ["#ba443b", "#ffe6ab"],
     7: ["#137c85", "#61f4db"],
     6: ["#992f35", "#ff7770"],
@@ -140,6 +144,7 @@ export function serializeLevel(level) {
             } else if (type === "switch" && data.targetDoor) object.targetDoor = data.targetDoor;
             else if (type === "door" && data.open) object.open = true;
             else if (type === "hazard") object.damage = data.damage ?? 1;
+            if (type === "guard") for (const key of GUARD_SETTINGS) object[key] = data[key];
             objects.push(object);
         }
     }
@@ -173,6 +178,7 @@ export function parseDefinition(definition, fileName = "level.json") {
         parsed.tiles[object.y][object.x] = value;
         parsed.visuals[object.y][object.x] = object.tile;
         parsed.objectData[key] = { type: object.type, id: object.id };
+        if (object.type === "guard") for (const field of GUARD_SETTINGS) parsed.objectData[key][field] = object[field];
         if (object.type === "goal") parsed.goalTargets[key] = object.targetLevel ?? "";
         else if (object.type === "switch") parsed.objectData[key].targetDoor = object.targetDoor ?? "";
         else if (object.type === "door") parsed.objectData[key].open = object.open;

@@ -1,4 +1,5 @@
-import { levelGoals } from "./levelAccess.js";
+import { drawGuard } from "./guardRenderer.js";
+import { levelGuards, levelGoals } from "./levelAccess.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { drawProjectiles } from "./coins.js";
 import { drawLevelObjects, drawLevelTiles } from "./level.js";
@@ -24,6 +25,7 @@ function renderGame(game) {
     drawLevelTiles(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
     drawLevelObjects(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
     drawGoals(context, game);
+    for (const guard of levelGuards(game.currentLevel)) drawGuard(context, guard, game.camera);
     drawMetalLinks(context, game);
     drawProjectiles(context, game);
     game.hero.draw(context, game.heroSprites);
