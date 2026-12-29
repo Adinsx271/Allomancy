@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { setupGame } from "./gameFixture.js";
+import { trainingTargets } from "../levelAccess.js";
+import { attackPhase, COMBAT, meleeArc, touchesArc } from "../simulation/combat.js";
+
+test("Ein aktiver Schlag trifft beide Scheiben je einmal, die hintere bleibt unverletzt", async (t) => {
+    const { game, hero, step, press } = await setupGame(t, {
+        objects: [6, 5, 3].map((x) => ({ type: "training", x, y: 9 })),
+    });
+    hero.globalPos[0] = 143;
+    const targets = trainingTargets(game.currentLevel);
+    const health = () => targets.map((o) => o.health);
+    press("KeyF");
+    step(6);
+    assert.equal(attackPhase(hero), "windup");
+    assert.deepEqual(health(), [4, 4, 4]);
+    step(11);
+    assert.equal(attackPhase(hero), "active");
+    assert.deepEqual(health(), [2, 2, 4]);
+    step(5);
+    assert.equal(attackPhase(hero), "recovery");
+    assert.deepEqual(health(), [2, 2, 4]);
+    assert.ok(targets[0].x > targets[0].position[0]);
+    step(12);
+    press("KeyF");
+    step(18);
+    assert.deepEqual(health(), [0, 0, 4]);
+    press("KeyR");
+    assert.deepEqual(health(), [4, 4, 4]);
+});
+test("Weißblech verstärkt den Treffer, Stahl allein nur das Tempo", async (t) => {
+    for (const key of ["Digit1", "ShiftLeft"]) {
+        const { game, step, press } = await setupGame(t, { objects: [{ type: "training", x: 6, y: 9 }] });
+        press(key);
+        step();
+        press("KeyF");
+        step(17);
+        assert.equal(trainingTargets(game.currentLevel)[0].lastDamage, key === "Digit1" ? 3 : 2);
+    }
+});
+test("Der gezeichnete Bogen gilt in beiden Blickrichtungen einschließlich der Endpunkte", async (t) => {
+    const { hero, press } = await setupGame(t);
+    press("KeyF");
+    hero.attackTime = hero.attackDuration / 2;
+    for (const right of [true, false]) {
+        hero.looksRight = right;
+        const a = meleeArc(hero);
+        for (const angle of [a.start, a.end]) {
+            assert.ok(touchesArc(a, { x: a.x + a.radius * Math.cos(angle), y: a.y + a.radius * Math.sin(angle) }));
+        }
+        assert.equal(touchesArc(a, { x: a.x - a.direction * a.radius, y: a.y }), false);
+        assert.equal(touchesArc(a, { x: a.x + a.direction * (a.radius + COMBAT.radius + 5), y: a.y }), false);
+    }
+});

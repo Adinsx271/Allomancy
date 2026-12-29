@@ -26,7 +26,7 @@ test("Titel, Start, Pause, Fortsetzen und Neustart", async ({ page }) => {
 
 test("Editor importiert und exportiert Testlevel und Demo", async ({ page }) => {
     await page.goto("/level-editor/");
-    for (const name of ["test/objects.json", "level-02.json", "level-01.json"]) {
+    for (const name of ["combat/training.json", "test/objects.json", "level-02.json", "level-01.json"]) {
         const path = "levels/" + name;
         const original = JSON.parse(readFileSync(path, "utf8"));
         const chooser = page.waitForEvent("filechooser");

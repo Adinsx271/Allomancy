@@ -3,6 +3,8 @@ import {
     levelObjects, levelVials, levelHazards, levelSwitches, doorById,
 } from "./levelAccess.js";
 export { getLevelMetadata, isSolidTile } from "./levelAccess.js";
+import { drawTrainingTarget } from "./trainingTarget.js";
+import { resetTrainingTarget } from "./simulation/combat.js";
 import { drawVial } from "./vial.js";
 import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
 import { setGameState } from "./gameRuntime.js";
@@ -39,6 +41,10 @@ export function drawLevelObjects(context, tiles, level, cameraX, cameraY) {
         const x = object.x * TILE_SIZE - cameraX;
         const y = object.y * TILE_SIZE - cameraY;
         if (x < -TILE_SIZE || y < -TILE_SIZE || x > SCREEN_WIDTH || y > SCREEN_HEIGHT) continue;
+        if (object.type === "training") {
+            drawTrainingTarget(context, object.body, cameraX, cameraY);
+            continue;
+        }
         if (object.type === "vial") {
             if (!object.active) drawVial(context, x, y, TILE_SIZE);
             continue;
@@ -88,6 +94,7 @@ async function loadJson(path) {
 export function resetLevelObjects(level) {
     for (const object of levelObjects(level)) {
         object.active = false;
+        if (object.type === "training") resetTrainingTarget(object.body);
         if (object.type === "door") object.open = object.initialOpen;
     }
 }

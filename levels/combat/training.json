@@ -1,0 +1,11 @@
+{
+    "name": "Kampftraining",
+    "width": 26,
+    "height": 15,
+    "spawn": [4.9, 12],
+    "areas": [{ "type": "solid", "x": 0, "y": 12, "width": 26, "height": 3 }],
+    "objects": [
+        { "id": "dummy", "type": "training", "x": 6, "y": 11 },
+        { "id": "exit", "type": "goal", "x": 23, "y": 11 }
+    ]
+}

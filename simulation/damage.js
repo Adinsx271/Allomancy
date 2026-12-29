@@ -6,11 +6,11 @@ export function regenerateHealth(hero, deltaTime) {
     hero.health = Math.min(hero.maxHealth, hero.health + rate * deltaTime);
 }
 
-export function takeDamage(hero, amount, useCooldown = true) {
-    if (amount <= 0 || hero.health <= 0 || (useCooldown && hero.damageCooldown > 0)) return 0;
-    const appliedDamage = Math.min(hero.health, amount);
-    hero.health -= appliedDamage;
-    if (useCooldown) hero.damageCooldown = 0.45;
+export function takeDamage(target, amount, useCooldown = true) {
+    if (amount <= 0 || target.health <= 0 || (useCooldown && target.damageCooldown > 0)) return 0;
+    const appliedDamage = Math.min(target.health, amount);
+    target.health -= appliedDamage;
+    if (useCooldown) target.damageCooldown = 0.45;
     return appliedDamage;
 }
 

@@ -34,9 +34,9 @@ for (const direction of ["left", "right"]) {
 const audioElement = document.getElementById("theAudio");
 
 async function initializeGame() {
-    const testObjects = new URLSearchParams(window.location.search).get("test") === "objects";
+    const test = new URLSearchParams(window.location.search).get("test");
     const session = await createGameSession({
-        directory: testObjects ? "levels/test" : "levels",
+        directory: test === "combat" ? "levels/combat" : test === "objects" ? "levels/test" : "levels",
         autoStart: AUTO_START,
     });
     Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites });

@@ -263,6 +263,9 @@ select {
 .tile.switch {
     --tile-color: #e8ba46;
 }
+.tile.training {
+    --tile-color: #ba443b;
+}
 .tile.vial {
     --tile-color: #61f4db;
 }

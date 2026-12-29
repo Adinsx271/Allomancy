@@ -1,3 +1,4 @@
+import { drawBullseye } from "../trainingTarget.js";
 import { drawVial } from "../vial.js";
 import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
 import {
@@ -206,6 +207,7 @@ function drawTiles(size) {
             }
             context.strokeStyle = "#00000055";
             context.strokeRect(x * size + 0.5, y * size + 0.5, size - 1, size - 1);
+            if (tile === TILE.training) drawBullseye(context, (x + 0.5) * size, (y + 0.5) * size, (size * 15) / 32);
             if (tile === TILE.vial) drawVial(context, x * size, y * size, size);
             if (tile === TILE.metal) drawMetalSymbol(x, y, size);
             if (tile === TILE.goal) drawGoalSymbol(x, y, size);
@@ -556,6 +558,7 @@ function getInspectorTypeLabels() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        training: "Trainingsziel",
     };
 }
 
@@ -821,6 +824,7 @@ function updateToolStatus() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        training: "Trainingsziel",
     };
     const selectedName = activeTile === "solid" ? getVisualTileName(selectedVisualTile) : tileNames[activeTile];
     elements.toolStatus.textContent = `${toolNames[activeTool]} · ${selectedName}`;
@@ -939,6 +943,7 @@ function updateObjectList() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        training: "Trainingsziel",
     };
     const objects = getObjects();
     elements.objectList.replaceChildren(
@@ -1376,6 +1381,7 @@ function onKeyDown(event) {
         Digit6: "switch",
         Digit7: "hazard",
         Digit8: "vial",
+        Digit9: "training",
     };
     if (tools[event.code]) setTool(tools[event.code]);
     if (tiles[event.code]) setTileType(tiles[event.code]);

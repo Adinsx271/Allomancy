@@ -1,3 +1,4 @@
+import { resetTrainingTarget } from "./simulation/combat.js";
 import { LevelCore } from "./levelCore.js";
 
 const levelMetadata = new WeakMap();
@@ -20,6 +21,13 @@ export function registerLevel(runtime) {
             .filter((object) => object.type === "metal" || object.type === "door")
             .map((object) => [object.y * levelWidth(runtime.tiles) + object.x, object]),
     );
+    metadata.training = metadata.objects
+        .filter((object) => object.type === "training")
+        .map((object) => {
+            object.body = { position: object.position };
+            return object.body;
+        });
+    metadata.training.forEach(resetTrainingTarget);
     metadata.vials = metadata.objects.filter((object) => object.type === "vial");
     metadata.hazards = metadata.objects.filter((object) => object.type === "hazard");
     metadata.switches = metadata.objects.filter((object) => object.type === "switch");
@@ -39,6 +47,7 @@ export function getLevelMetadata(level) {
 export const levelWidth = (level) => level[0].length;
 export const levelHeight = (level) => level.length;
 export const levelObjects = (level) => getLevelMetadata(level).objects;
+export const trainingTargets = (level) => getLevelMetadata(level).training;
 export const levelVials = (level) => getLevelMetadata(level).vials;
 export const levelHazards = (level) => getLevelMetadata(level).hazards;
 export const levelSwitches = (level) => getLevelMetadata(level).switches;

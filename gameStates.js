@@ -1,4 +1,5 @@
-import { levelHeight, levelWidth, levelSpawn, levelGoals } from "./levelAccess.js";
+import { updateCombat } from "./simulation/combat.js";
+import { trainingTargets, levelHeight, levelWidth, levelSpawn, levelGoals } from "./levelAccess.js";
 import { updateProjectiles } from "./coins.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, GAMEPLAY } from "./gameConfig.js";
 import { setGameState } from "./gameRuntime.js";
@@ -21,6 +22,7 @@ export function updateGame(game, deltaTime) {
         setGameState(game, "gameOver");
         return;
     }
+    updateCombat(game.hero, trainingTargets(game.currentLevel), deltaTime);
     updateProjectiles(game, deltaTime);
     updateLevelObjects(game);
     if (game.state !== "playing") return;

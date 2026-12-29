@@ -1,3 +1,4 @@
+import { COMBAT, meleeArc, attackPhase } from "./simulation/combat.js";
 import { updateCrouch, applyMovementInput, advanceHero } from "./simulation/movement.js";
 import { regenerateHealth, takeDamage, applyFallDamage } from "./simulation/damage.js";
 import { updateMetalArts } from "./simulation/reserves.js";
@@ -26,6 +27,7 @@ export class Hero {
         this.inputFlags = { pushMetal: false, pullMetal: false };
         this.attackType = null;
         this.attackTime = 0;
+        this.meleeHits = new Set();
         this.attackDuration = 0;
         this.attackCooldown = 0;
         this.ledgeClimb = null;
@@ -79,6 +81,7 @@ export class Hero {
     startAttack(type) {
         if (this.attackCooldown > 0 || this.ledgeClimb) return false;
         const attackSpeed = this.getSpeedMultiplier() * this.getPewterMultiplier();
+        this.meleeHits.clear();
         this.attackType = type;
         this.attackDuration = (type === "melee" ? 0.42 : 0.28) / attackSpeed;
         this.attackTime = this.attackDuration;
@@ -349,17 +352,12 @@ export class Hero {
     }
 
     drawMeleeArc(context) {
-        const progress = 1 - this.attackTime / this.attackDuration;
-        const direction = this.looksRight ? 1 : -1;
-        const centerX = this.renderPos[0] + direction * 18;
-        const centerY = this.renderPos[1] - this.size[1] / 2;
-        const startAngle = this.looksRight ? -1.2 + progress * 0.8 : Math.PI + 0.4 - progress * 0.8;
+        const arc = meleeArc(this, this.renderPos);
         context.save();
-        context.strokeStyle = "rgba(245, 235, 205, 0.85)";
-        context.lineWidth = 4;
+        context.strokeStyle = attackPhase(this) === "active" ? "#fff1c2" : "rgba(245, 235, 205, 0.45)";
+        context.lineWidth = COMBAT.arcWidth;
         context.beginPath();
-        const radius = 34 * this.getPewterMultiplier();
-        context.arc(centerX, centerY, radius, startAngle, startAngle + direction * 1.25, direction < 0);
+        context.arc(arc.x, arc.y, arc.radius, arc.start, arc.end, arc.direction < 0);
         context.stroke();
         context.restore();
     }
