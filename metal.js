@@ -4,6 +4,7 @@ export const METAL_FORCE = Object.freeze({
     nearCoinAcceleration: 1500,
     coinRangeAccelerationLoss: 630,
     maxCoinSpeed: 850,
+    heroMass: 60,
 });
 
 export function selectMetalTarget(game, index) {
@@ -29,9 +30,23 @@ export function updateMetalInteraction(game, deltaTime) {
     if (game.input.pointerDown && selectedTarget?.type === "coin") {
         if (isCoinAnchoredForForce(selectedTarget.coin, game.hero, mode)) {
             selectedTarget.coin.pinnedThisStep = true;
-            game.metalActive = game.hero.applyMetalForce(selectedTarget.position, mode, deltaTime, game.metalRange);
+            game.metalActive = game.hero.applyMetalForce(
+                selectedTarget.position,
+                mode,
+                deltaTime,
+                game.metalRange,
+                selectedTarget.coin.metalAmount,
+            );
         } else {
-            game.metalActive = applyAllomancyToCoin(selectedTarget.coin, game.hero, mode, deltaTime, game.metalRange);
+            const coin = selectedTarget.coin;
+            const { velocityX, velocityY } = coin;
+            game.metalActive = applyAllomancyToCoin(coin, game.hero, mode, deltaTime, game.metalRange);
+            if (game.metalActive) {
+                // Gegenimpuls aus der tatsächlichen Geschwindigkeitsänderung nach dem Tempolimit.
+                const ratio = coin.allomanticMass / (METAL_FORCE.heroMass * game.hero.getWeightMultiplier());
+                game.hero.vel[0] -= (coin.velocityX - velocityX) * ratio;
+                game.hero.vel[1] -= (coin.velocityY - velocityY) * ratio;
+            }
         }
         return;
     }
@@ -72,7 +87,8 @@ export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
     const direction = mode === "pull" ? 1 : -1;
     const distanceRatio = distance / range;
     const acceleration =
-        (METAL_FORCE.nearCoinAcceleration - METAL_FORCE.coinRangeAccelerationLoss * distanceRatio) /
+        ((METAL_FORCE.nearCoinAcceleration - METAL_FORCE.coinRangeAccelerationLoss * distanceRatio) *
+            (coin.metalAmount ?? 1)) /
         coin.allomanticMass;
     coin.velocityX += deltaX * direction * acceleration * deltaTime;
     coin.velocityY += deltaY * direction * acceleration * deltaTime;

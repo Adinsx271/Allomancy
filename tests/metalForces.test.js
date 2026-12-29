@@ -39,7 +39,7 @@ for (const [mode, sign] of [
         Object.assign(coin, { x: 404, y: 291, velocityX: 0, velocityY: 0 });
         assert.equal(applyAllomancyToCoin(coin, hero, mode, dt, range), true);
         updateProjectiles(game, dt);
-        close(coin.velocityX, (-sign * (1500 - 315) * dt) / 0.5);
+        close(coin.velocityX, (-sign * (1500 - 315) * 0.8 * dt) / 0.5);
         assert.equal(coin.velocityY, 0);
         updateProjectiles(game, dt);
         close(coin.velocityY, game.gravity * dt);
@@ -71,5 +71,33 @@ test("Bei gleichem Cursorabstand hat der Block Vorrang, danach zählt die nächs
     assert.equal(game.selectedMetalIndex, 1);
     updateMetalInteraction(game, dt);
     assert.ok(game.projectiles[0].velocityX < 0);
-    assert.deepEqual(hero.vel, [0, 0]);
+    assert.ok(hero.vel[0] > 0);
+});
+
+test("Gegenimpuls berücksichtigt Gewicht, Münzmasse, Metallmenge und Tempolimit", async (t) => {
+    const { game, hero } = await setupGame(t);
+    fireCoin(game);
+    const coin = game.projectiles[0];
+    game.input.pointerDown = true;
+    game.selectedMetalIndex = 0;
+    beginMetalAction(game, "push");
+    function impulse(weight, mass, amount, start = 0) {
+        hero.metalArts.ironMode = weight;
+        hero.vel = [0, 0];
+        Object.assign(coin, {
+            x: 404,
+            y: 291,
+            velocityX: start,
+            velocityY: 0,
+            allomanticMass: mass,
+            metalAmount: amount,
+        });
+        updateMetalInteraction(game, dt);
+        close(hero.vel[0] * 60 * hero.getWeightMultiplier(), -(coin.velocityX - start) * mass);
+        return coin.velocityX;
+    }
+    const base = impulse("normal", 0.5, 1);
+    close(impulse("storing", 1, 1), base / 2);
+    close(impulse("tapping", 0.5, 0.5), base / 2);
+    close(impulse("normal", 0.5, 1, 849), 850);
 });

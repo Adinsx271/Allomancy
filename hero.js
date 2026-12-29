@@ -125,7 +125,7 @@ export class Hero {
         return applyMovementInput(this, direction, deltaTime);
     }
 
-    applyMetalForce(target, mode, deltaTime, range) {
+    applyMetalForce(target, mode, deltaTime, range, metalAmount = 1) {
         if (!target || !mode) return false;
         const centerY = this.globalPos[1] - this.size[1] / 2;
         let deltaX = target[0] - this.globalPos[0];
@@ -137,7 +137,7 @@ export class Hero {
         const direction = mode === "pull" ? 1 : -1;
         const distanceRatio = distance / range;
         const reducedDistancePenalty = 780 * 0.7 * distanceRatio;
-        const acceleration = (1300 - reducedDistancePenalty) / this.getWeightMultiplier();
+        const acceleration = ((1300 - reducedDistancePenalty) * metalAmount) / this.getWeightMultiplier();
         this.vel[0] += deltaX * direction * acceleration * deltaTime;
         this.vel[1] += deltaY * direction * acceleration * deltaTime;
         const speed = Math.hypot(this.vel[0], this.vel[1]);

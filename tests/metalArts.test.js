@@ -48,7 +48,8 @@ test("Ein Stoß bewegt eine freie Münze, bei Bodenkontakt stattdessen die Figur
     aim(game, 0, coin.x, coin.y);
     updateMetalInteraction(game, FIXED_TIME_STEP);
     assert.ok(coin.velocityX > 0 && coin.velocityY > 0);
-    assert.deepEqual(hero.vel, [0, 0]);
+    assert.ok(hero.vel[0] < 0 && hero.vel[1] < 0);
+    hero.vel = [0, 0];
     Object.assign(coin, { contactFloor: true, velocityX: 0, velocityY: 0, allomancyActiveThisStep: false });
     updateMetalInteraction(game, FIXED_TIME_STEP);
     assert.equal(coin.pinnedThisStep, true);

@@ -4,6 +4,7 @@ import { isSolidTile } from "./level.js";
 
 export const COIN_PHYSICS = Object.freeze({
     allomanticMass: 0.5,
+    metalAmount: 0.8,
 });
 
 export function fireCoin(game) {
@@ -37,6 +38,7 @@ export function fireCoin(game) {
         rotation: 0,
         radius: 6,
         allomanticMass: COIN_PHYSICS.allomanticMass,
+        metalAmount: COIN_PHYSICS.metalAmount,
         resting: false,
         contactFloor: false,
         contactCeiling: false,
