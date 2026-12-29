@@ -14,6 +14,24 @@ Anschließend die angezeigte lokale Adresse im Browser öffnen.
 
 Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vorhandene Leveldateien importieren, bearbeiten, validieren und wieder im Format des Hauptspiels exportieren; Details stehen in `level-editor/README.md`.
 
+## Wachposten (0.6, erster Gegnertyp)
+
+Das separate Testprojekt unter `/?test=guards` mit **Enter** starten. Auf der rechten Seite patrouilliert eine Wache mit Holzkeule. Sie dreht an Wänden und Abgründen um und bleibt auf ihrer Plattform. Die beiden Kampagnenlevel sind unverändert.
+
+- **Beobachten** – Stehen bleiben. Bei freier Sicht nähert sich die Wache. Ein gelbes Ausrufezeichen und ein wachsender Balken kündigen den Schlag an. Die Vorbereitung lässt sich mit `Esc` pausieren. Bei der Ausführung prüft die Wache erneut Sicht, Richtung und Entfernung. Wer sich rechtzeitig entfernt, weicht aus.
+- **Nahkampf** – Mit `R` neu starten, mit `1` Weißblech aktivieren. Beim ersten Ausrufezeichen `F` drücken. Die Wache wird zurückgestoßen. Beim nächsten angekündigten Angriff erneut kontern. Zwei solche Treffer besiegen die Wache. Rechts liegt der Ausgang.
+- **Fernkampf** – Auf Höhe der Körpermitte nach rechts zielen. Sobald die Wache näher kommt, linke Maustaste halten und mit der Leertaste werfen. Nach dem Treffer loslassen und bei Bedarf wiederholen. Nur die Münzen sind Metallziele. Der anfängliche Wurf bleibt rückstoßfrei.
+
+Die Sichtprüfung verläuft zwischen den Körpermitten in beide Richtungen. Feste Zellen, Metallblöcke und geschlossene Türen verdecken die Sicht. Die Wache erkennt die Figur bis 300 px und verfolgt sie bis 420 px. Nach Sichtverlust kehrt sie zum Ausgangspunkt zurück, soweit der Weg frei ist. Sie springt und klettert nicht. Sie plant keine Umwege und kann an einer Kante stehen bleiben, solange sie die Figur sieht.
+
+Die Wache hat 6 LP und beginnt ab 48 px Abstand oder näher eine 0,35 s lange Vorbereitung. Ein Treffer kostet 15 LP und stößt die Figur zurück. Danach folgt eine Pause von 1,2 s, auch wenn der Schlag verfehlt. Bloße Berührung verursacht keinen Schaden. Die bisherige Schadenssperre gilt auch bei mehreren Wachen. Nach dem Tod ist der Trefferbereich sofort inaktiv. `R` stellt den Anfangszustand wieder her.
+
+### Technischer Stand
+
+`simulation/guardBody.js` verbindet die Fußposition der Geländekollision mit der Körpermitte für Treffer. `simulation/guardAI.js` entscheidet über Patrouille, Verfolgung, Angriff, Erholung und Rückkehr. `simulation/guards.js` bewegt die Wachen. Die vorhandenen Trefferlisten, die Schadensbegrenzung und der Münzschaden gelten auch für diese Gegner. Treffer des Spielers werden vor dem Angriff der Wache verarbeitet. Der gemeinsame Trefferbereich ist ein Kreis um die Körpermitte. Der Rückstoß der Wache wirkt horizontal.
+
+Der erste Typ ist metallfrei. Die separate Entscheidung über einen zweiten Typ mit direkt beeinflussbarer Metallausrüstung steht noch aus. Damit bleibt die vollständige Abnahme von Phase 0.6 offen.
+
 ## Kampftraining (0.5)
 
 Unter `/?test=combat` das separate Trainingslevel öffnen und mit **Enter** beginnen. Die Figur steht bereits in Schlagweite. Der Ausgang rechts bleibt frei. Die Kampagne und die Objektprüfung verwenden weiterhin ihre eigenen Manifeste.

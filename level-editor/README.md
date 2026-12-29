@@ -56,3 +56,22 @@ Import ist über die Schaltfläche oder per Drag-and-drop möglich. Der Export f
 ## Trainingsziele
 
 Mit `9` oder **Trainingsziel** eine stationäre Scheibe auswählen und auf ein freies Feld setzen. Im Level wird sie als Objekt vom Typ `training` gespeichert. Sie blockiert weder die Figur noch Münzen. Für einen Test `levels/combat/training.json` importieren, den Export lokal unter diesem Namen ins Trainingsverzeichnis legen und `/?test=combat` neu laden. Trefferzustände sind nur während des Spiels aktiv und gehören nicht zum Export.
+
+## Wache
+
+Mit `0` oder **Wache** das Feld für die Füße setzen. Direkt darunter muss fester Boden liegen, im Feld darüber darf nichts den Körper blockieren. Ein „W“ markiert die Position. Die Wache ist kein fester Block.
+
+Unter **Wachenwerte** in der Objektliste oder im Eigenschaftenwerkzeug lassen sich die Startwerte je Wache ändern. Für die Entfernungen gilt Reichweite ≤ Sicht ≤ Verfolgung. Den Standard für neue Wachen legt `GUARD` in `gameConfig.js` fest.
+
+| Feld im JSON | Standard | Bedeutung                                                                            |
+| ------------ | -------: | ------------------------------------------------------------------------------------ |
+| health       |        6 | Lebenspunkte                                                                         |
+| sight        |      300 | Erkennung in Pixeln                                                                  |
+| pursuit      |      420 | Verfolgung in Pixeln                                                                 |
+| reach        |       48 | Schlagweite in Pixeln                                                                |
+| windup       |     0,35 | Vorbereitung in Sekunden                                                             |
+| damage       |       15 | Schaden je Treffer                                                                   |
+| recovery     |      1,2 | Pause in Sekunden                                                                    |
+| patrolTiles  |        3 | Patrouillenradius in Feldern je Seite, 0 für einen festen Wachposten ohne Patrouille |
+
+Zum Testen `levels/guards/watch.json` importieren und die exportierte Datei lokal unter diesem Namen speichern. Anschließend `/?test=guards` neu laden. Die Objektart heißt `guard`. Laufende Treffer, Position und KI-Zustand werden beim Export nicht gespeichert.
