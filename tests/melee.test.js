@@ -53,3 +53,32 @@ test("Der gezeichnete Bogen gilt in beiden Blickrichtungen einschließlich der E
         assert.equal(touchesArc(a, { x: a.x + a.direction * (a.radius + COMBAT.radius + 5), y: a.y }), false);
     }
 });
+
+test("Ein Ziel nur in Vorbereitung oder Erholung bleibt unversehrt", async (t) => {
+    const { game, hero, press, step } = await setupGame(t, { objects: [{ type: "training", x: 6, y: 9 }] });
+    const [target] = trainingTargets(game.currentLevel);
+    press("KeyF");
+    step(6);
+    const start = hero.globalPos[0];
+    hero.globalPos[0] = start - 90;
+    step(13);
+    hero.globalPos[0] = start;
+    step(13);
+    assert.equal(target.health, COMBAT.health);
+    assert.equal(target.flash, 0);
+    assert.equal(attackPhase(hero), "idle");
+});
+
+test("Der Standfuß bleibt fest, der Rückstoß klingt in der Simulation ab", async (t) => {
+    const { game, press, step } = await setupGame(t, { objects: [{ type: "training", x: 6, y: 9 }] });
+    const [target] = trainingTargets(game.currentLevel);
+    const origin = [...target.position];
+    press("KeyF");
+    step(12);
+    assert.ok(target.x > origin[0]);
+    assert.ok(target.flash > 0);
+    step(120);
+    assert.deepEqual(target.position, origin);
+    assert.ok(Math.abs(target.x - origin[0]) < 0.01);
+    assert.equal(target.flash, 0);
+});

@@ -99,18 +99,23 @@ test("Audio beginnt bei einer Spielaktion und folgt Pause und Fortsetzen", async
     await expect(audio).toHaveJSProperty("paused", false);
 });
 
-test("Editor platziert eine Metallphiole und exportiert ihre Position", async ({ page }) => {
-    await page.goto("/level-editor/");
-    const chooser = page.waitForEvent("filechooser");
-    await page.locator("#import-level").click();
-    await (await chooser).setFiles("levels/test/objects.json");
-    await expect(page.locator("#level-name")).toHaveValue("Objektprüfung");
-    await page.locator('[data-tile="vial"]').click();
-    await page.locator("#editor-canvas").click();
-    const pending = page.waitForEvent("download");
-    await page.locator("#export-level").click();
-    const level = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
-    const vials = level.objects.filter((object) => object.type === "vial");
-    expect(vials).toHaveLength(2);
-    expect(serializeLevel(parseDefinition(level, "objects.json")).objects).toEqual(level.objects);
-});
+for (const [type, expected] of [
+    ["vial", 2],
+    ["training", 1],
+]) {
+    test(`Editor platziert und exportiert Objekte vom Typ ${type}`, async ({ page }) => {
+        await page.goto("/level-editor/");
+        const chooser = page.waitForEvent("filechooser");
+        await page.locator("#import-level").click();
+        await (await chooser).setFiles("levels/test/objects.json");
+        await expect(page.locator("#level-name")).toHaveValue("Objektprüfung");
+        await page.locator(`[data-tile="${type}"]`).click();
+        await page.locator("#editor-canvas").click();
+        const pending = page.waitForEvent("download");
+        await page.locator("#export-level").click();
+        const level = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
+        const placed = level.objects.filter((object) => object.type === type);
+        expect(placed).toHaveLength(expected);
+        expect(serializeLevel(parseDefinition(level, "objects.json")).objects).toEqual(level.objects);
+    });
+}

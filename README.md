@@ -14,6 +14,22 @@ Anschließend die angezeigte lokale Adresse im Browser öffnen.
 
 Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vorhandene Leveldateien importieren, bearbeiten, validieren und wieder im Format des Hauptspiels exportieren; Details stehen in `level-editor/README.md`.
 
+## Kampftraining (0.5)
+
+Unter `/?test=combat` das separate Trainingslevel öffnen und mit **Enter** beginnen. Die Figur steht bereits in Schlagweite. Der Ausgang rechts bleibt frei. Die Kampagne und die Objektprüfung verwenden weiterhin ihre eigenen Manifeste.
+
+1. **Nahkampf** – Zweimal `F` mit etwa 0,6 s Abstand drücken. Der hell gezeichnete Teil der Bewegung ist die aktive Phase. Das Ziel federt nach einem Treffer zurück und zeigt den abgezogenen Schaden an. Mit aktivem Weißblech verursacht ein Schlag 3 statt 2 Punkte.
+2. **Normaler Wurf** – Mit `R` neu starten. Ohne Maustaste etwa waagerecht nach rechts zielen und viermal mit jeweils mindestens einer halben Sekunde Abstand die Leertaste drücken. Jeder Treffer zieht genau 1 der 4 Lebenspunkte ab.
+3. **Beschleunigter Wurf** – Mit `R` zurücksetzen. Auf Höhe der Körpermitte weit nach rechts zielen, die linke Maustaste halten und die Leertaste drücken. Der rückstoßfreie Wurf und der anschließende Stahlstoß sind getrennte Vorgänge. Bei dieser Flugbahn kann ein beschleunigter Treffer das Ziel besiegen.
+
+### Trefferregeln und Grenzen
+
+Die Startwerte stehen in `simulation/combat.js`. Der Nahkampf trifft zwischen 25 % und 75 % der Angriffsdauer alle berührten Zielscheiben höchstens einmal pro Schlag. Der Trefferbereich folgt dem gezeichneten Bogen einschließlich Linienstärke. Der feruchemische Stahlfaktor beeinflusst das Angriffstempo, keinen Schadenswert. Die Figur und die Scheiben nutzen dieselbe Begrenzung des Schadens auf verbleibende Lebenspunkte.
+
+Jede Münze führt eine eigene Trefferliste bis zum Einsammeln. Die Scheiben sind nicht blockierend. Der Kontakt wird auf jedem Bewegungsteilstück geprüft. Nur wenn eine allomantische Kraft das tatsächliche Münztempo nach der Geschwindigkeitsbegrenzung erhöht hat, ist ein Bonus möglich. Eine reine Zielauswahl, ein wirkungsloser Stoß oder Schwerkraft allein genügen nicht. Allomantisches Bremsen baut den Tempogewinn wieder ab. Geländekontakt, Fixierung und ein neuer Wurf setzen ihn zurück. Solange ein Gewinn besteht, beträgt der Schaden 1 plus den abgerundeten Wert von `Münzmasse × Relativtempo / 100`. Das Relativtempo berücksichtigt die Bewegung der federnden Scheibe. Das sind Spielwerte ohne realweltliche Schadensentsprechung.
+
+Die Zielscheibe bleibt an ihrem Standfuß befestigt. Sie hat keine KI und greift nicht an. Die Tests prüfen die drei beschriebenen Wege zum Sieg. Die Balance für bewegliche Gegner, das Treffergefühl und die Wirkung sehr kleiner Tempogewinne sind noch praktisch zu prüfen.
+
 ## Separates Testlevel für interaktive Objekte
 
 Am lokalen Server `/?test=objects` öffnen und mit **Enter** starten. Bei Port 8000 ist das [die Objektprüfung](http://127.0.0.1:8000/?test=objects). Der normale Einstieg `/` lädt weiterhin die beiden Demolevel. Die Objektprüfung besitzt ein eigenes Manifest unter `levels/test/`.

@@ -52,3 +52,7 @@ Mit dem Eigenschaften-Werkzeug lässt sich ein Feld dauerhaft auswählen. Der Be
 - `Strg+S`: JSON exportieren
 
 Import ist über die Schaltfläche oder per Drag-and-drop möglich. Der Export fasst zusammenhängende feste Tiles automatisch zu rechteckigen `areas` zusammen und schreibt alle interaktiven Levelobjekte separat unter `objects`.
+
+## Trainingsziele
+
+Mit `9` oder **Trainingsziel** eine stationäre Scheibe auswählen und auf ein freies Feld setzen. Im Level wird sie als Objekt vom Typ `training` gespeichert. Sie blockiert weder die Figur noch Münzen. Für einen Test `levels/combat/training.json` importieren, den Export lokal unter diesem Namen ins Trainingsverzeichnis legen und `/?test=combat` neu laden. Trefferzustände sind nur während des Spiels aktiv und gehören nicht zum Export.
