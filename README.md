@@ -57,11 +57,15 @@ Die Anwendung verwendet native ES-Module. `gameStates.js` steuert den allgemeine
 
 ## Entwicklung
 
+Die Browserprüfungen benötigen Python 3 (`python3`) für einen lokalen Server auf Port 4173. Mit `CHROMIUM_PATH` kann ein vorhandener Chromium-Browser verwendet und die Browserinstallation übersprungen werden.
+
 ```sh
-npm install
+npm ci
 npm test
 npm run lint
 npm run format:check
+npx playwright install chromium
+npm run test:browser
 ```
 
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
