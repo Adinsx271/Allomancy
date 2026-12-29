@@ -5,7 +5,7 @@ import { InputController } from "../inputs.js";
 import { loadLevels } from "../level.js";
 
 // Nur die Browserumgebung ersetzen. Levelaufbau, Eingaben und Simulation laufen wie im Spiel.
-export async function setupGame(t, { areas = [], objects = [] } = {}) {
+export async function setupGame(t, { areas = [], objects = [], nextLevel = false } = {}) {
     const level = {
         width: 16,
         height: 12,
@@ -17,6 +17,10 @@ export async function setupGame(t, { areas = [], objects = [] } = {}) {
         "levels/manifest.json": { startLevel: "test.json", levels: ["test.json"] },
         "levels/test.json": level,
     };
+    if (nextLevel) {
+        files["levels/manifest.json"].levels.push("next.json");
+        files["levels/next.json"] = { ...level, spawn: [8.5, 10], objects: [{ type: "goal", x: 14, y: 9 }] };
+    }
     t.mock.method(globalThis, "fetch", async (path) => Response.json(files[path]));
     setLevels(await loadLevels());
     const previous = Object.getOwnPropertyDescriptor(globalThis, "window");

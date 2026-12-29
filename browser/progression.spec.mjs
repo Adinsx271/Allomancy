@@ -18,6 +18,7 @@ async function snapshot(page) {
             ground: game.hero.isGrounded,
             points: game.points,
             coins: game.coinInventory,
+            steel: game.hero.metalArts.steelReserve,
             shots: game.projectiles.length,
         };
     });
@@ -50,7 +51,10 @@ test("Die Demo ist über beide Ausgänge spielbar und startet nach dem Abschluss
         await page.clock.fastForward(200);
         await page.keyboard.press("ShiftLeft");
     }
+    await page.clock.fastForward(100);
+    const remainingSteel = (await snapshot(page)).steel;
     await runUntil((s) => s.level === 1 && s.state === "playing");
+    expect((await snapshot(page)).steel).toBe(remainingSteel);
     await runUntil((s) => s.state === "complete");
     await page.keyboard.up("d");
     expect((await snapshot(page)).points).toBeGreaterThan(0);

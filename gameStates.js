@@ -45,7 +45,7 @@ export function updateGame(game, deltaTime) {
     if (reachedGoal) {
         const transition = LevelCore.resolveGoalTransition(reachedGoal, loadedLevelManifest);
         if (transition.kind === "level") {
-            enterLevel(game, transition.levelIndex);
+            enterLevel(game, transition.levelIndex, game.hero);
             return;
         }
         game.points = Math.max(100, 1500 - Math.floor(game.elapsedTime * 10));
@@ -225,7 +225,7 @@ export function startGame(game) {
     resetGame(game);
 }
 
-function enterLevel(game, levelIndex) {
+function enterLevel(game, levelIndex, previousHero = null) {
     if (levelIndex < 0 || levelIndex >= levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
     game.input.releaseMetalTarget();
     game.input.resetAbilityToggles();
@@ -234,6 +234,13 @@ function enterLevel(game, levelIndex) {
     resetLevelObjects(currentLevel);
     const spawnPosition = getLevelMetadata(currentLevel).spawnPosition;
     game.hero = new Hero(...spawnPosition);
+    // Nur beim regulären Übergang. Der Münzvorrat liegt bereits auf game.
+    if (previousHero) {
+        game.hero.health = previousHero.health;
+        for (const reserve of ["ironReserve", "steelReserve", "pewterReserve"]) {
+            game.hero.metalArts[reserve] = previousHero.metalArts[reserve];
+        }
+    }
     game.selectedMetalIndex = null;
     game.metalActive = false;
     game.projectiles = [];
