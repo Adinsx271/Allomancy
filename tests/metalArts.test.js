@@ -44,13 +44,23 @@ test("Ein Stoß bewegt eine freie Münze, bei Bodenkontakt stattdessen die Figur
     const { game, hero } = await setupGame(t);
     fireCoin(game);
     const coin = game.projectiles[0];
-    Object.assign(coin, { x: hero.globalPos[0] + 80, y: hero.globalPos[1] - coin.radius, velocityX: 0, velocityY: 0 });
+    Object.assign(coin, {
+        x: hero.globalPos[0] + 80,
+        y: hero.globalPos[1] - coin.radius - 5,
+        velocityX: 0,
+        velocityY: 0,
+    });
     aim(game, 0, coin.x, coin.y);
     updateMetalInteraction(game, FIXED_TIME_STEP);
     assert.ok(coin.velocityX > 0 && coin.velocityY > 0);
     assert.ok(hero.vel[0] < 0 && hero.vel[1] < 0);
     hero.vel = [0, 0];
-    Object.assign(coin, { contactFloor: true, velocityX: 0, velocityY: 0, allomancyActiveThisStep: false });
+    Object.assign(coin, {
+        y: hero.globalPos[1] - coin.radius,
+        velocityX: 0,
+        velocityY: 0,
+        allomancyActiveThisStep: false,
+    });
     updateMetalInteraction(game, FIXED_TIME_STEP);
     assert.equal(coin.pinnedThisStep, true);
     assert.ok(hero.vel[0] < 0 && hero.vel[1] < 0);

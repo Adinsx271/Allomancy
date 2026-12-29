@@ -84,13 +84,13 @@ test("Block bleibt beim Einsammeln aktiv, Wechsel und Zielverlust löschen die K
     assert.equal(game.selectedMetalIndex, null);
     assert.equal(game.metalActive, false);
 });
-test("HUD unterscheidet erfasstes Nahziel von aktiver Kraft bei unveränderter Fixierung", async (t) => {
+test("HUD unterscheidet erfasstes Nahziel von aktiver Kraft ohne Fixierung", async (t) => {
     const { game, coin, aim } = await scene(t);
     const target = coin(144, 314);
     target.contactFloor = true;
     aim(144, 314);
     updateMetalInteraction(game, dt);
-    assert.equal(target.pinnedThisStep, true);
+    assert.equal(target.pinnedThisStep, false);
     assert.equal(game.metalActive, false);
     assert.equal(label(game), "Ziel erfasst · keine Kraft");
 });

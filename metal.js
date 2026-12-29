@@ -1,4 +1,6 @@
-import { fixedMetalTargets } from "./levelAccess.js";
+import { updateCoinContacts } from "./collisions.js";
+import { TILE_SIZE } from "./gameConfig.js";
+import { fixedMetalTargets, isSolidTile } from "./levelAccess.js";
 
 export const METAL_FORCE = Object.freeze({
     nearCoinAcceleration: 1500,
@@ -28,8 +30,10 @@ export function updateMetalInteraction(game, deltaTime) {
     const mode = getMetalMode(game.hero);
     const selectedTarget = game.selectedMetalIndex === null ? null : metalTargets[game.selectedMetalIndex];
     if (game.input.pointerDown && selectedTarget?.type === "coin") {
+        // Türen können sich seit dem letzten Projektilschritt geöffnet haben.
+        updateCoinContacts(selectedTarget.coin, game.currentLevel, TILE_SIZE, isSolidTile);
+        selectedTarget.coin.pinnedThisStep = false;
         if (isCoinAnchoredForForce(selectedTarget.coin, game.hero, mode)) {
-            selectedTarget.coin.pinnedThisStep = true;
             game.metalActive = game.hero.applyMetalForce(
                 selectedTarget.position,
                 mode,
@@ -37,6 +41,7 @@ export function updateMetalInteraction(game, deltaTime) {
                 game.metalRange,
                 selectedTarget.coin.metalAmount,
             );
+            selectedTarget.coin.pinnedThisStep = game.metalActive;
         } else {
             const coin = selectedTarget.coin;
             const { velocityX, velocityY } = coin;
@@ -71,8 +76,15 @@ export function isCoinAnchoredForForce(coin, hero, mode) {
     const deltaY = heroCenterY - coin.y;
     const distance = Math.hypot(deltaX, deltaY);
     if (distance < 1) return false;
-    const coinForceY = (deltaY / distance) * (mode === "pull" ? 1 : -1);
-    return (coin.contactFloor && coinForceY > 0.05) || (coin.contactCeiling && coinForceY < -0.05);
+    const sign = mode === "pull" ? 1 : -1;
+    const coinForceX = (deltaX / distance) * sign;
+    const coinForceY = (deltaY / distance) * sign;
+    return Boolean(
+        (coin.contactLeft && coinForceX < -0.05) ||
+        (coin.contactRight && coinForceX > 0.05) ||
+        (coin.contactFloor && coinForceY > 0.05) ||
+        (coin.contactCeiling && coinForceY < -0.05),
+    );
 }
 
 export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {

@@ -1,3 +1,4 @@
+import { doorById } from "../levelAccess.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FIXED_TIME_STEP as dt, GAMEPLAY } from "../gameConfig.js";
@@ -101,3 +102,27 @@ test("Gegenimpuls berücksichtigt Gewicht, Münzmasse, Metallmenge und Tempolimi
     close(impulse("tapping", 0.5, 0.5), base / 2);
     close(impulse("normal", 0.5, 1, 849), 850);
 });
+
+for (const [doorX, x, sign] of [
+    [2, 102, -1],
+    [8, 250, 1],
+]) {
+    test(`Seitlicher Druck an Tür bei x=${doorX} trägt nur bis zur Öffnung`, async (t) => {
+        const { game, hero } = await setupGame(t, { objects: [{ type: "door", id: "gate", x: doorX, y: 9 }] });
+        fireCoin(game);
+        const coin = game.projectiles[0];
+        Object.assign(coin, { x, y: 300, velocityX: 0, velocityY: 0 });
+        game.input.pointerDown = true;
+        game.selectedMetalIndex = 0;
+        beginMetalAction(game, "push");
+        updateMetalInteraction(game, dt);
+        assert.equal(coin.pinnedThisStep, true);
+        assert.equal(Math.sign(hero.vel[0]), -sign);
+        assert.equal(isCoinAnchoredForForce(coin, hero, "pull"), false);
+        updateProjectiles(game, dt);
+        doorById(game.currentLevel, "gate").open = true;
+        updateMetalInteraction(game, dt);
+        assert.equal(coin.pinnedThisStep, false);
+        assert.equal(Math.sign(coin.velocityX), sign);
+    });
+}

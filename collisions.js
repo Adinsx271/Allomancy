@@ -68,6 +68,16 @@ export function updateCoinContacts(coin, level, tileSize = TILE_SIZE, solidCheck
     const lastColumn = Math.floor((coin.x + radius - 1) / tileSize);
     const floorRow = Math.floor((coin.y + radius + COIN_COLLISION.contactProbe) / tileSize);
     const ceilingRow = Math.floor((coin.y - radius - COIN_COLLISION.contactProbe) / tileSize);
+    const firstRow = Math.floor((coin.y - radius + 1) / tileSize);
+    const lastRow = Math.floor((coin.y + radius - 1) / tileSize);
+    const left = Math.floor((coin.x - radius - COIN_COLLISION.contactProbe) / tileSize);
+    const right = Math.floor((coin.x + radius + COIN_COLLISION.contactProbe) / tileSize);
+    coin.contactLeft = false;
+    coin.contactRight = false;
+    for (let row = firstRow; row <= lastRow; row++) {
+        coin.contactLeft ||= solidCheck(level, left, row);
+        coin.contactRight ||= solidCheck(level, right, row);
+    }
     coin.contactFloor = false;
     coin.contactCeiling = false;
     for (let column = firstColumn; column <= lastColumn; column++) {
