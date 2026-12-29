@@ -1,3 +1,4 @@
+import { createGuard } from "./simulation/guardBody.js";
 import { resetTrainingTarget } from "./simulation/combat.js";
 import { LevelCore } from "./levelCore.js";
 
@@ -28,6 +29,8 @@ export function registerLevel(runtime) {
             return object.body;
         });
     metadata.training.forEach(resetTrainingTarget);
+    metadata.guards = metadata.objects.filter((object) => object.type === "guard").map(createGuard);
+    metadata.combatants = [...metadata.training, ...metadata.guards];
     metadata.vials = metadata.objects.filter((object) => object.type === "vial");
     metadata.hazards = metadata.objects.filter((object) => object.type === "hazard");
     metadata.switches = metadata.objects.filter((object) => object.type === "switch");
@@ -47,6 +50,8 @@ export function getLevelMetadata(level) {
 export const levelWidth = (level) => level[0].length;
 export const levelHeight = (level) => level.length;
 export const levelObjects = (level) => getLevelMetadata(level).objects;
+export const levelGuards = (level) => getLevelMetadata(level).guards;
+export const combatTargets = (level) => getLevelMetadata(level).combatants;
 export const trainingTargets = (level) => getLevelMetadata(level).training;
 export const levelVials = (level) => getLevelMetadata(level).vials;
 export const levelHazards = (level) => getLevelMetadata(level).hazards;

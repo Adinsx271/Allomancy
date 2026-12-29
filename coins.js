@@ -1,5 +1,5 @@
 import { resolveCoinHits } from "./simulation/combat.js";
-import { trainingTargets } from "./levelAccess.js";
+import { combatTargets } from "./levelAccess.js";
 import { reconcileCoinTarget } from "./metal.js";
 import { moveCoinWithTileCollisions } from "./collisions.js";
 import { isSolidTile } from "./level.js";
@@ -54,7 +54,7 @@ export function fireCoin(game) {
 }
 
 export function updateProjectiles(game, deltaTime) {
-    const targets = trainingTargets(game.currentLevel);
+    const targets = combatTargets(game.currentLevel);
     const previousCoins = game.projectiles;
     game.projectiles = previousCoins.filter((coin) => {
         coin.age += deltaTime;

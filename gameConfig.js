@@ -20,3 +20,29 @@ export const GAMEPLAY = Object.freeze({
     fallDamagePerSpeed: 0.12,
     pewterFallDamageMultiplier: 0.55,
 });
+
+export const GUARD = Object.freeze({
+    health: 6,
+    sight: 300,
+    pursuit: 420,
+    reach: 48,
+    windup: 0.35,
+    recovery: 1.2,
+    damage: 15,
+    patrolTiles: 3,
+    walk: 56,
+    run: 112,
+    knockback: 180,
+    size: Object.freeze([28, 52]),
+});
+
+export const GUARD_SETTINGS = Object.freeze([
+    "health",
+    "sight",
+    "pursuit",
+    "reach",
+    "windup",
+    "damage",
+    "recovery",
+    "patrolTiles",
+]);

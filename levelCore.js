@@ -1,9 +1,9 @@
-import { HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
+import { GUARD_SETTINGS, GUARD, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
 const TILESET_TILE_COUNT = 640;
-const OBJECT_TYPES = Object.freeze(["metal", "goal", "door", "switch", "hazard", "vial", "training"]);
+const OBJECT_TYPES = Object.freeze(["metal", "goal", "door", "switch", "hazard", "vial", "training", "guard"]);
 const DEFAULT_OBJECT_TILES = Object.freeze({
     metal: 365,
     goal: 428,
@@ -12,6 +12,7 @@ const DEFAULT_OBJECT_TILES = Object.freeze({
     hazard: 394,
     vial: 0,
     training: 0,
+    guard: 0,
 });
 const DEFAULT_SOLID_TILE = 210;
 
@@ -150,6 +151,22 @@ function normalizeObject(object, definition, fileName, index) {
             throw new Error(`${fileName}: targetDoor muss eine Objekt-ID sein.`);
         normalized.targetDoor = object.targetDoor.trim();
     }
+    if (object.type === "guard") {
+        for (const key of GUARD_SETTINGS) {
+            const value = object[key] ?? GUARD[key];
+            const integer = ["patrolTiles", "health", "damage"].includes(key);
+            if (
+                !Number.isFinite(value) ||
+                value < 0 ||
+                (value === 0 && key !== "patrolTiles") ||
+                (integer && !Number.isSafeInteger(value))
+            )
+                throw new Error(fileName + ": Ungültiger Wachenwert " + key);
+            normalized[key] = value;
+        }
+        if (normalized.sight > normalized.pursuit || normalized.reach > normalized.sight)
+            throw new Error(fileName + ": Angriff ≤ Sicht ≤ Verfolgung erforderlich.");
+    }
     if (object.type === "door") normalized.open = Boolean(object.open);
     if (object.type === "hazard") normalized.damage = Number.isFinite(object.damage) ? Math.max(0, object.damage) : 1;
     return normalized;
@@ -165,6 +182,13 @@ function normalizeTile(tile, fallback, fileName) {
 
 // Entwürfe dürfen vorübergehend blockiert sein. Spiel und Export prüfen die volle Figur.
 export function getSpawnIssue({ spawn, width, height, areas, objects }) {
+    for (const guard of objects.filter((o) => o.type === "guard")) {
+        const { x, y, id } = guard;
+        const solid = (row) => areas.some((a) => x >= a.x && x < a.x + a.width && row >= a.y && row < a.y + a.height);
+        if (!solid(y + 1)) return "Wache " + id + " braucht festen Boden.";
+        if (y < 1 || solid(y - 1) || objects.some((o) => o.x === x && o.y === y - 1 && isBlockingObject(o)))
+            return "Über Wache " + id + " fehlt Platz.";
+    }
     const [x, feet] = spawn;
     const halfWidth = HERO_SIZE[0] / (2 * TILE_SIZE);
     const top = feet - HERO_SIZE[1] / TILE_SIZE;

@@ -64,6 +64,10 @@ function hit(target, hits, amount, dx, dy) {
     target.lastDamage = damage;
     target.flash = COMBAT.flashTime;
     const impulse = (COMBAT.kick * damage) / (Math.hypot(dx, dy) || 1);
+    if (target.receiveImpulse) {
+        target.receiveImpulse(dx * impulse, dy * impulse);
+        return;
+    }
     target.vx += dx * impulse;
     target.vy += dy * impulse;
 }
@@ -73,11 +77,13 @@ export function updateCombat(hero, targets, dt) {
     for (const target of targets) {
         target.flash = Math.max(0, target.flash - dt);
         if (!target.health && !target.flash) continue;
-        const [x, y] = target.position;
-        target.vx += ((x - target.x) * COMBAT.spring - target.vx * COMBAT.damping) * dt;
-        target.vy += ((y - target.y) * COMBAT.spring - target.vy * COMBAT.damping) * dt;
-        target.x += target.vx * dt;
-        target.y += target.vy * dt;
+        if (target.position) {
+            const [x, y] = target.position;
+            target.vx += ((x - target.x) * COMBAT.spring - target.vx * COMBAT.damping) * dt;
+            target.vy += ((y - target.y) * COMBAT.spring - target.vy * COMBAT.damping) * dt;
+            target.x += target.vx * dt;
+            target.y += target.vy * dt;
+        }
         if (arc && touchesArc(arc, target)) {
             const damage = COMBAT.meleeDamage * (hero.metalArts.pewterActive ? COMBAT.pewterFactor : 1);
             hit(target, hero.meleeHits, damage, arc.direction, 0);

@@ -1,8 +1,9 @@
 import {
     registerLevel, levelWidth, levelHeight, hasSolidTerrain, visualTileAt, isSolidTile,
-    levelObjects, levelVials, levelHazards, levelSwitches, doorById,
+    levelGuards, levelObjects, levelVials, levelHazards, levelSwitches, doorById,
 } from "./levelAccess.js";
 export { getLevelMetadata, isSolidTile } from "./levelAccess.js";
+import { resetGuard } from "./simulation/guardBody.js";
 import { drawTrainingTarget } from "./trainingTarget.js";
 import { resetTrainingTarget } from "./simulation/combat.js";
 import { drawVial } from "./vial.js";
@@ -37,7 +38,7 @@ export function drawLevelTiles(context, tiles, level, cameraX, cameraY) {
 
 export function drawLevelObjects(context, tiles, level, cameraX, cameraY) {
     for (const object of levelObjects(level)) {
-        if (object.type === "door" && object.open) continue;
+        if (object.type === "guard" || (object.type === "door" && object.open)) continue;
         const x = object.x * TILE_SIZE - cameraX;
         const y = object.y * TILE_SIZE - cameraY;
         if (x < -TILE_SIZE || y < -TILE_SIZE || x > SCREEN_WIDTH || y > SCREEN_HEIGHT) continue;
@@ -92,6 +93,7 @@ async function loadJson(path) {
 }
 
 export function resetLevelObjects(level) {
+    levelGuards(level).forEach(resetGuard);
     for (const object of levelObjects(level)) {
         object.active = false;
         if (object.type === "training") resetTrainingTarget(object.body);
