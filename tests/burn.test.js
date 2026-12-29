@@ -55,3 +55,36 @@ test("Nahbereich und leerer Vorrat verursachen weder Verbrauch noch Fixierung", 
     assert.equal(coin.allomancyActiveThisStep, false);
     assert.deepEqual(hero.vel, [0, 0]);
 });
+
+test("Phiole wartet bei vollen Vorräten, füllt beide Brennmetalle einmal und erscheint nach Neustart", async (t) => {
+    const { game, hero, step, press } = await setupGame(t, { objects: [{ type: "vial", x: 4, y: 9 }] });
+    const before = { ...hero.metalArts };
+    step();
+    hero.burn = { iron: 0, steel: 95 };
+    step();
+    assert.deepEqual(hero.burn, { iron: GAMEPLAY.vialRefill, steel: GAMEPLAY.burnCapacity });
+    assert.deepEqual(hero.metalArts, before);
+    step();
+    assert.equal(hero.burn.iron, GAMEPLAY.vialRefill);
+    press("KeyR");
+    game.hero.burn.steel = 0;
+    step();
+    assert.equal(game.hero.burn.steel, GAMEPLAY.vialRefill);
+});
+
+test("Eine Wandmünze verbraucht Stahl und koppelt schwächer als ein fester Block", async (t) => {
+    const { game, hero } = await setupGame(t, { areas: [{ type: "solid", x: 8, y: 8, width: 1, height: 2 }] });
+    fireCoin(game);
+    const coin = game.projectiles[0];
+    Object.assign(coin, { x: 250, y: 291, velocityX: 0, velocityY: 0 });
+    game.input.pointerDown = true;
+    game.selectedMetalIndex = 0;
+    beginMetalAction(game, "push");
+    updateMetalInteraction(game, dt);
+    assert.equal(coin.pinnedThisStep, true);
+    assert.equal(hero.burn.steel, GAMEPLAY.burnCapacity - GAMEPLAY.burnPerSecond * dt);
+    const recoil = hero.vel[0];
+    hero.vel[0] = 0;
+    hero.applyMetalForce([250, 291], "push", dt, GAMEPLAY.metalRange);
+    assert.ok(Math.abs(recoil - hero.vel[0] * coin.metalAmount) < 1e-10);
+});

@@ -20,6 +20,7 @@ export function registerLevel(runtime) {
             .filter((object) => object.type === "metal" || object.type === "door")
             .map((object) => [object.y * levelWidth(runtime.tiles) + object.x, object]),
     );
+    metadata.vials = metadata.objects.filter((object) => object.type === "vial");
     metadata.hazards = metadata.objects.filter((object) => object.type === "hazard");
     metadata.switches = metadata.objects.filter((object) => object.type === "switch");
     metadata.doors = new Map(
@@ -38,6 +39,7 @@ export function getLevelMetadata(level) {
 export const levelWidth = (level) => level[0].length;
 export const levelHeight = (level) => level.length;
 export const levelObjects = (level) => getLevelMetadata(level).objects;
+export const levelVials = (level) => getLevelMetadata(level).vials;
 export const levelHazards = (level) => getLevelMetadata(level).hazards;
 export const levelSwitches = (level) => getLevelMetadata(level).switches;
 export const doorById = (level, id) => getLevelMetadata(level).doors.get(id);

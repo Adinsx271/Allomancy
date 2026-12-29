@@ -107,3 +107,12 @@ test("Richtungswechsel am selben Ziel übernimmt keine alte Kraftanzeige", async
     updateMetalInteraction(game, dt);
     assert.equal(game.metalActive, true);
 });
+
+test("Leeres Brennmetall lässt die Auswahl bestehen und wird im HUD erklärt", async (t) => {
+    const { game, aim } = await scene(t);
+    game.hero.burn.steel = 0;
+    aim(304, 272);
+    updateMetalInteraction(game, dt);
+    assert.equal(game.selectedMetalIndex, 0);
+    assert.equal(label(game), "Ziel erfasst · Brennvorrat leer");
+});

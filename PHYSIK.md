@@ -1,6 +1,6 @@
 # 0.4 · Physik und Metallfähigkeiten
 
-Bestand auf `8e7e995`. Alle Zahlen beschreiben den Prototyp in Pixeln und Sekunden. Die Primärquellen liefern qualitative Regeln. Sie legen weder die Spielfaktoren noch eine eindeutige Kraftformel fest.
+Entwicklungsstand auf Basis von `8e7e995`. Alle Zahlen beschreiben den Prototyp in Pixeln und Sekunden. Die Primärquellen liefern qualitative Regeln. Sie legen weder die Spielfaktoren noch eine eindeutige Kraftformel fest.
 
 ## Literarische Grundlage
 
@@ -15,10 +15,11 @@ Bestand auf `8e7e995`. Alle Zahlen beschreiben den Prototyp in Pixeln und Sekund
 
 Für Abstand d und r = d / 520 gilt bei 60 Hz vor der Geschwindigkeitsbegrenzung jeweils Δv = a / 60 entlang der Verbindungslinie.
 
-- Festes Metall oder abgestützte Münze bewegt die Figur ab 24 px mit a = (1300 − 546r) / Gewichtsfaktor. Das Geschwindigkeitslimit bei Kraftanwendung beträgt 560. Schwerkraft und Kollisionen folgen danach.
-- Eine freie Münze bewegt sich ab 1 px mit a = (1500 − 630r) / 0,5 und Limit 850. Die Figur erhält dabei keinen Gegenimpuls. Im aktiven Schritt entfällt die Münzgravitation. Der Gewichtsfaktor der Figur beeinflusst diese Münzbeschleunigung nicht.
-- Boden- oder Deckenkontakt aus der letzten Kontaktprüfung und eine normierte Kraftkomponente von mehr als 0,05 in die Fläche fixieren die Münze in beiden Achsen. Wände dienen bisher nur als Hindernisse. Alle Anker haben dieselbe Kraftkurve. Metallmenge und bewegte Masse sind noch keine getrennten Eigenschaften.
-- Die Formeln sind Spielnäherungen. Es gibt weder eine gemeinsame Impulsbilanz noch eine aus den Quellen ableitbare konkrete Distanzkurve. Mehrfachziele und verstärktes Verbrennen fehlen.
+- Spielparameter sind der Gewichtsfaktor G, die Masse der Figur 60 × G, die Münzmasse m = 0,5 und die relative Metallmenge M = 1 für einen Block bzw. 0,8 für eine Münze. Die Metallmenge beschreibt die Stärke der Kopplung. Die Klassenwerte sind keine physikalischen Masseangaben.
+- Festes Metall oder eine abgestützte Münze bewegt die Figur ab 24 px mit a = (1300 − 546r) × M / G. Das Geschwindigkeitslimit dieses Kraftschritts beträgt 560. Eine nähere abgestützte Münze wird weder fixiert noch berechnet.
+- Eine freie Münze bewegt sich ab 1 px mit a = (1500 − 630r) × M / m und Limit 850. Der Gegenimpuls verändert die Geschwindigkeit der Figur um −Δv der Münze × m / (60 × G), mit dem tatsächlichen Geschwindigkeitsunterschied nach Begrenzung. Die Impulsbilanz gilt für diesen Teilschritt. Kontakte, Tempoobergrenzen und die während aktiver Kraft ausgesetzte Münzgravitation bleiben Spielnäherungen.
+- Vor der Kraftberechnung werden Kontakte an allen vier Seiten neu geprüft. Eine normierte Kraftkomponente über 0,05 in mindestens eine berührte Fläche stützt die Münze ab. Nur eine wirksame Ankerkraft fixiert sie in beiden Achsen. Das ermöglicht Wandanker und löst den Kontakt bei einer offenen Tür. Die Abstützung ist weiterhin binär, ohne tangentiales Gleiten.
+- Mehrfachziele und verstärktes Verbrennen bleiben außerhalb dieser Gruppe. Auswahl und Kraftanwendung sind getrennt. Beim Einsammeln bindet die Objektidentität die Markierung an die richtige Münze. Verschwindet das Ziel, verfallen Markierung und Kraftanzeige bis zur nächsten Suche.
 
 ## Münzen und Kollisionen
 
@@ -36,19 +37,18 @@ Radius 6, Teilschritte höchstens 8 px pro Achse, zuerst X dann Y. Wände kehren
 | Feruchemischer Stahl  |    50 | C +25 / Shift −32                       | Tempo 0,45 / 1,75 für Laufen, Beschleunigung, normale Bodenbremsung, Angriffstempo und reguläre Bewegungsanimation. Sprung skaliert mit der Quadratwurzel |
 | Allomantisches Pewter |   100 | Taste 1 −11, keine automatische Füllung | Faktor 1,22 für Laufbeschleunigung, Lauftempo, Sprung, Angriffstempo und gezeichneten Nahkampfbogen. Regeneration 4 statt 2 LP/s, Fallschaden ×0,55       |
 
-Speichern und Abrufen schließen sich je Metall aus. Volle Speicher beenden das Speichern. Bei Restvorrat wirkt der letzte Abrufschritt vollständig. Allomantisches Ziehen und Stoßen verbrauchen keinen Vorrat. Die Eisen- und Stahlbalken zeigen ausschließlich Feruchemie.
+Speichern und Abrufen schließen sich je Metall aus. Volle Speicher beenden das Speichern. Bei Restvorrat wirkt der letzte Abrufschritt vollständig. Die beiden Feruchemiebalken bleiben von den Brennvorräten unabhängig.
 
 Grundwerte sind 900 Fallbeschleunigung, 345 Sprungtempo, 210 Lauftempo, 900 Laufbeschleunigung und 1100 Bodenbremsung. Aktive Faktoren multiplizieren sich. Fallschaden ist der Anteil des Aufpralltempos über 420 mal 0,12 mal Gewichtsfaktor mal Pewter-Faktor. Gewichtswechsel skalieren die vorhandene Geschwindigkeit nicht direkt. Die unterschiedliche Fallbeschleunigung ist eine Spielregel. Masse allein verändert im Vakuum die Fallbeschleunigung nicht.
 
 Keine direkte Luftsteuerung. Duckhöhe 35 statt 58, halbes Lauftempo, Gleitbremsung 275. Normale Übergänge erhalten Gesundheit, drei Vorräte und Münzinventar, löschen aber fliegende und liegende Münzen und setzen Modi zurück. Tod beendet den Versuch, Neustart stellt Startwerte her.
 
-## Befunde und Reihenfolge
+## Brennvorräte und Metallphiolen
 
-1. **Zielidentität und HUD korrigiert.** Beim Einsammeln bleibt die Auswahl an dieselbe Münze gebunden, auch wenn frühere Einträge entfallen. Verschwindet das Ziel selbst, verfallen Markierung und Kraftanzeige bis zur nächsten regulären Zielsuche. Das HUD unterscheidet fehlende Auswahl, erfasstes Ziel ohne Kraft und aktive Kraft. Die Physik bleibt offen für die Abstimmung. Eine Bodenmünze 23 px direkt unter der Körpermitte wird beim Stoß weiterhin fixiert, obwohl die Figur unter 24 px keine Gegenkraft erhält.
-2. **Kraftmodell abstimmen.** Empfehlung für einen Prototyp sind getrennte Metallmenge, bewegte Masse und Abstützung sowie ein kleiner Gegenimpuls bei freien Münzen. Das bildet die literarische Wechselwirkung besser ab, kann aber Flugbahnen und Sprungweiten verändern. Die bisherige Umschaltung ist einfacher und bewahrt das Spielgefühl.
-3. **Abstützung abstimmen.** Empfehlung ist eine richtungsabhängige Prüfung auch an Wänden und ein gemeinsamer Wirksamkeitstest vor Fixierung und Rückstoß. Dies vermeidet wirkungslose Fixierung und ermöglicht seitliche Anker, eröffnet aber neue Routen. Alternativ nur die Nahbereichslücke schließen und Boden und Decke beibehalten.
-4. **Vorräte abstimmen.** Empfehlung ist vorerst unbegrenztes allomantisches Eisen und Stahl bei klar getrennter Anzeige der Feruchemie. Das erhält die Demo. Getrennte verbrauchbare Brennreserven wären werkgetreuer, erfordern jedoch eine Nachschubregel und Tests gegen unlösbare Situationen. Mehrfachziele und verstärktes Verbrennen separat zurückstellen.
+`GAMEPLAY` in `gameConfig.js` setzt Start und Maximum je Brennmetall auf 100, den Verbrauch auf 7,5/s und die Nachfüllmenge auf 50. Das ergibt bei 60 Hz 0,125 pro aktivem Schritt bzw. gut 13 Sekunden Dauerbetrieb. Ziehen verbraucht Eisen, Stoßen Stahl. Solange die Kraft wirksam angelegt wird, kostet sie auch bei einer Geschwindigkeitsbegrenzung Vorrat. Ohne Ziel, bei zu geringem Abstand oder leerem Speicher entsteht keine Abbuchung. Der letzte Rest wirkt zeitanteilig. Der separate Schuss mit Leertaste kostet weiterhin nur eine Münze.
 
-## Abnahme für 0.4
+Eine Phiole (`type: "vial"`) füllt bei Berührung beide Brennmetalle bis zur Obergrenze auf. Bei zwei vollen Vorräten bleibt sie liegen. Andernfalls wird sie vollständig verbraucht, auch bei geringem Bedarf. Pewter und Feruchemie bleiben unabhängig. Ein tödlicher Gefahrenkontakt beendet den Schritt vor dem Einsammeln. Nach erneutem Levelaufbau sind Phiolen wie die übrigen interaktiven Objekte zurückgesetzt. Bei normalen Übergängen bleiben die beiden Brennvorräte erhalten. Erst der Neustart, auch nach Tod, stellt die Startwerte wieder her.
 
-Erst nach Entscheidungen die gewählten Varianten einzeln umsetzen. Beide Kraftrichtungen, Distanzgrenzen, leichte und schwere Figur, freie und abgestützte Münzen, Kontaktwechsel, Zielverlust beim Einsammeln und Reservegrenzen mit festen Eingabefolgen prüfen. Keine falsche Markierung nach Entfernen eines Ziels. Abgestimmte Nahbereichsregel in HUD und Simulation identisch. Demo und Objektprüfung zweimal in Chromium inklusive Tod, Pause, Neustart und Ressourcenübergang, zusätzlich Editor-Rundlauf, Node-Tests, Lint, Format und Diff. Die Bestandsaufnahme allein schließt 0.4 noch nicht ab.
+## Prüfung und Grenzen
+
+Die Kraftparameter sind erste Spielwerte. Die Demo ist ohne Nachschub lösbar, die Objektprüfung enthält eine Phiole. Die Laufwege der beiden Projekte, der Vorratsübertrag, die Nachfüllung, der Editor-Rundlauf und Grenzfälle der Kraftberechnung sind automatisiert prüfbar. Das belegt keine allgemeine Lösbarkeit beliebiger Editorlevel. Die Spielbalance bei langem Dauerbetrieb und neue Routen über Wandanker erfordern Spieltests.

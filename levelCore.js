@@ -3,8 +3,8 @@ import { HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
 const TILESET_TILE_COUNT = 640;
-const OBJECT_TYPES = Object.freeze(["metal", "goal", "door", "switch", "hazard"]);
-const DEFAULT_OBJECT_TILES = Object.freeze({ metal: 365, goal: 428, door: 29, switch: 32, hazard: 394 });
+const OBJECT_TYPES = Object.freeze(["metal", "goal", "door", "switch", "hazard", "vial"]);
+const DEFAULT_OBJECT_TILES = Object.freeze({ metal: 365, goal: 428, door: 29, switch: 32, hazard: 394, vial: 0 });
 const DEFAULT_SOLID_TILE = 210;
 
 function normalizeManifest(manifest) {

@@ -1,3 +1,4 @@
+import { drawVial } from "../vial.js";
 import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
 import {
     TILE_SIZE,
@@ -205,6 +206,7 @@ function drawTiles(size) {
             }
             context.strokeStyle = "#00000055";
             context.strokeRect(x * size + 0.5, y * size + 0.5, size - 1, size - 1);
+            if (tile === TILE.vial) drawVial(context, x * size, y * size, size);
             if (tile === TILE.metal) drawMetalSymbol(x, y, size);
             if (tile === TILE.goal) drawGoalSymbol(x, y, size);
             if ([TILE.door, TILE.switch, TILE.hazard].includes(tile)) drawObjectSymbol(x, y, size, tile);
@@ -553,6 +555,7 @@ function getInspectorTypeLabels() {
         door: "Tür",
         switch: "Schalter",
         hazard: "Gefahr",
+        vial: "Metallphiole",
     };
 }
 
@@ -817,6 +820,7 @@ function updateToolStatus() {
         door: "Tür",
         switch: "Schalter",
         hazard: "Gefahr",
+        vial: "Metallphiole",
     };
     const selectedName = activeTile === "solid" ? getVisualTileName(selectedVisualTile) : tileNames[activeTile];
     elements.toolStatus.textContent = `${toolNames[activeTool]} · ${selectedName}`;
@@ -934,6 +938,7 @@ function updateObjectList() {
         door: "Tür",
         switch: "Schalter",
         hazard: "Gefahr",
+        vial: "Metallphiole",
     };
     const objects = getObjects();
     elements.objectList.replaceChildren(
@@ -1370,6 +1375,7 @@ function onKeyDown(event) {
         Digit5: "door",
         Digit6: "switch",
         Digit7: "hazard",
+        Digit8: "vial",
     };
     if (tools[event.code]) setTool(tools[event.code]);
     if (tiles[event.code]) setTileType(tiles[event.code]);

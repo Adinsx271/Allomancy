@@ -10,6 +10,7 @@ export const TILE = Object.freeze({
     door: 4,
     switch: 5,
     hazard: 6,
+    vial: 7,
 });
 export const TILESET_COLUMNS = 64;
 export const TILESET_ROWS = 10;
@@ -19,6 +20,7 @@ export const DEFAULT_VISUAL = Object.freeze({
     [TILE.goal]: 44 + TILESET_COLUMNS * 6,
     [TILE.door]: LevelCore.DEFAULT_OBJECT_TILES.door,
     [TILE.switch]: LevelCore.DEFAULT_OBJECT_TILES.switch,
+    [TILE.vial]: LevelCore.DEFAULT_OBJECT_TILES.vial,
     [TILE.hazard]: LevelCore.DEFAULT_OBJECT_TILES.hazard,
 });
 export const TILE_NAMES = Object.freeze({
@@ -29,6 +31,7 @@ export const TILE_NAMES = Object.freeze({
     4: "Tür",
     5: "Schalter",
     6: "Gefahr",
+    7: "Metallphiole",
 });
 export const TILE_COLORS = Object.freeze({
     1: ["#5d687f", "#8490a8"],
@@ -36,6 +39,7 @@ export const TILE_COLORS = Object.freeze({
     3: ["#c29d22", "#ffe47b"],
     4: ["#754a2b", "#d29a68"],
     5: ["#9c7718", "#f6cd58"],
+    7: ["#137c85", "#61f4db"],
     6: ["#992f35", "#ff7770"],
 });
 

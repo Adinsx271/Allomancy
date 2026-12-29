@@ -1,9 +1,10 @@
 import {
     registerLevel, levelWidth, levelHeight, hasSolidTerrain, visualTileAt, isSolidTile,
-    levelObjects, levelHazards, levelSwitches, doorById,
+    levelObjects, levelVials, levelHazards, levelSwitches, doorById,
 } from "./levelAccess.js";
 export { getLevelMetadata, isSolidTile } from "./levelAccess.js";
-import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
+import { drawVial } from "./vial.js";
+import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
 import { setGameState } from "./gameRuntime.js";
 import { LevelCore } from "./levelCore.js";
 
@@ -38,6 +39,10 @@ export function drawLevelObjects(context, tiles, level, cameraX, cameraY) {
         const x = object.x * TILE_SIZE - cameraX;
         const y = object.y * TILE_SIZE - cameraY;
         if (x < -TILE_SIZE || y < -TILE_SIZE || x > SCREEN_WIDTH || y > SCREEN_HEIGHT) continue;
+        if (object.type === "vial") {
+            if (!object.active) drawVial(context, x, y, TILE_SIZE);
+            continue;
+        }
         drawTile(context, tiles, x, y, object.tile);
         drawObjectState(context, object, x, y);
     }
@@ -103,6 +108,15 @@ export function updateLevelObjects(game) {
         object.active = true;
         const door = doorById(level, object.targetDoor);
         if (door) door.open = true;
+    }
+    for (const vial of levelVials(level)) {
+        if (vial.active || !objectTouchesHero(vial, game.hero)) continue;
+        const { burn } = game.hero;
+        if (burn.iron >= GAMEPLAY.burnCapacity && burn.steel >= GAMEPLAY.burnCapacity) continue;
+        for (const metal of ["iron", "steel"]) {
+            burn[metal] = Math.min(GAMEPLAY.burnCapacity, burn[metal] + GAMEPLAY.vialRefill);
+        }
+        vial.active = true;
     }
 }
 

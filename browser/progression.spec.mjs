@@ -19,6 +19,7 @@ async function snapshot(page) {
             points: game.points,
             coins: game.coinInventory,
             steel: game.hero.metalArts.steelReserve,
+            burn: game.hero.burn,
             shots: game.projectiles.length,
         };
     });
@@ -32,6 +33,21 @@ test("Die Demo ist über beide Ausgänge spielbar und startet nach dem Abschluss
     await page.keyboard.press("Escape");
     expect((await snapshot(page)).state).toBe("paused");
     await page.keyboard.press("Escape");
+    // Vor dem Lauf kurz vom ersten Block abstoßen. Der Restvorrat muss beide Ausgänge überstehen.
+    const box = await page.locator("#main_screen").boundingBox();
+    const camera = await page.evaluate(async () => (await import("/gameRuntime.js")).game.camera);
+    await page.mouse.move(
+        box.x + (box.width * (15.5 * TILE_SIZE - camera.x)) / SCREEN_WIDTH,
+        box.y + (box.height * (11.5 * TILE_SIZE - camera.y)) / SCREEN_HEIGHT,
+    );
+    await page.mouse.down();
+    await page.clock.fastForward(100);
+    await page.mouse.up();
+    await page.clock.fastForward(300);
+    const remainingBurn = (await snapshot(page)).burn;
+    expect(remainingBurn.steel).toBeLessThan(GAMEPLAY.burnCapacity);
+    expect(remainingBurn.steel).toBeGreaterThan(0);
+    expect(remainingBurn.iron).toBe(GAMEPLAY.burnCapacity);
     await page.keyboard.down("d");
     async function runUntil(condition) {
         for (let i = 0; i < 70; i++) {
@@ -58,6 +74,7 @@ test("Die Demo ist über beide Ausgänge spielbar und startet nach dem Abschluss
     await runUntil((s) => s.state === "complete");
     await page.keyboard.up("d");
     expect((await snapshot(page)).points).toBeGreaterThan(0);
+    expect((await snapshot(page)).burn).toEqual(remainingBurn);
     await page.keyboard.press("r");
     expect(await snapshot(page)).toMatchObject({ level: 0, state: "playing", points: 0 });
     expect(await page.pageErrors()).toEqual([]);
@@ -165,6 +182,7 @@ test("Objektprüfung: Metall, Schalter, Gefahr, Pause, Tod, Rücksetzung und Aus
     await page.clock.fastForward(200);
     await page.clock.fastForward(100);
     expect((await inspect()).metal).toBe(true);
+    expect((await snapshot(page)).burn.iron).toBeLessThan(GAMEPLAY.burnCapacity);
     expect((await snapshot(page)).ground).toBe(false);
     await page.mouse.up({ button: "right" });
     await page.keyboard.press("r");
@@ -236,5 +254,33 @@ test("Direktstart öffnet das Testprojekt ohne Umweg über den Titel", async ({ 
             }),
         )
         .toEqual(["playing", "objects.json", 1, true]);
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Stahl verbrennen und die Phiole hinter dem Schalter einsammeln", async ({ page }) => {
+    await page.clock.install();
+    await openTitle(page, "/?test=objects");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const box = await page.locator("#main_screen").boundingBox();
+    await page.mouse.move(
+        box.x + (box.width * 7.5 * TILE_SIZE) / SCREEN_WIDTH,
+        box.y + (box.height * 6.5 * TILE_SIZE) / SCREEN_HEIGHT,
+    );
+    await page.mouse.down();
+    await page.clock.fastForward(100);
+    await page.mouse.up();
+    expect((await snapshot(page)).burn.steel).toBeLessThan(GAMEPLAY.burnCapacity);
+    await page.keyboard.down("d");
+    for (let i = 0; i < 13; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("d");
+    expect((await snapshot(page)).burn.steel).toBe(GAMEPLAY.burnCapacity);
+    expect(
+        await page.evaluate(async () => {
+            const { game } = await import("/gameRuntime.js");
+            const { levelVials } = await import("/levelAccess.js");
+            return levelVials(game.currentLevel)[0].active;
+        }),
+    ).toBe(true);
     expect(await page.pageErrors()).toEqual([]);
 });

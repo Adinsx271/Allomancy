@@ -12,6 +12,7 @@
         { "id": "anchor", "type": "metal", "x": 7, "y": 6 },
         { "id": "spikes", "type": "hazard", "x": 9, "y": 11, "damage": 40 },
         { "id": "lever", "type": "switch", "x": 9, "y": 10, "targetDoor": "gate" },
+        { "id": "refill", "type": "vial", "x": 11, "y": 11 },
         { "id": "gate", "type": "door", "x": 14, "y": 11 },
         { "id": "exit", "type": "goal", "x": 22, "y": 11 }
     ]
