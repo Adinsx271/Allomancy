@@ -1,7 +1,7 @@
 import { fireCoin } from "./coins.js";
 import { setGameState } from "./gameRuntime.js";
 import { findClosestTargetInCone } from "./MathLib.js";
-import { getMetalMode, getMetalTargets } from "./metal.js";
+import { getMetalMode, getMetalTargets, selectMetalTarget } from "./metal.js";
 import { resetGame, startGame } from "./gameStates.js";
 
 // Einmalige Aktionen laufen synchron mit der Eingabe, auch zwischen zwei Simulationsschritten.
@@ -71,6 +71,7 @@ export function applyHeldActions(game, direction, crouch, deltaTime) {
 
 export function beginMetalAction(game, mode) {
     if (game.state !== "playing") return false;
+    game.metalActive = false;
     game.hero.inputFlags.pullMetal = mode === "pull";
     game.hero.inputFlags.pushMetal = mode === "push";
     return true;
@@ -79,7 +80,7 @@ export function beginMetalAction(game, mode) {
 export function updateMetalTarget(game) {
     const cursor = game.input.pointerDown && game.input.getCursorWorldPosition();
     if (!cursor || !getMetalMode(game.hero)) {
-        game.selectedMetalIndex = null;
+        selectMetalTarget(game, null);
         return;
     }
     const metals = getMetalTargets(game).map((target) => target.position);
@@ -96,7 +97,7 @@ export function updateMetalTarget(game) {
         targetsInRange.map((target) => target.position),
         game.metalAimTolerance,
     );
-    game.selectedMetalIndex = coneIndex === null ? null : targetsInRange[coneIndex].index;
+    selectMetalTarget(game, coneIndex === null ? null : targetsInRange[coneIndex].index);
 }
 
 export function endMetalAction(game) {
@@ -104,6 +105,5 @@ export function endMetalAction(game) {
         game.hero.inputFlags.pullMetal = false;
         game.hero.inputFlags.pushMetal = false;
     }
-    game.selectedMetalIndex = null;
-    game.metalActive = false;
+    selectMetalTarget(game, null);
 }

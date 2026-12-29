@@ -1,3 +1,4 @@
+import { reconcileCoinTarget } from "./metal.js";
 import { moveCoinWithTileCollisions } from "./collisions.js";
 import { isSolidTile } from "./level.js";
 
@@ -47,7 +48,8 @@ export function fireCoin(game) {
 }
 
 export function updateProjectiles(game, deltaTime) {
-    game.projectiles = game.projectiles.filter((coin) => {
+    const previousCoins = game.projectiles;
+    game.projectiles = previousCoins.filter((coin) => {
         coin.age += deltaTime;
         if (coin.pinnedThisStep) {
             coin.velocityX = 0;
@@ -66,6 +68,7 @@ export function updateProjectiles(game, deltaTime) {
         }
         return true;
     });
+    if (previousCoins.length !== game.projectiles.length) reconcileCoinTarget(game, previousCoins);
 }
 
 export function coinTouchesHero(coin, hero) {

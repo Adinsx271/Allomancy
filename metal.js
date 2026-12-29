@@ -6,6 +6,22 @@ export const METAL_FORCE = Object.freeze({
     maxCoinSpeed: 850,
 });
 
+export function selectMetalTarget(game, index) {
+    if (game.selectedMetalIndex !== index || index === null) game.metalActive = false;
+    game.selectedMetalIndex = index;
+}
+
+// Feste Ziele stehen vor den Münzen. Beim Einsammeln bleibt die Objektidentität maßgeblich.
+export function reconcileCoinTarget(game, previousCoins) {
+    if (game.selectedMetalIndex === null) return;
+    const offset = fixedMetalTargets(game.currentLevel).length;
+    const oldIndex = game.selectedMetalIndex - offset;
+    if (oldIndex < 0) return;
+    const newIndex = game.projectiles.indexOf(previousCoins[oldIndex]);
+    if (newIndex === -1) selectMetalTarget(game, null);
+    else game.selectedMetalIndex = offset + newIndex;
+}
+
 export function updateMetalInteraction(game, deltaTime) {
     const metalTargets = getMetalTargets(game);
     const mode = getMetalMode(game.hero);

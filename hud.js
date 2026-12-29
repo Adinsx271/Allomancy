@@ -18,9 +18,11 @@ export function drawHud(context, game) {
     context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
     const targetLabel = !game.input.pointerDown
         ? "Links: Stoßen · Rechts: Ziehen"
-        : game.metalActive
-          ? "Kraft aktiv"
-          : `Kein Ziel im ${game.metalAimTolerance}°-Zielkegel`;
+        : game.selectedMetalIndex === null
+          ? "Kein Ziel in Reichweite und Zielkegel"
+          : game.metalActive
+            ? "Kraft aktiv"
+            : "Ziel erfasst · keine Kraft";
     context.fillText(targetLabel, 24, 106);
     const arts = game.hero.metalArts;
     const ironMode = arts.ironMode === "storing" ? "LEICHT" : arts.ironMode === "tapping" ? "SCHWER" : "NORMAL";
