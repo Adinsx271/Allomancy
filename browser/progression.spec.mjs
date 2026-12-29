@@ -284,3 +284,41 @@ test("Stahl verbrennen und die Phiole hinter dem Schalter einsammeln", async ({ 
     ).toBe(true);
     expect(await page.pageErrors()).toEqual([]);
 });
+
+test("X schaltet bei gehaltener Maus einmal pro Tastendruck zwischen zwei Ankern und Einzelziel um", async ({
+    page,
+}) => {
+    await page.clock.install();
+    await openTitle(page);
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const box = await page.locator("#main_screen").boundingBox();
+    const inspect = () =>
+        page.evaluate(async () => {
+            const { game } = await import("/gameRuntime.js");
+            return {
+                multi: game.input.abilityModes.multi,
+                count: game.activeMetalIndices.size,
+                steel: game.hero.burn.steel,
+            };
+        });
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.55);
+    await page.mouse.down();
+    await page.clock.fastForward(50);
+    expect(await inspect()).toMatchObject({ multi: false, count: 1 });
+    await page.keyboard.down("x");
+    await page.keyboard.down("x");
+    await page.clock.fastForward(50);
+    const group = await inspect();
+    expect(group).toMatchObject({ multi: true, count: 2 });
+    await page.keyboard.up("x");
+    await page.clock.fastForward(50);
+    expect(await inspect()).toMatchObject({ multi: true, count: 2 });
+    expect((await inspect()).steel).toBeLessThan(group.steel);
+    await page.keyboard.press("x");
+    await page.clock.fastForward(50);
+    expect(await inspect()).toMatchObject({ multi: false, count: 1 });
+    await page.mouse.up();
+    expect((await inspect()).count).toBe(0);
+    expect(await page.pageErrors()).toEqual([]);
+});

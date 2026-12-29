@@ -44,6 +44,7 @@ Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent ein
 | Leertaste               | Eine Münze aus dem Vorrat allomantisch abfeuern       |
 | Linke Maustaste halten  | Vom Metallblock oder der Münze wegstoßen              |
 | Rechte Maustaste halten | Zum Metallblock oder zur Münze ziehen                 |
+| X                       | Zwischen Einzelziel und Mehrfachauswahl umschalten    |
 | Q                       | Gespeichertes Gewicht abrufen ein-/ausschalten        |
 | E                       | Gewicht speichern ein-/ausschalten                    |
 | C                       | Geschwindigkeit speichern ein-/ausschalten            |
@@ -52,9 +53,13 @@ Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent ein
 | Esc                     | Pause ein-/ausschalten                                |
 | R                       | Aktuellen Versuch neu starten                         |
 
-Ziehen und Stoßen müssen nicht separat aktiviert werden. Solange die linke beziehungsweise rechte Maustaste gehalten wird, wirkt die passende Kraft auf den Metallblock oder die Münze, deren Verbindungslinie höchstens 30 Grad von der Richtung zum Cursor abweicht. Innerhalb dieses Zielkegels wird das Ziel gewählt, das dem Cursor am nächsten liegt; Ziele außerhalb der Reichweite werden ignoriert. Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des ersten Demolevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
+Links halten zum Stoßen, rechts halten zum Ziehen. Der Zielkegel reicht 520 Pixel weit und umfasst 30 Grad auf jeder Seite der Richtung zum Cursor. Im Einzelmodus gewinnt das Ziel im Kegel mit dem geringsten Abstand zum Cursor.
 
-Ziehen verbraucht allomantisches Eisen, Stoßen allomantischen Stahl. Die unteren beiden HUD-Balken zeigen je 100 Starteinheiten. Eine aktive Kraft kostet 7,5 Einheiten pro Sekunde. Ohne wirksame Kraft ruht der Verbrauch. Bei leerem Vorrat bleibt das Ziel erfasst. Die Feruchemiespeicher sind davon unabhängig.
+**X** schaltet auf alle Ziele im Kegel um. Ein weiterer Tastendruck kehrt zum Einzelziel zurück. Der Modus bleibt nach dem Loslassen der Maustaste erhalten. Neustart und Levelwechsel setzen ihn wie die anderen Fähigkeiten zurück. Das HUD zeigt den Modus neben dem Münzvorrat. „Aktive Ziele: 2 / 3“ bedeutet, dass zwei der drei erfassten Ziele gerade Kraft übertragen. Kräftigere Linien markieren die aktiven Ziele.
+
+Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des ersten Demolevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
+
+Ziehen verbraucht allomantisches Eisen, Stoßen allomantischen Stahl. Die unteren beiden HUD-Balken zeigen je 100 Starteinheiten. Ein wirksames Ziel kostet 7,5 Einheiten pro Sekunde, jedes weitere zusätzlich 3,75. Ohne wirksame Kraft ruht der Verbrauch. Bei leerem Vorrat bleibt das Ziel erfasst. Die Feruchemiespeicher sind davon unabhängig.
 
 Im Editor mit **8** die Metallphiole wählen und per Pinsel platzieren. Eine Phiole füllt Eisen und Stahl bei Berührung jeweils um bis zu 50 auf. Normale Levelwechsel erhalten die Vorräte, ein Neustart füllt sie vollständig. Berechnungen und Grenzen stehen in [PHYSIK.md](PHYSIK.md).
 

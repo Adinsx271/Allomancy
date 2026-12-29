@@ -9,6 +9,7 @@ export const GAMEPLAY = Object.freeze({
     startingCoins: 5,
     vialRefill: 50,
     burnCapacity: 100,
+    extraTargetBurn: 0.5,
     burnPerSecond: 7.5,
     metalRange: 520,
     metalAimTolerance: 30,

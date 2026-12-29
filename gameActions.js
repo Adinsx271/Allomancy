@@ -1,7 +1,7 @@
 import { fireCoin } from "./coins.js";
 import { setGameState } from "./gameRuntime.js";
-import { findClosestTargetInCone } from "./MathLib.js";
-import { getMetalMode, getMetalTargets, selectMetalTarget } from "./metal.js";
+import { findClosestTargetInCone, targetIndicesInCone } from "./MathLib.js";
+import { getMetalMode, getMetalTargets } from "./metal.js";
 import { resetGame, startGame } from "./gameStates.js";
 
 // Einmalige Aktionen laufen synchron mit der Eingabe, auch zwischen zwei Simulationsschritten.
@@ -37,6 +37,10 @@ export function performAction(game, action) {
         case "tapSpeed":
             modes.steel = modes.steel === "tapping" ? "normal" : "tapping";
             break;
+        case "toggleMulti":
+            modes.multi = !modes.multi;
+            updateMetalTarget(game);
+            break;
         case "burnPewter":
             modes.pewter = !modes.pewter;
             break;
@@ -71,7 +75,7 @@ export function applyHeldActions(game, direction, crouch, deltaTime) {
 
 export function beginMetalAction(game, mode) {
     if (game.state !== "playing") return false;
-    game.metalActive = false;
+    game.activeMetalIndices.clear();
     game.hero.inputFlags.pullMetal = mode === "pull";
     game.hero.inputFlags.pushMetal = mode === "push";
     return true;
@@ -80,7 +84,7 @@ export function beginMetalAction(game, mode) {
 export function updateMetalTarget(game) {
     const cursor = game.input.pointerDown && game.input.getCursorWorldPosition();
     if (!cursor || !getMetalMode(game.hero)) {
-        selectMetalTarget(game, null);
+        game.selectedMetalIndex = null;
         return;
     }
     const metals = getMetalTargets(game).map((target) => target.position);
@@ -91,13 +95,15 @@ export function updateMetalTarget(game) {
             (target) =>
                 Math.hypot(target.position[0] - heroCenter[0], target.position[1] - heroCenter[1]) <= game.metalRange,
         );
-    const coneIndex = findClosestTargetInCone(
-        heroCenter,
-        cursor,
-        targetsInRange.map((target) => target.position),
-        game.metalAimTolerance,
-    );
-    selectMetalTarget(game, coneIndex === null ? null : targetsInRange[coneIndex].index);
+    const positions = targetsInRange.map((target) => target.position);
+    if (game.input.abilityModes.multi) {
+        const indices = targetIndicesInCone(heroCenter, cursor, positions, game.metalAimTolerance);
+        game.selectedMetalIndices = new Set(indices.map((i) => targetsInRange[i].index));
+        game.activeMetalIndices.clear();
+    } else {
+        const closest = findClosestTargetInCone(heroCenter, cursor, positions, game.metalAimTolerance);
+        game.selectedMetalIndex = closest === null ? null : targetsInRange[closest].index;
+    }
 }
 
 export function endMetalAction(game) {
@@ -105,5 +111,5 @@ export function endMetalAction(game) {
         game.hero.inputFlags.pullMetal = false;
         game.hero.inputFlags.pushMetal = false;
     }
-    selectMetalTarget(game, null);
+    game.selectedMetalIndex = null;
 }

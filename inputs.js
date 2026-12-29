@@ -5,6 +5,7 @@ const keyActions = new Map([
     ["Escape", "pause"],
     ["KeyR", "restart"],
     ["KeyW", "jump"],
+    ["KeyX", "toggleMulti"],
     ["KeyF", "melee"],
     ["Space", "shoot"],
     ["KeyQ", "tapWeight"],
@@ -27,6 +28,7 @@ export class InputController {
             iron: "normal",
             steel: "normal",
             pewter: false,
+            multi: false,
         };
         events.addEventListener("keydown", (event) => this.onKeyDown(event));
         events.addEventListener("keyup", (event) => this.onKeyUp(event));
@@ -100,6 +102,7 @@ export class InputController {
         this.abilityModes.iron = "normal";
         this.abilityModes.steel = "normal";
         this.abilityModes.pewter = false;
+        this.abilityModes.multi = false;
     }
 
     getCursorWorldPosition() {

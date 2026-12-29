@@ -11,7 +11,7 @@ Entwicklungsstand auf Basis von `8e7e995`. Alle Zahlen beschreiben den Prototyp 
 
 ## Kräfte und Ziele
 
-`gameActions.js`, `MathLib.js`, `metal.js` und `hero.js` verwenden die Körpermitte, beim Ducken entsprechend tiefer. Links stößt, rechts zieht. Beim Drücken und pro Schritt wird genau ein Ziel innerhalb von 520 px und ±30° gewählt. Entscheidend ist die kürzeste Entfernung zum Cursor. Bei Gleichstand gewinnt der erste Eintrag, feste Blöcke in Levelreihenfolge vor Münzen in Projektilreihenfolge. Es gibt keine Sichtprüfung. Linien erscheinen auch außerhalb der Reichweite abgeschwächt.
+`gameActions.js`, `MathLib.js`, `metal.js` und `hero.js` verwenden die Körpermitte, beim Ducken entsprechend tiefer. Links stößt, rechts zieht. Im Einzelmodus wird beim Drücken und pro Schritt genau ein Ziel innerhalb von 520 px und ±30° gewählt. Entscheidend ist die kürzeste Entfernung zum Cursor. Bei Gleichstand gewinnt der erste Eintrag, feste Blöcke in Levelreihenfolge vor Münzen in Projektilreihenfolge. Es gibt keine Sichtprüfung. Linien erscheinen auch außerhalb der Reichweite abgeschwächt.
 
 Für Abstand d und r = d / 520 gilt bei 60 Hz vor der Geschwindigkeitsbegrenzung jeweils Δv = a / 60 entlang der Verbindungslinie.
 
@@ -19,7 +19,15 @@ Für Abstand d und r = d / 520 gilt bei 60 Hz vor der Geschwindigkeitsbegrenzung
 - Festes Metall oder eine abgestützte Münze bewegt die Figur ab 24 px mit a = (1300 − 546r) × M / G. Das Geschwindigkeitslimit dieses Kraftschritts beträgt 560. Eine nähere abgestützte Münze wird weder fixiert noch berechnet.
 - Eine freie Münze bewegt sich ab 1 px mit a = (1500 − 630r) × M / m und Limit 850. Der Gegenimpuls verändert die Geschwindigkeit der Figur um −Δv der Münze × m / (60 × G), mit dem tatsächlichen Geschwindigkeitsunterschied nach Begrenzung. Die Impulsbilanz gilt für diesen Teilschritt. Kontakte, Tempoobergrenzen und die während aktiver Kraft ausgesetzte Münzgravitation bleiben Spielnäherungen.
 - Vor der Kraftberechnung werden Kontakte an allen vier Seiten neu geprüft. Eine normierte Kraftkomponente über 0,05 in mindestens eine berührte Fläche stützt die Münze ab. Nur eine wirksame Ankerkraft fixiert sie in beiden Achsen. Das ermöglicht Wandanker und löst den Kontakt bei einer offenen Tür. Die Abstützung ist weiterhin binär, ohne tangentiales Gleiten.
-- Mehrfachziele und verstärktes Verbrennen bleiben außerhalb dieser Gruppe. Auswahl und Kraftanwendung sind getrennt. Beim Einsammeln bindet die Objektidentität die Markierung an die richtige Münze. Verschwindet das Ziel, verfallen Markierung und Kraftanzeige bis zur nächsten Suche.
+- Auswahl und Kraftanwendung sind getrennt. Beim Einsammeln bindet die Objektidentität die Markierung an die richtige Münze. Wird eine Münze eingesammelt, wird nur ihre Markierung gelöscht.
+
+## Mehrfachauswahl
+
+`X` wechselt einmal je Tastendruck zwischen Einzelziel und allen Zielen im selben Kegel. Die Simulation bestimmt erst für jedes Ziel die Wirksamkeit einschließlich Abstützung und Mindestabstand. Für n wirksame Ziele gilt bei n > 0 der Verbrauch 7,5 × (1 + 0,5 × (n − 1)) pro Sekunde. Bei null wirksamen Zielen oder leerem Brennvorrat entfällt die Kraft. Nur das verwendete Brennmetall wird belastet. Der Zuschlag ist ein Spielwert in `GAMEPLAY.extraTargetBurn`.
+
+Ein Restvorrat verkürzt die Wirkzeit aller Ziele anteilig im selben Schritt. Ankerbeiträge und Rückstöße freier Münzen werden vektoriell addiert. Bei mindestens einem Anker greift die Geschwindigkeitsgrenze der Figur einmal nach der Summe. Ohne Anker bleibt die bisherige freie Impulsübertragung erhalten. Gegenläufige Komponenten können sich aufheben, obwohl beide Ziele Kraft übertragen und daher zum Verbrauch zählen.
+
+Für die Praxis bleiben die Lesbarkeit vieler Linien, Flugweiten mit mehreren Ankern bei niedrigem Gewicht und die Reichweite eines Vorrats bei häufigem Mehrfacheinsatz zu prüfen. Es gibt keinen Flare. Die Taste V bleibt frei. Duraluminium ist ein späterer, separat abzustimmender Entwicklungsschritt.
 
 ## Münzen und Kollisionen
 
@@ -45,7 +53,7 @@ Keine direkte Luftsteuerung. Duckhöhe 35 statt 58, halbes Lauftempo, Gleitbrems
 
 ## Brennvorräte und Metallphiolen
 
-`GAMEPLAY` in `gameConfig.js` setzt Start und Maximum je Brennmetall auf 100, den Verbrauch auf 7,5/s und die Nachfüllmenge auf 50. Das ergibt bei 60 Hz 0,125 pro aktivem Schritt bzw. gut 13 Sekunden Dauerbetrieb. Ziehen verbraucht Eisen, Stoßen Stahl. Solange die Kraft wirksam angelegt wird, kostet sie auch bei einer Geschwindigkeitsbegrenzung Vorrat. Ohne Ziel, bei zu geringem Abstand oder leerem Speicher entsteht keine Abbuchung. Der letzte Rest wirkt zeitanteilig. Der separate Schuss mit Leertaste kostet weiterhin nur eine Münze.
+`GAMEPLAY` in `gameConfig.js` setzt Start und Maximum je Brennmetall auf 100, den Verbrauch auf 7,5/s und die Nachfüllmenge auf 50. Das ergibt bei 60 Hz bei einem Ziel 0,125 pro aktivem Schritt bzw. gut 13 Sekunden Dauerbetrieb. Ziehen verbraucht Eisen, Stoßen Stahl. Solange die Kraft wirksam angelegt wird, kostet sie auch bei einer Geschwindigkeitsbegrenzung Vorrat. Ohne Ziel, bei zu geringem Abstand oder leerem Speicher entsteht keine Abbuchung. Der letzte Rest wirkt zeitanteilig. Der separate Schuss mit Leertaste kostet weiterhin nur eine Münze.
 
 Eine Phiole (`type: "vial"`) füllt bei Berührung beide Brennmetalle bis zur Obergrenze auf. Bei zwei vollen Vorräten bleibt sie liegen. Andernfalls wird sie vollständig verbraucht, auch bei geringem Bedarf. Pewter und Feruchemie bleiben unabhängig. Ein tödlicher Gefahrenkontakt beendet den Schritt vor dem Einsammeln. Nach erneutem Levelaufbau sind Phiolen wie die übrigen interaktiven Objekte zurückgesetzt. Bei normalen Übergängen bleiben die beiden Brennvorräte erhalten. Erst der Neustart, auch nach Tod, stellt die Startwerte wieder her.
 

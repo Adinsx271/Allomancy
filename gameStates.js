@@ -83,8 +83,6 @@ function enterLevel(game, levelIndex, previousHero = null) {
             game.hero.metalArts[reserve] = previousHero.metalArts[reserve];
         }
     }
-    game.selectedMetalIndex = null;
-    game.metalActive = false;
     game.projectiles = [];
     Object.assign(game.camera, createInitialCamera(game.currentLevel, spawnPosition));
     game.hero.isGrounded = isSpriteGrounded(game.hero, game.currentLevel);

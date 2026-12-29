@@ -16,6 +16,7 @@ export function drawHud(context, game) {
     context.fillStyle = "#d7dbe7";
     context.font = "13px system-ui, sans-serif";
     context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
+    context.fillText(game.input.abilityModes.multi ? "X · Mehrfach" : "X · Einzelziel", 133, 84);
     const { iron, steel } = game.hero.burn;
     const empty = mode === "pull" ? iron <= 0 : steel <= 0;
     const targetLabel = !game.input.pointerDown
@@ -23,7 +24,9 @@ export function drawHud(context, game) {
         : game.selectedMetalIndex === null
           ? "Kein Ziel in Reichweite und Zielkegel"
           : game.metalActive
-            ? "Kraft aktiv"
+            ? game.input.abilityModes.multi
+                ? `Aktive Ziele: ${game.activeMetalIndices.size} / ${game.selectedMetalIndices.size}`
+                : "Kraft aktiv"
             : empty
               ? "Ziel erfasst · Brennvorrat leer"
               : "Ziel erfasst · keine Kraft";

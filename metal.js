@@ -9,64 +9,77 @@ export const METAL_FORCE = Object.freeze({
     heroMass: 60,
 });
 
-export function selectMetalTarget(game, index) {
-    if (game.selectedMetalIndex !== index || index === null) game.metalActive = false;
-    game.selectedMetalIndex = index;
-}
-
-// Feste Ziele stehen vor den Münzen. Beim Einsammeln bleibt die Objektidentität maßgeblich.
 export function reconcileCoinTarget(game, previousCoins) {
-    if (game.selectedMetalIndex === null) return;
+    if (!game.selectedMetalIndices.size) return;
     const offset = fixedMetalTargets(game.currentLevel).length;
-    const oldIndex = game.selectedMetalIndex - offset;
-    if (oldIndex < 0) return;
-    const newIndex = game.projectiles.indexOf(previousCoins[oldIndex]);
-    if (newIndex === -1) selectMetalTarget(game, null);
-    else game.selectedMetalIndex = offset + newIndex;
-}
-
-export function updateMetalInteraction(game, deltaTime) {
-    const mode = getMetalMode(game.hero);
-    const fuel = mode === "pull" ? "iron" : "steel";
-    const burn = game.hero.burn;
-    game.metalActive = false;
-    if (!mode || !game.input.pointerDown || game.selectedMetalIndex === null || burn[fuel] <= 0 || deltaTime <= 0)
-        return;
-    const cost = Math.min(burn[fuel], GAMEPLAY.burnPerSecond * deltaTime);
-    applySelectedForce(game, mode, cost / GAMEPLAY.burnPerSecond);
-    if (game.metalActive) burn[fuel] -= cost;
-}
-
-function applySelectedForce(game, mode, deltaTime) {
-    const metalTargets = getMetalTargets(game);
-    const selectedTarget = metalTargets[game.selectedMetalIndex];
-    if (selectedTarget?.type === "coin") {
-        // Türen können sich seit dem letzten Projektilschritt geöffnet haben.
-        updateCoinContacts(selectedTarget.coin, game.currentLevel, TILE_SIZE, isSolidTile);
-        selectedTarget.coin.pinnedThisStep = false;
-        if (isCoinAnchoredForForce(selectedTarget.coin, game.hero, mode)) {
-            game.metalActive = game.hero.applyMetalForce(
-                selectedTarget.position,
-                mode,
-                deltaTime,
-                game.metalRange,
-                selectedTarget.coin.metalAmount,
-            );
-            selectedTarget.coin.pinnedThisStep = game.metalActive;
-        } else {
-            const coin = selectedTarget.coin;
-            const { velocityX, velocityY } = coin;
-            game.metalActive = applyAllomancyToCoin(coin, game.hero, mode, deltaTime, game.metalRange);
-            if (game.metalActive) {
-                // Gegenimpuls aus der tatsächlichen Geschwindigkeitsänderung nach dem Tempolimit.
-                const ratio = coin.allomanticMass / (METAL_FORCE.heroMass * game.hero.getWeightMultiplier());
-                game.hero.vel[0] -= (coin.velocityX - velocityX) * ratio;
-                game.hero.vel[1] -= (coin.velocityY - velocityY) * ratio;
-            }
+    const next = new Map(game.projectiles.map((coin, i) => [coin, offset + i]));
+    function remap(indices) {
+        const result = new Set();
+        for (const index of indices) {
+            const current = index < offset ? index : next.get(previousCoins[index - offset]);
+            if (current !== undefined) result.add(current);
         }
-        return;
+        return result;
     }
-    game.metalActive = game.hero.applyMetalForce(selectedTarget?.position, mode, deltaTime, game.metalRange);
+    game.selectedMetalIndices = remap(game.selectedMetalIndices);
+    game.activeMetalIndices = remap(game.activeMetalIndices);
+}
+
+// Erst alle wirksamen Ziele bestimmen. Ein Restvorrat verkürzt für alle denselben Schritt.
+export function updateMetalInteraction(game, deltaTime) {
+    const { hero, metalRange, activeMetalIndices } = game;
+    activeMetalIndices.clear();
+    const mode = getMetalMode(hero);
+    const fuel = mode === "pull" ? "iron" : "steel";
+    if (!mode || !game.input.pointerDown || !game.selectedMetalIndices.size || hero.burn[fuel] <= 0 || deltaTime <= 0)
+        return;
+    const targets = getMetalTargets(game);
+    const free = [];
+    let ax = 0,
+        ay = 0,
+        hasAnchor = false;
+    for (const index of game.selectedMetalIndices) {
+        const target = targets[index];
+        if (!target) continue;
+        const { coin, position } = target;
+        if (coin) {
+            updateCoinContacts(coin, game.currentLevel, TILE_SIZE, isSolidTile);
+            coin.pinnedThisStep = false;
+        }
+        if (coin && !isCoinAnchoredForForce(coin, hero, mode)) {
+            const force = coinAcceleration(coin, hero, mode, metalRange);
+            if (!force) continue;
+            free.push({ coin, force });
+        } else {
+            const force = hero.metalAcceleration(position, mode, metalRange, coin?.metalAmount);
+            if (!force) continue;
+            if (coin) coin.pinnedThisStep = true;
+            hasAnchor = true;
+            ax += force[0];
+            ay += force[1];
+        }
+        activeMetalIndices.add(index);
+    }
+    if (!activeMetalIndices.size) return;
+    const rate = GAMEPLAY.burnPerSecond * (1 + GAMEPLAY.extraTargetBurn * (activeMetalIndices.size - 1));
+    const cost = Math.min(hero.burn[fuel], rate * deltaTime);
+    const duration = cost / rate;
+    hero.burn[fuel] -= cost;
+    let dx = ax * duration,
+        dy = ay * duration;
+    for (const { coin, force } of free) {
+        const { velocityX, velocityY } = coin;
+        accelerateCoin(coin, force, duration);
+        const ratio = coin.allomanticMass / (METAL_FORCE.heroMass * hero.getWeightMultiplier());
+        dx -= (coin.velocityX - velocityX) * ratio;
+        dy -= (coin.velocityY - velocityY) * ratio;
+    }
+    // Ankerlimit nur einmal auf die Summe anwenden. Freier Rückstoß bleibt ungekürzt.
+    if (hasAnchor) hero.addMetalImpulse(dx, dy);
+    else {
+        hero.vel[0] += dx;
+        hero.vel[1] += dy;
+    }
 }
 
 export function getMetalTargets(game) {
@@ -98,12 +111,19 @@ export function isCoinAnchoredForForce(coin, hero, mode) {
 }
 
 export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
-    if (!mode) return false;
+    const force = coinAcceleration(coin, hero, mode, range);
+    if (!force) return false;
+    accelerateCoin(coin, force, deltaTime);
+    return true;
+}
+
+function coinAcceleration(coin, hero, mode, range) {
+    if (!mode) return null;
     const heroCenterY = hero.globalPos[1] - hero.size[1] / 2;
     let deltaX = hero.globalPos[0] - coin.x;
     let deltaY = heroCenterY - coin.y;
     const distance = Math.hypot(deltaX, deltaY);
-    if (distance < 1 || distance > range) return false;
+    if (distance < 1 || distance > range) return null;
     deltaX /= distance;
     deltaY /= distance;
     const direction = mode === "pull" ? 1 : -1;
@@ -112,8 +132,12 @@ export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
         ((METAL_FORCE.nearCoinAcceleration - METAL_FORCE.coinRangeAccelerationLoss * distanceRatio) *
             (coin.metalAmount ?? 1)) /
         coin.allomanticMass;
-    coin.velocityX += deltaX * direction * acceleration * deltaTime;
-    coin.velocityY += deltaY * direction * acceleration * deltaTime;
+    return [deltaX * direction * acceleration, deltaY * direction * acceleration];
+}
+
+function accelerateCoin(coin, force, deltaTime) {
+    coin.velocityX += force[0] * deltaTime;
+    coin.velocityY += force[1] * deltaTime;
     coin.allomancyActiveThisStep = true;
     const speed = Math.hypot(coin.velocityX, coin.velocityY);
     if (speed > METAL_FORCE.maxCoinSpeed) {
@@ -121,7 +145,6 @@ export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
         coin.velocityY = (coin.velocityY / speed) * METAL_FORCE.maxCoinSpeed;
     }
     coin.resting = false;
-    return true;
 }
 
 export function drawMetalLinks(context, game) {
@@ -133,13 +156,13 @@ export function drawMetalLinks(context, game) {
     for (let index = 0; index < metals.length; index++) {
         const metal = metals[index];
         const distance = Math.hypot(metal[0] - centerX, metal[1] - centerY);
-        const selected = index === game.selectedMetalIndex;
+        const selected = game.selectedMetalIndices.has(index);
         const inRange = distance <= game.metalRange;
         context.save();
         context.globalAlpha = inRange ? (selected ? 1 : 0.38) : 0.1;
         context.strokeStyle = mode === "pull" ? "#52b7ff" : "#ff6f61";
         context.fillStyle = context.strokeStyle;
-        context.lineWidth = selected ? 4 : 1.5;
+        context.lineWidth = game.activeMetalIndices.has(index) ? 4 : selected ? 2.5 : 1.5;
         context.beginPath();
         context.moveTo(centerX - game.camera.x, centerY - game.camera.y);
         context.lineTo(metal[0] - game.camera.x, metal[1] - game.camera.y);

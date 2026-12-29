@@ -24,10 +24,20 @@ export async function createGameSession({ directory = "levels", autoStart = fals
         hero,
         points: 0,
         gravity: GAMEPLAY.gravity,
-        selectedMetalIndex: null,
+        selectedMetalIndices: new Set(),
+        activeMetalIndices: new Set(),
+        get selectedMetalIndex() {
+            return this.selectedMetalIndices.values().next().value ?? null;
+        },
+        set selectedMetalIndex(index) {
+            this.selectedMetalIndices = new Set(index === null ? [] : [index]);
+            this.activeMetalIndices.clear();
+        },
         metalRange: GAMEPLAY.metalRange,
         metalAimTolerance: GAMEPLAY.metalAimTolerance,
-        metalActive: false,
+        get metalActive() {
+            return this.activeMetalIndices.size > 0;
+        },
         projectiles: [],
         coinInventory: GAMEPLAY.startingCoins,
         elapsedTime: 0,

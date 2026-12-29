@@ -38,15 +38,22 @@ export function findClosestAngleIndex(cursorAngle, angles, angleMargin = 10) {
     return closestDifference <= angleMargin ? closestIndex : null;
 }
 
+export function targetIndicesInCone(origin, cursor, targets, angleMargin = 30) {
+    const cursorAngle = getAngleFromPoints(...origin, ...cursor);
+    const indices = [];
+    if (cursorAngle === null) return indices;
+    for (const [index, target] of targets.entries()) {
+        const angle = getAngleFromPoints(...origin, ...target);
+        if (angle !== null && getSmallestAngleDifference(angle, cursorAngle) <= angleMargin) indices.push(index);
+    }
+    return indices;
+}
+
 export function findClosestTargetInCone(origin, cursor, targets, angleMargin = 30) {
-    const cursorAngle = getAngleFromPoints(origin[0], origin[1], cursor[0], cursor[1]);
-    if (cursorAngle === null) return null;
     let closestIndex = null;
     let closestCursorDistance = Infinity;
-    for (let index = 0; index < targets.length; index++) {
+    for (const index of targetIndicesInCone(origin, cursor, targets, angleMargin)) {
         const target = targets[index];
-        const targetAngle = getAngleFromPoints(origin[0], origin[1], target[0], target[1]);
-        if (targetAngle === null || getSmallestAngleDifference(targetAngle, cursorAngle) > angleMargin) continue;
         const cursorDistance = Math.hypot(target[0] - cursor[0], target[1] - cursor[1]);
         if (cursorDistance < closestCursorDistance) {
             closestCursorDistance = cursorDistance;
