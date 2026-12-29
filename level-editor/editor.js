@@ -1,4 +1,4 @@
-import { LevelCore } from "../levelCore.js";
+import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
 import {
     TILE_SIZE,
     TILE,
@@ -10,7 +10,6 @@ import {
     createBlankLevel,
     createTileGrid,
     createVisualGrid,
-    clampInteger,
     coordinateKey,
     getTypeForTile,
     normalizedRectangle,
@@ -824,8 +823,9 @@ function updateToolStatus() {
 }
 
 function resizeLevel() {
-    const width = clampInteger(elements.width.value, 8, 300);
-    const height = clampInteger(elements.height.value, 8, 120);
+    const width = elements.width.valueAsNumber;
+    const height = elements.height.valueAsNumber;
+    if (!isValidLevelSize(width, height)) return showToast("Ungültige Levelgröße", true);
     if (width === level.width && height === level.height) return;
     pushHistory();
     const tiles = createTileGrid(width, height);
@@ -860,11 +860,12 @@ function resizeLevel() {
 }
 
 function applySpawnFromForm() {
-    const x = Number(elements.spawnX.value);
-    const y = Number(elements.spawnY.value);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const x = elements.spawnX.valueAsNumber;
+    const y = elements.spawnY.valueAsNumber;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x >= level.width || y < 0 || y > level.height)
+        return showToast("Ungültiger Spawnpunkt", true);
     pushHistory();
-    level.spawn = [Math.max(0, Math.min(level.width - 0.01, x)), Math.max(0, Math.min(level.height, y))];
+    level.spawn = [x, y];
     syncForm();
     refreshEditor();
 }
@@ -884,8 +885,9 @@ function refreshEditor() {
     updateStats();
     updateObjectList();
     updatePropertyInspector();
-    updateValidation();
-    syncCurrentProjectDefinition();
+    const definition = serializeLevel();
+    updateValidation(definition);
+    syncCurrentProjectDefinition(definition);
     updateProjectUI();
     scheduleSave();
     render();
@@ -1062,7 +1064,7 @@ function centerOn(tileX, tileY) {
     render();
 }
 
-function validateLevel() {
+function validateLevel(definition) {
     const issues = [];
     const counts = countTiles();
     if (!level.name.trim()) issues.push("Der Levelname fehlt.");
@@ -1080,17 +1082,13 @@ function validateLevel() {
         if (object.targetDoor && !doorIds.has(object.targetDoor))
             issues.push(`Schalter ${object.id} verweist auf eine unbekannte Tür.`);
     }
-    if (level.spawn[0] < 0 || level.spawn[0] >= level.width || level.spawn[1] < 0 || level.spawn[1] > level.height) {
-        issues.push("Der Spawnpunkt liegt außerhalb des Levels.");
-    }
-    const spawnTileX = Math.min(level.width - 1, Math.max(0, Math.floor(level.spawn[0])));
-    const spawnTileY = Math.min(level.height - 1, Math.max(0, Math.floor(level.spawn[1] - 0.01)));
-    if (level.tiles[spawnTileY]?.[spawnTileX] !== TILE.empty) issues.push("Der Spawnpunkt liegt in einem festen Tile.");
+    const spawnIssue = getSpawnIssue(definition);
+    if (spawnIssue) issues.push(spawnIssue);
     return issues;
 }
 
-function updateValidation() {
-    const issues = validateLevel();
+function updateValidation(definition) {
+    const issues = validateLevel(definition);
     const messages = issues.length > 0 ? issues : ["Level ist bereit zum Export."];
     elements.validationList.replaceChildren(
         ...messages.map((message) => {
@@ -1129,18 +1127,24 @@ async function importFile(file) {
 }
 
 function exportLevel() {
-    const issues = validateLevel();
+    const definition = serializeLevel();
+    const issue = getSpawnIssue(definition);
+    if (issue) return showToast(issue, true);
+    const issues = validateLevel(definition);
     if (
         issues.length > 0 &&
         !window.confirm(`Das Level hat ${issues.length} Validierungsproblem(e). Trotzdem exportieren?`)
     )
         return;
-    downloadJson(serializeLevel(), normalizeLevelFileName(level.fileName || slugify(level.name)));
+    downloadJson(definition, normalizeLevelFileName(level.fileName || slugify(level.name)));
     showToast("Level exportiert");
 }
 
 async function copyLevel() {
-    const json = JSON.stringify(serializeLevel(), null, 4);
+    const definition = serializeLevel();
+    const issue = getSpawnIssue(definition);
+    if (issue) return showToast(issue, true);
+    const json = JSON.stringify(definition, null, 4);
     try {
         await navigator.clipboard.writeText(json);
         showToast("Level-JSON kopiert");
@@ -1227,9 +1231,9 @@ function createNewLevel() {
     fitView();
     showToast("Neues Level erstellt");
 }
-function syncCurrentProjectDefinition() {
+function syncCurrentProjectDefinition(definition = serializeLevel()) {
     if (!level.fileName) return;
-    projectDefinitions.set(level.fileName, serializeLevel());
+    projectDefinitions.set(level.fileName, definition);
 }
 
 function addCurrentLevelToProject() {
@@ -1395,7 +1399,9 @@ function bindEvents() {
     document.getElementById("apply-spawn").addEventListener("click", applySpawnFromForm);
     document.getElementById("clear-level").addEventListener("click", clearLevel);
     document.getElementById("new-level").addEventListener("click", () => elements.newDialog.showModal());
-    document.getElementById("confirm-new").addEventListener("click", createNewLevel);
+    elements.newDialog.querySelector("form").addEventListener("submit", (event) => {
+        if (event.submitter?.id === "confirm-new") createNewLevel();
+    });
     document.getElementById("import-level").addEventListener("click", () => elements.fileInput.click());
     document.getElementById("export-level").addEventListener("click", exportLevel);
     document.getElementById("copy-level").addEventListener("click", copyLevel);

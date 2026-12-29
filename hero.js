@@ -1,4 +1,4 @@
-import { GAMEPLAY, TILE_SIZE } from "./gameConfig.js";
+import { GAMEPLAY, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 import { calculateFallDamage, calculateRegenerationRate } from "./health.js";
 import { isSolidTile, isSpriteGrounded, moveSpriteWithTileCollisions } from "./level.js";
 
@@ -9,7 +9,7 @@ export class Hero {
         this.renderPos = [0, 0];
         this.looksRight = true;
         this.vel = [0, 0];
-        this.size = [30, 58];
+        this.size = [...HERO_SIZE];
         this.runAcceleration = 900;
         this.airControl = 0.55;
         this.groundDeceleration = 1100;

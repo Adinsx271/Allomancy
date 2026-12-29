@@ -1,6 +1,7 @@
-import { LevelCore } from "../levelCore.js";
+import { LevelCore, LEVEL_LIMITS } from "../levelCore.js";
 
-export const TILE_SIZE = 32;
+import { TILE_SIZE } from "../gameConfig.js";
+export { TILE_SIZE };
 export const TILE = Object.freeze({
     empty: 0,
     solid: 1,
@@ -39,21 +40,21 @@ export const TILE_COLORS = Object.freeze({
 });
 
 export function createBlankLevel(name, width, height, withFloor = false) {
-    const safeWidth = clampInteger(width, 8, 300);
-    const safeHeight = clampInteger(height, 8, 120);
+    const safeWidth = clampInteger(width, LEVEL_LIMITS.minWidth, LEVEL_LIMITS.maxWidth);
+    const safeHeight = clampInteger(height, LEVEL_LIMITS.minHeight, LEVEL_LIMITS.maxHeight);
     const result = {
         fileName: "level-01.json",
         name: String(name ?? "").trim() || "Unbenanntes Level",
         width: safeWidth,
         height: safeHeight,
-        spawn: [Math.min(6.5, safeWidth - 0.5), Math.max(1, safeHeight - 7)],
+        spawn: [Math.min(6.5, safeWidth - 0.5), Math.max(2, safeHeight - 7)],
         tiles: createTileGrid(safeWidth, safeHeight),
         visuals: createVisualGrid(safeWidth, safeHeight),
         goalTargets: {},
         objectData: {},
     };
     if (withFloor) {
-        const surface = Math.max(1, safeHeight - 7);
+        const surface = Math.max(2, safeHeight - 7);
         for (let y = surface; y < safeHeight; y++) {
             result.tiles[y].fill(TILE.solid);
             result.visuals[y].fill(DEFAULT_VISUAL[TILE.solid]);
@@ -139,7 +140,7 @@ export function serializeLevel(level) {
         name: level.name.trim() || "Unbenanntes Level",
         width: level.width,
         height: level.height,
-        spawn: level.spawn.map(roundCoordinate),
+        spawn: [...level.spawn],
         areas: compressSolidTiles(level),
         objects,
     };
@@ -148,9 +149,6 @@ export function serializeLevel(level) {
 
 export function parseDefinition(definition, fileName = "level.json") {
     const normalized = LevelCore.normalizeLevelDefinition(definition, fileName);
-    if (normalized.width < 8 || normalized.width > 300 || normalized.height < 8 || normalized.height > 120) {
-        throw new Error("Die Levelgröße liegt außerhalb des unterstützten Bereichs.");
-    }
     const parsed = createBlankLevel(normalized.name, normalized.width, normalized.height);
     parsed.fileName = fileName;
     parsed.spawn = [...normalized.spawn];

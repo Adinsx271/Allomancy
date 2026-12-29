@@ -1,5 +1,6 @@
 export const SCREEN_WIDTH = 816;
 export const SCREEN_HEIGHT = 480;
+export const HERO_SIZE = Object.freeze([30, 58]);
 export const TILE_SIZE = 32;
 export const FIXED_TIME_STEP = 1 / 60;
 export const MAX_FRAME_TIME = 0.25;

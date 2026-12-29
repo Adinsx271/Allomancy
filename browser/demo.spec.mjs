@@ -41,3 +41,30 @@ test("Editor importiert und exportiert beide Demolevel", async ({ page }) => {
         expect(exported).toEqual(serializeLevel(parseDefinition(original, name)));
     }
 });
+
+test("Editor verhindert ungültige Größen und lässt blockierte Spawnpunkte korrigieren", async ({ page }) => {
+    await page.goto("/level-editor/");
+    await expect(page.locator("#level-name")).toHaveValue("Testlevel");
+    await page.locator("#new-level").click();
+    await page.locator("#new-width").fill("301");
+    await page.locator("#confirm-new").click();
+    await expect(page.locator("#new-dialog")).toBeVisible();
+    await page.locator("#new-dialog button[value=cancel]").click();
+    await expect(page.locator("#level-name")).toHaveValue("Testlevel");
+    await page.locator("#level-width").fill("");
+    await page.locator("#resize-level").click();
+    await expect(page.locator("#toast")).toHaveText("Ungültige Levelgröße");
+    await page.locator("#spawn-y").fill("18");
+    await page.locator("#apply-spawn").click();
+    await expect(page.locator("#validation-list")).toContainText("Spawnpunkt");
+    await page.locator("#export-level").click();
+    await expect(page.locator("#toast")).toContainText("Spawnpunkt");
+    await page.locator("#spawn-y").fill("17");
+    await page.locator("#apply-spawn").click();
+    await expect(page.locator("#validation-list")).not.toContainText("Spawnpunkt");
+    const pending = page.waitForEvent("download");
+    await page.locator("#export-level").click();
+    const exported = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
+    expect(exported.width).toBe(70);
+    expect(exported.spawn).toEqual([6.5, 17]);
+});

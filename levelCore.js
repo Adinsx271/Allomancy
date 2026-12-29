@@ -1,3 +1,6 @@
+import { HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
+
+export const LEVEL_LIMITS = Object.freeze({ minWidth: 8, maxWidth: 300, minHeight: 8, maxHeight: 120 });
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
 const TILESET_TILE_COUNT = 640;
@@ -21,15 +24,22 @@ function normalizeManifest(manifest) {
     return { startLevel, levels };
 }
 
+export function isValidLevelSize(width, height) {
+    return (
+        Number.isInteger(width) &&
+        Number.isInteger(height) &&
+        width >= LEVEL_LIMITS.minWidth &&
+        width <= LEVEL_LIMITS.maxWidth &&
+        height >= LEVEL_LIMITS.minHeight &&
+        height <= LEVEL_LIMITS.maxHeight
+    );
+}
+
 function normalizeLevelDefinition(definition, fileName = "level.json") {
-    if (
-        !definition ||
-        !Number.isInteger(definition.width) ||
-        !Number.isInteger(definition.height) ||
-        definition.width <= 0 ||
-        definition.height <= 0
-    ) {
-        throw new Error(`${fileName}: Breite und Höhe müssen positive ganze Zahlen sein.`);
+    if (!definition || !isValidLevelSize(definition.width, definition.height)) {
+        throw new Error(
+            `${fileName}: Ungültige Levelgröße. Breite ${LEVEL_LIMITS.minWidth}–${LEVEL_LIMITS.maxWidth}, Höhe ${LEVEL_LIMITS.minHeight}–${LEVEL_LIMITS.maxHeight} (ganze Tiles).`,
+        );
     }
     if (!Array.isArray(definition.spawn) || definition.spawn.length !== 2 || !definition.spawn.every(Number.isFinite)) {
         throw new Error(`${fileName}: Der Spawnpunkt fehlt oder ist ungültig.`);
@@ -151,8 +161,28 @@ function normalizeTile(tile, fallback, fileName) {
     return tileIndex;
 }
 
+// Entwürfe dürfen vorübergehend blockiert sein. Spiel und Export prüfen die volle Figur.
+export function getSpawnIssue({ spawn, width, height, areas, objects }) {
+    const [x, feet] = spawn;
+    const halfWidth = HERO_SIZE[0] / (2 * TILE_SIZE);
+    const top = feet - HERO_SIZE[1] / TILE_SIZE;
+    if (x - halfWidth < 0 || x + halfWidth > width || top < 0 || feet > height) {
+        return "Am Spawnpunkt ragt die Figur über den Levelrand hinaus.";
+    }
+    const overlaps = (left, y, w, h) => x + halfWidth > left && x - halfWidth < left + w && feet > y && top < y + h;
+    if (
+        areas.some((a) => overlaps(a.x, a.y, a.width, a.height)) ||
+        objects.some((o) => isBlockingObject(o) && overlaps(o.x, o.y, 1, 1))
+    ) {
+        return "Am Spawnpunkt steckt die Figur in einem festen Tile, Metallblock oder einer geschlossenen Tür.";
+    }
+    return null;
+}
+
 function buildRuntimeLevel(definition, fileName, tileSize) {
     const normalized = normalizeLevelDefinition(definition, fileName);
+    const issue = getSpawnIssue(normalized);
+    if (issue) throw new Error(`${fileName}: ${issue}`);
     const tiles = Array.from({ length: normalized.height }, () => Array(normalized.width).fill(TILE_EMPTY));
     const visualTiles = Array.from({ length: normalized.height }, () => Array(normalized.width).fill(null));
     for (const area of normalized.areas) {
@@ -205,6 +235,8 @@ function validateProject(manifestInput, definitionsByFile) {
     }
     const edges = [];
     for (const [fileName, definition] of definitions) {
+        const issue = getSpawnIssue(definition);
+        if (issue) errors.push(`${fileName}: ${issue}`);
         const doorIds = new Set(
             definition.objects.filter((object) => object.type === "door").map((object) => object.id),
         );
