@@ -14,6 +14,18 @@ Anschließend die angezeigte lokale Adresse im Browser öffnen.
 
 Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vorhandene Leveldateien importieren, bearbeiten, validieren und wieder im Format des Hauptspiels exportieren; Details stehen in `level-editor/README.md`.
 
+## Separates Testlevel für interaktive Objekte
+
+Am lokalen Server `/?test=objects` öffnen und mit **Enter** starten. Bei Port 8000 ist das [die Objektprüfung](http://127.0.0.1:8000/?test=objects). Der normale Einstieg `/` lädt weiterhin die beiden Demolevel. Die Objektprüfung besitzt ein eigenes Manifest unter `levels/test/`.
+
+1. **Plattform** – Mit `E` Gewicht speichern, kurz mit `A` nach links anlaufen und mit `W` zur erhöhten Plattform springen. Mit `R` zurück zum Start.
+2. **Metall** – Auf den Metallblock rechts oberhalb der Figur zielen und die rechte Maustaste halten. Die Figur hebt ab. Loslassen und mit `R` neu starten.
+3. **Schalter und Gefahr** – Mit `D` bis ins rot umrandete Feld laufen und dort stehen bleiben. Die Figur berührt gleichzeitig den Schalter darüber. Der Schalter wird grün, die blau markierte Tür verschwindet und die Figur verliert 40 Lebenspunkte pro Treffer.
+4. **Pause und Tod** – `Esc` hält auch den Schaden an. Mit `Esc` fortsetzen und im Feld bleiben, bis der Versuch endet. Nach `R` müssen die Tür wieder geschlossen, der Schalter inaktiv und die Gesundheit voll sein.
+5. **Abschluss** – Vom Start aus `D` durchgehend halten. Ohne Sprung über das Gefahrenfeld laufen und durch die geöffnete Tür den Ausgang rechts erreichen.
+
+Unter `/level-editor/` einen vorhandenen Entwurf zuerst exportieren. Dann über **Importieren** die Datei `levels/test/objects.json` öffnen. Zum Probespielen einer Änderung die exportierte Datei lokal unter diesem Namen im Testordner speichern und die Objektprüfung neu laden. Das Demomanifest bleibt unverändert.
+
 ## Steuerung
 
 Die direkte Charaktersteuerung mit `A`, `D`, `W` und `S` ist testweise nur bei Bodenkontakt aktiv. In der Luft behält der Charakter seinen vorhandenen Impuls; Richtungsänderungen müssen dort über Allomantie erfolgen.
@@ -39,7 +51,7 @@ Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent ein
 | Esc                     | Pause ein-/ausschalten                                |
 | R                       | Aktuellen Versuch neu starten                         |
 
-Ziehen und Stoßen müssen nicht separat aktiviert werden. Solange die linke beziehungsweise rechte Maustaste gehalten wird, wirkt die passende Kraft auf den Metallblock oder die Münze, deren Verbindungslinie höchstens 30 Grad von der Richtung zum Cursor abweicht. Innerhalb dieses Zielkegels wird das Ziel gewählt, das dem Cursor am nächsten liegt; Ziele außerhalb der Reichweite werden ignoriert. Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des Testlevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
+Ziehen und Stoßen müssen nicht separat aktiviert werden. Solange die linke beziehungsweise rechte Maustaste gehalten wird, wirkt die passende Kraft auf den Metallblock oder die Münze, deren Verbindungslinie höchstens 30 Grad von der Richtung zum Cursor abweicht. Innerhalb dieses Zielkegels wird das Ziel gewählt, das dem Cursor am nächsten liegt; Ziele außerhalb der Reichweite werden ignoriert. Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des ersten Demolevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
 
 Der Spieler beginnt jeden Versuch mit fünf Münzen. Jeder Fernkampfschuss verbraucht eine Münze; bei leerem Vorrat kann nicht geschossen werden. Die Münze fliegt in Richtung des Cursors, hinterlässt eine kurze allomantische Spur und wird von der Schwerkraft beeinflusst. Während sie aktiv gezogen oder gestoßen wird, ist die Gravitation ausgesetzt. Bei Bodenkontakt bleibt sie sofort liegen; an seitlichen Wänden prallt sie leicht ab. Münzen besitzen eine geringe allomantische Masse und reagieren dadurch deutlich stärker als der Charakter auf Ziehen und Stoßen. Schnelle Bewegungen werden für stabile Kollisionen in kleine Physikschritte aufgeteilt. Eine lose Münze wird durch Ziehen oder Stoßen selbst bewegt. Nur wenn die aktuelle Kraft sie gegen den Boden oder die Decke presst, dient sie als Anker und bewegt stattdessen den Charakter. Dieser Kontakt bleibt auch bei einer ruhenden Münze zuverlässig erhalten. Wird sie zum Spieler gezogen und erreicht ihn, wird sie eingesammelt und dem Vorrat zurückgegeben. Münzen verschwinden nicht mehr zeitbasiert.
 
@@ -59,6 +71,14 @@ Die Anwendung verwendet native ES-Module. `gameStates.js` steuert den allgemeine
 
 ## Entwicklung
 
+### Prüfstand für 0.2.0
+
+Die automatisierten Prüfungen decken Bewegung, Kollisionen, Ducken und Schlittern, Metallkräfte, Gefahren, Türen sowie die Übernahme von Gesundheit, Metallreserven und Münzen beim Levelwechsel ab. Ein Neustart beginnt mit den Startressourcen. Die Browsertests spielen die Demo und die Objektprüfung über Tastatur und Maus. In der Demo lösen verstärkte Sprünge mit anschließendem Gewichtsabruf tödlichen Fallschaden aus. Der separate Absturztest verwendet eine temporäre offene Kante.
+
+Für die Wiederholungsprüfung nach der Installation `npm run test:browser -- --repeat-each=2 --workers=1` ausführen. Die Tests verwenden Chromium und steuern bei zeitkritischen Abläufen die Browseruhr. Änderungen an Plattformpositionen oder Sprungwerten können eine Anpassung der Laufwege erfordern.
+
+### Installation und Tests
+
 Die Browserprüfungen benötigen Python 3 (`python3`) für einen lokalen Server auf Port 4173. Mit `CHROMIUM_PATH` kann ein vorhandener Chromium-Browser verwendet und die Browserinstallation übersprungen werden.
 
 ```sh
@@ -70,7 +90,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle Rasteraufbau benötigt darstellbare JavaScript-Arraylängen, sichere Zellindizes und Speicher für die gesamte Fläche. Sehr große Karten können den Browser überlasten. Ein Entwurf ist erst spielbar, wenn die stehende Figur am Spawnpunkt vollständig Platz hat.
+Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle Rasteraufbau benötigt darstellbare JavaScript-Arraylängen, sichere Zellindizes und Speicher für die gesamte Fläche. Sehr große Karten können den Browser überlasten. Für spätere große Spielwelten sollten Spiel und Editor nur benötigte Kartenabschnitte laden und Bearbeitungen abschnittsweise speichern. Eine solche Aufteilung ist noch nicht implementiert. Ein Entwurf ist erst spielbar, wenn die stehende Figur am Spawnpunkt vollständig Platz hat.
 
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
 
