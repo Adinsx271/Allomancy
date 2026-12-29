@@ -5,7 +5,7 @@ export default [
     { ignores: ["assets/**"] },
     js.configs.recommended,
     {
-        files: ["*.js", "level-editor/*.js"],
+        files: ["*.js", "level-editor/*.js", "simulation/*.js"],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "module",

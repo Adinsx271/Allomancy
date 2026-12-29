@@ -1,10 +1,8 @@
+import { updateCrouch, applyMovementInput, advanceHero } from "./simulation/movement.js";
+import { regenerateHealth, takeDamage, applyFallDamage } from "./simulation/damage.js";
+import { updateMetalArts } from "./simulation/reserves.js";
 import { GAMEPLAY, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
-import { calculateFallDamage, calculateRegenerationRate } from "./health.js";
-import { isSolidTile, isSpriteGrounded, moveSpriteWithTileCollisions } from "./level.js";
-
-const CROUCH_HEIGHT = Math.round(HERO_SIZE[1] * 0.6);
-const CROUCH_SPEED_FACTOR = 0.5;
-const SLIDE_FRICTION_FACTOR = 0.25;
+import { isSolidTile, isSpriteGrounded } from "./level.js";
 
 export class Hero {
     constructor(x, y) {
@@ -88,33 +86,7 @@ export class Hero {
     }
 
     updateMetalArts(controls, deltaTime) {
-        const arts = this.metalArts;
-        if (controls.storeWeight && !controls.tapWeight) {
-            arts.ironMode = "storing";
-            arts.ironReserve = Math.min(arts.ironMax, arts.ironReserve + 20 * deltaTime);
-            if (arts.ironReserve >= arts.ironMax) arts.ironMode = "normal";
-        } else if (controls.tapWeight && !controls.storeWeight && arts.ironReserve > 0) {
-            arts.ironMode = "tapping";
-            arts.ironReserve = Math.max(0, arts.ironReserve - 25 * deltaTime);
-        } else {
-            arts.ironMode = "normal";
-        }
-
-        if (controls.storeSpeed && !controls.tapSpeed) {
-            arts.steelMode = "storing";
-            arts.steelReserve = Math.min(arts.steelMax, arts.steelReserve + 25 * deltaTime);
-            if (arts.steelReserve >= arts.steelMax) arts.steelMode = "normal";
-        } else if (controls.tapSpeed && !controls.storeSpeed && arts.steelReserve > 0) {
-            arts.steelMode = "tapping";
-            arts.steelReserve = Math.max(0, arts.steelReserve - 32 * deltaTime);
-        } else {
-            arts.steelMode = "normal";
-        }
-
-        arts.pewterActive = controls.burnPewter && arts.pewterReserve > 0;
-        if (arts.pewterActive) {
-            arts.pewterReserve = Math.max(0, arts.pewterReserve - 11 * deltaTime);
-        }
+        return updateMetalArts(this, controls, deltaTime);
     }
 
     getWeightMultiplier() {
@@ -134,57 +106,23 @@ export class Hero {
     }
 
     regenerateHealth(deltaTime) {
-        if (this.health <= 0 || this.health >= this.maxHealth) return;
-        const rate = calculateRegenerationRate(this.metalArts.pewterActive);
-        this.health = Math.min(this.maxHealth, this.health + rate * deltaTime);
+        return regenerateHealth(this, deltaTime);
     }
 
     takeDamage(amount, useCooldown = true) {
-        if (amount <= 0 || this.health <= 0 || (useCooldown && this.damageCooldown > 0)) return 0;
-        const appliedDamage = Math.min(this.health, amount);
-        this.health -= appliedDamage;
-        if (useCooldown) this.damageCooldown = 0.45;
-        return appliedDamage;
+        return takeDamage(this, amount, useCooldown);
     }
 
     applyFallDamage(impactSpeed) {
-        const damage = calculateFallDamage(impactSpeed, this.getWeightMultiplier(), this.metalArts.pewterActive);
-        return this.takeDamage(damage, false);
+        return applyFallDamage(this, impactSpeed);
     }
 
     updateCrouch(requested, level) {
-        if (requested && this.isGrounded) {
-            this.isCrouching = true;
-            this.size[1] = CROUCH_HEIGHT;
-        } else if (this.isCrouching && this.canOccupy(this.globalPos[0], this.globalPos[1], level, HERO_SIZE[1], 0)) {
-            this.isCrouching = false;
-            this.size[1] = HERO_SIZE[1];
-        }
-        if (this.isCrouching) this.jumpBufferTime = 0;
+        return updateCrouch(this, requested, level);
     }
 
     applyMovementInput(direction, deltaTime) {
-        this.isRunning = direction !== 0;
-        const speedMultiplier = this.getSpeedMultiplier();
-        const pewterMultiplier = this.getPewterMultiplier();
-        const maxSpeed =
-            this.maxRunningSpeed * speedMultiplier * pewterMultiplier * (this.isCrouching ? CROUCH_SPEED_FACTOR : 1);
-        const speed = Math.abs(this.vel[0]);
-        if (this.isGrounded && this.isCrouching && speed > maxSpeed) {
-            // Der bestehende Impuls klingt auch bei gehaltener Lauftaste ab.
-            const friction = this.groundDeceleration * SLIDE_FRICTION_FACTOR * deltaTime;
-            this.vel[0] = Math.sign(this.vel[0]) * Math.max(maxSpeed, speed - friction);
-            return;
-        }
-        if (direction !== 0) {
-            const control = this.isGrounded ? 1 : this.airControl;
-            const acceleration = this.runAcceleration * control * speedMultiplier * pewterMultiplier;
-            this.vel[0] += direction * acceleration * deltaTime;
-            this.vel[0] = Math.max(-maxSpeed, Math.min(maxSpeed, this.vel[0]));
-        } else if (this.isGrounded) {
-            const amount = this.groundDeceleration * speedMultiplier * deltaTime;
-            this.vel[0] = Math.abs(this.vel[0]) <= amount ? 0 : this.vel[0] - Math.sign(this.vel[0]) * amount;
-        }
+        return applyMovementInput(this, direction, deltaTime);
     }
 
     applyMetalForce(target, mode, deltaTime, range) {
@@ -211,40 +149,7 @@ export class Hero {
     }
 
     update(deltaTime, level, gravity) {
-        if (this.ledgeClimb) {
-            this.updateLedgeClimb(deltaTime);
-            this.updateAnimation(deltaTime);
-            return;
-        }
-        const weightGravity =
-            this.metalArts.ironMode === "storing" ? 0.84 : this.metalArts.ironMode === "tapping" ? 1.18 : 1;
-        this.vel[1] += gravity * weightGravity * deltaTime;
-        const distance = Math.max(Math.abs(this.vel[0] * deltaTime), Math.abs(this.vel[1] * deltaTime));
-        const steps = Math.max(1, Math.ceil(distance / (TILE_SIZE / 3)));
-        const stepTime = deltaTime / steps;
-        for (let step = 0; step < steps; step++) {
-            const collisions = moveSpriteWithTileCollisions(
-                this,
-                this.vel[0] * stepTime,
-                this.vel[1] * stepTime,
-                level,
-            );
-            if (this.tryStartLedgeClimb(collisions, level, stepTime)) break;
-            if ((collisions.left && this.vel[0] < 0) || (collisions.right && this.vel[0] > 0)) this.vel[0] = 0;
-            if (collisions.bottom && this.vel[1] > 0) {
-                this.applyFallDamage(this.vel[1]);
-                this.vel[1] = 0;
-            } else if (collisions.top && this.vel[1] < 0) {
-                this.vel[1] = 0;
-            }
-        }
-        if (this.ledgeClimb) {
-            this.updateAnimation(deltaTime);
-            return;
-        }
-        this.isGrounded = isSpriteGrounded(this, level);
-        if (this.vel[0] !== 0) this.looksRight = this.vel[0] > 0;
-        this.updateAnimation(deltaTime * this.getSpeedMultiplier());
+        return advanceHero(this, deltaTime, level, gravity);
     }
 
     tryStartLedgeClimb(collisions, level, stepTime) {
