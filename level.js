@@ -113,12 +113,16 @@ export function resetLevelObjects(level) {
 
 export function updateLevelObjects(game) {
     const metadata = getLevelMetadata(currentLevel);
-    for (const object of metadata.objects) {
-        if (object.type === "hazard" && objectTouchesHero(object, game.hero)) {
-            game.hero.takeDamage(object.damage);
-            if (game.hero.health <= 0) setGameState(game, "gameOver");
+    // Wie bisher zählt nur die erste berührte Gefahr pro Schritt.
+    const hazard = metadata.objects.find((object) => object.type === "hazard" && objectTouchesHero(object, game.hero));
+    if (hazard) {
+        game.hero.takeDamage(hazard.damage);
+        if (game.hero.health <= 0) {
+            setGameState(game, "gameOver");
             return;
         }
+    }
+    for (const object of metadata.objects) {
         if (object.type !== "switch" || object.active || !objectTouchesHero(object, game.hero)) continue;
         object.active = true;
         const door = metadata.objects.find((candidate) => candidate.type === "door" && candidate.id === object.targetDoor);
