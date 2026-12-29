@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-import { GAMEPLAY, TILE_SIZE } from "../gameConfig.js";
+import { GAMEPLAY, TILE_SIZE, SCREEN_WIDTH, SCREEN_HEIGHT } from "../gameConfig.js";
 
-async function openTitle(page) {
-    await page.goto("/");
+async function openTitle(page, path = "/") {
+    await page.goto(path);
     await expect.poll(() => page.evaluate(async () => (await import("/gameRuntime.js")).game?.state)).toBe("title");
 }
 
@@ -123,5 +123,98 @@ test("Laufen, Schlittern, Ducken und Aufstehen über die Tastatur", async ({ pag
     await page.keyboard.press("w");
     await page.clock.fastForward(50);
     expect((await movement()).ground).toBe(false);
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Objektprüfung: Metall, Schalter, Gefahr, Pause, Tod, Rücksetzung und Ausgang", async ({ page }) => {
+    await page.clock.install();
+    await openTitle(page, "/?test=objects");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const inspect = () =>
+        page.evaluate(async () => {
+            const { game, currentLevel } = await import("/gameRuntime.js");
+            const { getLevelMetadata } = await import("/level.js");
+            const { objects } = getLevelMetadata(currentLevel);
+            return {
+                state: game.state,
+                health: game.hero.health,
+                open: objects.find((o) => o.id === "gate").open,
+                active: objects.find((o) => o.id === "lever").active,
+                metal: game.metalActive,
+            };
+        });
+    const initial = await inspect();
+    expect(initial).toMatchObject({ open: false, active: false, state: "playing" });
+    // Die erhöhte Plattform links lässt sich mit Anlauf erreichen.
+    await page.keyboard.press("e");
+    await page.keyboard.down("a");
+    await page.clock.fastForward(100);
+    await page.keyboard.press("w");
+    for (let i = 0; i < 10; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("a");
+    expect(await snapshot(page)).toMatchObject({ ground: true, y: 10 * TILE_SIZE });
+    await page.keyboard.press("r");
+    const canvas = page.locator("#main_screen");
+    const box = await canvas.boundingBox();
+    await page.mouse.move(
+        box.x + (box.width * 7.5 * TILE_SIZE) / SCREEN_WIDTH,
+        box.y + (box.height * 6.5 * TILE_SIZE) / SCREEN_HEIGHT,
+    );
+    await page.mouse.down({ button: "right" });
+    await page.clock.fastForward(200);
+    await page.clock.fastForward(100);
+    expect((await inspect()).metal).toBe(true);
+    expect((await snapshot(page)).ground).toBe(false);
+    await page.mouse.up({ button: "right" });
+    await page.keyboard.press("r");
+    await page.keyboard.down("d");
+    for (let i = 0; i < 6; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("d");
+    const contact = await inspect();
+    expect(contact).toMatchObject({ open: true, active: true, state: "playing" });
+    expect(contact.health).toBeLessThan(initial.health);
+    await page.keyboard.press("Escape");
+    await page.clock.fastForward(1000);
+    expect(await inspect()).toEqual({ ...contact, state: "paused" });
+    await page.keyboard.press("Escape");
+    for (let i = 0; i < 12; i++) await page.clock.fastForward(100);
+    expect((await inspect()).state).toBe("gameOver");
+    await page.keyboard.press("r");
+    expect(await inspect()).toEqual(initial);
+    await page.keyboard.down("d");
+    for (let i = 0; i < 28; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("d");
+    expect(await inspect()).toMatchObject({ state: "complete", open: true, active: true });
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Fallschaden in der unveränderten Demo führt zum Tod und R startet neu", async ({ page }) => {
+    await page.clock.install();
+    await openTitle(page);
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const start = await snapshot(page);
+    await page.keyboard.down("d");
+    for (let i = 0; i < 6; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("d");
+    await page.clock.fastForward(200);
+    // Leicht und schnell mit Weißblech abspringen, schwer und ohne Weißblech landen.
+    for (let jump = 0; jump < 3; jump++) {
+        await page.keyboard.press("e");
+        await page.keyboard.press("1");
+        await page.keyboard.press("ShiftLeft");
+        await page.keyboard.press("w");
+        await page.clock.fastForward(100);
+        await page.keyboard.press("ShiftLeft");
+        await page.keyboard.press("1");
+        for (let i = 0; i < 7; i++) await page.clock.fastForward(100);
+        await page.keyboard.press("q");
+        for (let i = 0; i < 10; i++) await page.clock.fastForward(100);
+        if ((await snapshot(page)).state === "gameOver") break;
+    }
+    expect((await snapshot(page)).state).toBe("gameOver");
+    await page.keyboard.press("r");
+    expect(await snapshot(page)).toEqual(start);
     expect(await page.pageErrors()).toEqual([]);
 });
