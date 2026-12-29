@@ -67,9 +67,13 @@ Feruchemischer Stahl speichert körperliche Geschwindigkeit. Ist der Speichermod
 
 ## Code-Struktur
 
-Die Anwendung verwendet native ES-Module. `gameStates.js` steuert den allgemeinen Spielfluss, `gameRuntime.js` hält die gemeinsam benötigten Laufzeitreferenzen und `gameConfig.js` bündelt Konstanten. `coins.js` verwaltet Lebenszyklus und Darstellung der Münzen, `metal.js` übernimmt Metallziele und Kräfte, und `collisions.js` enthält die Münz-Tile-Kollisionen. Levelaufbau, Eingaben und Charakterlogik bleiben in ihren jeweiligen Dateien.
+Die Anwendung verwendet native ES-Module. `gameSession.js` erstellt den Spielzustand pro Sitzung. `gameStates.js` steuert den Spielfluss und `gameConfig.js` bündelt Konstanten. `coins.js` verwaltet Lebenszyklus und Darstellung der Münzen, `metal.js` übernimmt Metallziele und Kräfte, und `collisions.js` enthält die Münz-Tile-Kollisionen. Levelaufbau, Eingaben und Charakterlogik bleiben in ihren jeweiligen Dateien.
 
 ## Entwicklung
+
+### Architekturphase 0.3
+
+[Modulgrenzen, Umbaufolge und Abnahmekriterien](ARCHITEKTUR.md) beschreiben den ersten Schritt und die geplanten Folgearbeiten.
 
 ### Prüfstand für 0.2.0
 
@@ -100,9 +104,10 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 
 ## Projektstruktur
 
-- `main.js`: Initialisierung, gemeinsamer Spielzustand und Hauptschleife
+- `main.js`: Browserinitialisierung, Anbindung der Sitzung und Hauptschleife
 - `gameConfig.js`: zentrale Bildschirm-, Physik- und Gameplay-Konfiguration
-- `gameRuntime.js`: explizit geteilte Laufzeitreferenzen und Zustandswechsel
+- `gameSession.js`: Sitzungsaufbau, Levelprojekt und Startkamera
+- `gameRuntime.js`: Referenz auf die aktive Browsersitzung und Zustandswechsel mit Audio
 - `gameStates.js`: Spielfluss, Kamera, HUD und Zustandswechsel
 - `coins.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
 - `metal.js`: Metallziele, Allomantiekräfte und Verbindungslinien
