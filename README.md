@@ -116,10 +116,11 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 - `metal.js`: Metallziele, Allomantiekräfte und Verbindungslinien
 - `collisions.js`: Kollisionen zwischen Münzen und Level-Tiles
 - `health.js`: Lebensregeneration und Berechnung des Fallschadens
-- `hero.js`: Figur, Bewegung und Darstellung
+- `hero.js` und `simulation/`: Figur, Bewegung, Reserven, Schaden und Darstellung
 - `inputs.js`: Tastatur- und Mauseingaben
 - `levelCore.js`: gemeinsame Levelvalidierung, Objektmodell und Übergangslogik
 - `level.js`: Laufzeitaufbau, Darstellung und Kollision der Levelgeometrie und -objekte
+- `levelAccess.js`: Rasterzugriff und Indizes der Laufzeitobjekte
 - `levels/manifest.json`: Leveldateien und explizites Startlevel
 - `levels/level-*.json`: Geometrie, Objekte, Metadaten und Spawnpunkte der einzelnen Level
 - `level-editor/editor.js`: Oberfläche und Interaktionssteuerung des Editors

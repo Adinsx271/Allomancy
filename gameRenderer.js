@@ -1,6 +1,7 @@
+import { levelGoals } from "./levelAccess.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { drawProjectiles } from "./coins.js";
-import { drawLevelObjects, drawLevelTiles, getLevelMetadata } from "./level.js";
+import { drawLevelObjects, drawLevelTiles } from "./level.js";
 import { drawMetalLinks } from "./metal.js";
 import { drawHud, renderMessageOverlay, renderTitleScreen } from "./hud.js";
 
@@ -40,7 +41,7 @@ function drawParallax(context, layers, cameraX, cameraY) {
 }
 
 function drawGoals(context, game) {
-    for (const goal of getLevelMetadata(game.currentLevel).goals) {
+    for (const goal of levelGoals(game.currentLevel)) {
         const x = goal.position[0] - game.camera.x;
         const y = goal.position[1] - game.camera.y;
         context.save();

@@ -1,9 +1,10 @@
+import { levelHeight, levelWidth, levelSpawn, levelGoals } from "./levelAccess.js";
 import { updateProjectiles } from "./coins.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, GAMEPLAY } from "./gameConfig.js";
 import { setGameState } from "./gameRuntime.js";
 import { createInitialCamera } from "./gameSession.js";
 import { Hero } from "./hero.js";
-import { getLevelMetadata, isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "./level.js";
+import { isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "./level.js";
 import { LevelCore } from "./levelCore.js";
 import { updateMetalInteraction } from "./metal.js";
 
@@ -13,7 +14,7 @@ export function updateGame(game, deltaTime) {
     game.input.update(deltaTime);
     game.hero.regenerateHealth(deltaTime);
 
-    const metadata = getLevelMetadata(game.currentLevel);
+    const goals = levelGoals(game.currentLevel);
     updateMetalInteraction(game, deltaTime);
     game.hero.update(deltaTime, game.currentLevel, game.gravity);
     if (game.hero.health <= 0) {
@@ -24,11 +25,11 @@ export function updateGame(game, deltaTime) {
     updateLevelObjects(game);
     if (game.state !== "playing") return;
 
-    if (game.hero.globalPos[1] > game.currentLevel.length * TILE_SIZE + 160) {
+    if (game.hero.globalPos[1] > levelHeight(game.currentLevel) * TILE_SIZE + 160) {
         setGameState(game, "gameOver");
         return;
     }
-    const reachedGoal = metadata.goals.find(
+    const reachedGoal = goals.find(
         (goal) =>
             Math.hypot(
                 game.hero.globalPos[0] - goal.position[0],
@@ -50,13 +51,13 @@ export function updateGame(game, deltaTime) {
 }
 
 function updateCamera(game, deltaTime) {
-    const levelWidth = game.currentLevel[0].length * TILE_SIZE;
-    const levelHeight = game.currentLevel.length * TILE_SIZE;
+    const width = levelWidth(game.currentLevel) * TILE_SIZE;
+    const height = levelHeight(game.currentLevel) * TILE_SIZE;
     const lookAhead = Math.max(-90, Math.min(90, game.hero.vel[0] * 0.3));
     const desiredX = game.hero.globalPos[0] - SCREEN_WIDTH * 0.43 + lookAhead;
     const desiredY = game.hero.globalPos[1] - SCREEN_HEIGHT * 0.78;
-    const targetX = Math.max(0, Math.min(desiredX, levelWidth - SCREEN_WIDTH));
-    const targetY = Math.max(0, Math.min(desiredY, levelHeight - SCREEN_HEIGHT));
+    const targetX = Math.max(0, Math.min(desiredX, width - SCREEN_WIDTH));
+    const targetY = Math.max(0, Math.min(desiredY, height - SCREEN_HEIGHT));
     const smoothing = 1 - Math.exp(-7 * deltaTime);
     game.camera.x += (targetX - game.camera.x) * smoothing;
     game.camera.y += (targetY - game.camera.y) * smoothing;
@@ -72,7 +73,7 @@ function enterLevel(game, levelIndex, previousHero = null) {
     game.input.resetAbilityToggles();
     game.levelIndex = levelIndex;
     resetLevelObjects(game.currentLevel);
-    const spawnPosition = getLevelMetadata(game.currentLevel).spawnPosition;
+    const spawnPosition = levelSpawn(game.currentLevel);
     game.hero = new Hero(...spawnPosition);
     // Nur beim regulären Übergang. Der Münzvorrat liegt bereits auf game.
     if (previousHero) {

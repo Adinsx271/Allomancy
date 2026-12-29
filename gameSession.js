@@ -1,12 +1,13 @@
+import { levelHeight, levelSpawn } from "./levelAccess.js";
 import { GAMEPLAY, SCREEN_HEIGHT, TILE_SIZE } from "./gameConfig.js";
 import { Hero } from "./hero.js";
-import { getLevelMetadata, loadLevelProject } from "./level.js";
+import { loadLevelProject } from "./level.js";
 
 export async function createGameSession({ directory = "levels", autoStart = false, readJson } = {}) {
     const { manifest, levels } = await loadLevelProject(directory, readJson);
     const startLevelIndex = manifest.levels.indexOf(manifest.startLevel);
     const level = levels[startLevelIndex];
-    const spawnPosition = getLevelMetadata(level).spawnPosition;
+    const spawnPosition = levelSpawn(level);
     const hero = new Hero(...spawnPosition);
     const camera = createInitialCamera(level, spawnPosition);
     hero.adjustRenderPos(camera.x, camera.y);
@@ -37,6 +38,9 @@ export async function createGameSession({ directory = "levels", autoStart = fals
 export function createInitialCamera(level, spawnPosition) {
     return {
         x: 0,
-        y: Math.max(0, Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, level.length * TILE_SIZE - SCREEN_HEIGHT)),
+        y: Math.max(
+            0,
+            Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, levelHeight(level) * TILE_SIZE - SCREEN_HEIGHT),
+        ),
     };
 }

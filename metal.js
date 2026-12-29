@@ -1,4 +1,4 @@
-import { getLevelMetadata } from "./level.js";
+import { fixedMetalTargets } from "./levelAccess.js";
 
 export const METAL_FORCE = Object.freeze({
     nearCoinAcceleration: 1500,
@@ -24,7 +24,7 @@ export function updateMetalInteraction(game, deltaTime) {
 }
 
 export function getMetalTargets(game) {
-    const fixedTargets = getLevelMetadata(game.currentLevel).metalTargets;
+    const fixedTargets = fixedMetalTargets(game.currentLevel);
     const coinTargets = game.projectiles.map((coin) => ({
         position: [coin.x, coin.y],
         type: "coin",
