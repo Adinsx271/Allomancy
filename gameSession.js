@@ -30,7 +30,6 @@ export async function createGameSession({ directory = "levels", autoStart = fals
         projectiles: [],
         coinInventory: GAMEPLAY.startingCoins,
         elapsedTime: 0,
-        audioStarted: false,
         debug: false,
     };
 }

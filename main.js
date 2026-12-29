@@ -5,6 +5,7 @@ import { renderCurrentState } from "./gameRenderer.js";
 import { updateGame } from "./gameStates.js";
 import { game, setGame } from "./gameRuntime.js";
 import { createGameSession } from "./gameSession.js";
+import { bindGameAudio } from "./gameAudio.js";
 import { InputController } from "./inputs.js";
 
 const AUTO_START = window.location.hash === "#play";
@@ -31,7 +32,6 @@ for (const direction of ["left", "right"]) {
 }
 
 const audioElement = document.getElementById("theAudio");
-audioElement.volume = 0.01;
 
 async function initializeGame() {
     const testObjects = new URLSearchParams(window.location.search).get("test") === "objects";
@@ -39,22 +39,12 @@ async function initializeGame() {
         directory: testObjects ? "levels/test" : "levels",
         autoStart: AUTO_START,
     });
-    Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites, audio: audioElement });
+    Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites });
+    // Audio prüft wie bisher den Zustand vor der Eingabeverarbeitung.
+    bindGameAudio(session, audioElement);
     session.input = new InputController(session);
     setGame(session);
 }
-
-function startAudioFromUserGesture() {
-    if (!game || game.audioStarted || game.state !== "playing") return;
-    game.audio
-        .play()
-        .then(() => {
-            game.audioStarted = true;
-        })
-        .catch(() => {});
-}
-window.addEventListener("keydown", startAudioFromUserGesture);
-canvas.addEventListener("pointerdown", startAudioFromUserGesture);
 
 let previousTime = performance.now();
 let accumulatedTime = 0;

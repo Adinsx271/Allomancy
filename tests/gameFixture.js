@@ -22,7 +22,6 @@ export async function setupGame(t, { areas = [], objects = [], nextLevel = false
     }
     const game = await createGameSession({ readJson: async (path) => files[path] });
     game.canvas = new EventTarget();
-    game.audio = { pause: t.mock.fn() };
     game.input = new InputController(game, new EventTarget());
     startGame(game);
     function step(count = 1) {

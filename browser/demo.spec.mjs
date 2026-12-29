@@ -84,3 +84,17 @@ test("Editor erstellt große Level und verkleinert sie unter die früheren Minde
     await expect(page.locator("#spawn-y")).toHaveValue("4");
     await expect(page.locator("#spawn-x")).toHaveValue("4.5");
 });
+
+test("Audio beginnt bei einer Spielaktion und folgt Pause und Fortsetzen", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(async () => (await import("/gameRuntime.js")).game?.state)).toBe("title");
+    const audio = page.locator("#theAudio");
+    await page.keyboard.press("Enter");
+    await expect(audio).toHaveJSProperty("paused", true);
+    await page.keyboard.press("d");
+    await expect.poll(() => audio.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expect(audio).toHaveJSProperty("paused", true);
+    await page.keyboard.press("Escape");
+    await expect(audio).toHaveJSProperty("paused", false);
+});
