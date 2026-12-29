@@ -1,3 +1,5 @@
+import { resolveCoinHits } from "./simulation/combat.js";
+import { trainingTargets } from "./levelAccess.js";
 import { reconcileCoinTarget } from "./metal.js";
 import { moveCoinWithTileCollisions } from "./collisions.js";
 import { isSolidTile } from "./level.js";
@@ -45,11 +47,14 @@ export function fireCoin(game) {
         pinnedThisStep: false,
         allomancyActiveThisStep: false,
         age: 0,
+        hits: new Set(),
+        metalSpeedGain: 0,
     });
     return true;
 }
 
 export function updateProjectiles(game, deltaTime) {
+    const targets = trainingTargets(game.currentLevel);
     const previousCoins = game.projectiles;
     game.projectiles = previousCoins.filter((coin) => {
         coin.age += deltaTime;
@@ -58,9 +63,11 @@ export function updateProjectiles(game, deltaTime) {
             coin.velocityY = 0;
             coin.resting = true;
             coin.pinnedThisStep = false;
+            coin.metalSpeedGain = 0;
         } else {
             if (!coin.allomancyActiveThisStep) coin.velocityY += game.gravity * deltaTime;
-            moveCoinWithTileCollisions(coin, deltaTime, game.currentLevel, undefined, isSolidTile);
+            const onMove = targets.length ? (x, y) => resolveCoinHits(coin, targets, x, y) : undefined;
+            moveCoinWithTileCollisions(coin, deltaTime, game.currentLevel, undefined, isSolidTile, onMove);
         }
         coin.allomancyActiveThisStep = false;
         coin.rotation += 18 * deltaTime;

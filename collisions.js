@@ -7,12 +7,16 @@ export const COIN_COLLISION = Object.freeze({
     contactProbe: 0.5,
 });
 
-export function moveCoinWithTileCollisions(coin, deltaTime, level, tileSize = TILE_SIZE, solidCheck) {
+export function moveCoinWithTileCollisions(coin, deltaTime, level, tileSize = TILE_SIZE, solidCheck, onMove) {
     const checkSolid = solidCheck ?? level.isSolidTile;
     const distance = Math.max(Math.abs(coin.velocityX), Math.abs(coin.velocityY)) * deltaTime;
     const stepCount = Math.max(1, Math.ceil(distance / COIN_COLLISION.maxStep));
     const stepTime = deltaTime / stepCount;
-    for (let step = 0; step < stepCount; step++) moveCoinCollisionStep(coin, stepTime, level, tileSize, checkSolid);
+    for (let step = 0; step < stepCount; step++) {
+        const { x, y } = coin;
+        moveCoinCollisionStep(coin, stepTime, level, tileSize, checkSolid);
+        onMove?.(x, y);
+    }
     updateCoinContacts(coin, level, tileSize, checkSolid);
 }
 
@@ -54,6 +58,7 @@ export function moveCoinCollisionStep(coin, deltaTime, level, tileSize = TILE_SI
         }
     }
     coin.y = targetY;
+    if (hitFloor || hitWall || hitCeiling) coin.metalSpeedGain = 0;
     if (hitFloor) {
         coin.velocityX = 0;
         coin.velocityY = 0;

@@ -2,6 +2,8 @@ import { takeDamage } from "./damage.js";
 
 export const COMBAT = Object.freeze({
     health: 4,
+    coinDamage: 1,
+    impulsePerBonus: 100,
     radius: 15,
     meleeDamage: 2,
     pewterFactor: 1.5,
@@ -80,5 +82,31 @@ export function updateCombat(hero, targets, dt) {
             const damage = COMBAT.meleeDamage * (hero.metalArts.pewterActive ? COMBAT.pewterFactor : 1);
             hit(target, hero.meleeHits, damage, arc.direction, 0);
         }
+    }
+}
+
+export function coinDamage(coin, relativeSpeed) {
+    if (!(coin.metalSpeedGain > 1e-9)) return COMBAT.coinDamage;
+    return COMBAT.coinDamage + Math.floor((coin.allomanticMass * relativeSpeed) / COMBAT.impulsePerBonus);
+}
+
+// Kürzester Abstand zum tatsächlich zurückgelegten Teilstück, auch bei schnellen Münzen.
+export function resolveCoinHits(coin, targets, x, y) {
+    const dx = coin.x - x,
+        dy = coin.y - y;
+    const lengthSquared = dx * dx + dy * dy;
+    if (!lengthSquared) return;
+    for (const target of targets) {
+        if (!target.health || coin.hits.has(target)) continue;
+        const tx = target.x - x,
+            ty = target.y - y;
+        const projection = tx * dx + ty * dy;
+        if (projection <= 0) continue;
+        const t = Math.min(1, projection / lengthSquared);
+        if (Math.hypot(tx - dx * t, ty - dy * t) > coin.radius + COMBAT.radius) continue;
+        const vx = coin.velocityX - target.vx,
+            vy = coin.velocityY - target.vy;
+        const speed = Math.hypot(vx, vy);
+        if (speed > 0) hit(target, coin.hits, coinDamage(coin, speed), vx, vy);
     }
 }

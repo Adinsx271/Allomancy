@@ -136,6 +136,7 @@ function coinAcceleration(coin, hero, mode, range) {
 }
 
 function accelerateCoin(coin, force, deltaTime) {
+    const before = Math.hypot(coin.velocityX, coin.velocityY);
     coin.velocityX += force[0] * deltaTime;
     coin.velocityY += force[1] * deltaTime;
     coin.allomancyActiveThisStep = true;
@@ -144,6 +145,9 @@ function accelerateCoin(coin, force, deltaTime) {
         coin.velocityX = (coin.velocityX / speed) * METAL_FORCE.maxCoinSpeed;
         coin.velocityY = (coin.velocityY / speed) * METAL_FORCE.maxCoinSpeed;
     }
+    // Nur der Kraftschritt zählt. Gravitation und bloßes Markieren liefern keinen Bonus.
+    const gain = Math.min(speed, METAL_FORCE.maxCoinSpeed) - before;
+    coin.metalSpeedGain = Math.max(0, (coin.metalSpeedGain ?? 0) + gain);
     coin.resting = false;
 }
 
