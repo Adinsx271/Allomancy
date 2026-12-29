@@ -322,3 +322,35 @@ test("X schaltet bei gehaltener Maus einmal pro Tastendruck zwischen zwei Ankern
     expect((await inspect()).count).toBe(0);
     expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Nahkampf pausiert mit dem Spiel und sperrt den Münzschuss bis zur Erholung", async ({ page }) => {
+    await page.clock.install();
+    await openTitle(page);
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    const attack = () =>
+        page.evaluate(async () => {
+            const { game } = await import("/gameRuntime.js");
+            const { attackType, attackTime, attackCooldown, animation } = game.hero;
+            return { attackType, attackTime, attackCooldown, animation: animation.state, coins: game.coinInventory };
+        });
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("f");
+    await page.clock.fastForward(100);
+    const swing = await attack();
+    expect(swing).toMatchObject({ attackType: "melee", animation: "attack", coins: GAMEPLAY.startingCoins });
+    await page.keyboard.press("Escape");
+    await page.clock.fastForward(600);
+    expect(await attack()).toEqual(swing);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Space");
+    expect(await attack()).toEqual(swing);
+    for (let i = 0; i < 5; i++) await page.clock.fastForward(100);
+    await page.keyboard.press("Space");
+    await page.clock.fastForward(50);
+    expect(await attack()).toMatchObject({
+        attackType: "ranged",
+        animation: "coinThrow",
+        coins: GAMEPLAY.startingCoins - 1,
+    });
+    expect(await page.pageErrors()).toEqual([]);
+});
