@@ -1,4 +1,4 @@
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
+import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { getMetalMode } from "./metal.js";
 
 export function drawHud(context, game) {
@@ -7,7 +7,7 @@ export function drawHud(context, game) {
     const modeColor = mode === "pull" ? "#52b7ff" : mode === "push" ? "#ff6f61" : "#d6d6d6";
     context.save();
     context.fillStyle = "rgba(12, 15, 24, 0.78)";
-    context.fillRect(12, 12, 270, 231);
+    context.fillRect(12, 12, 270, 257);
     context.fillStyle = "white";
     context.font = "bold 18px system-ui, sans-serif";
     context.fillText(`LEVEL ${game.levelIndex + 1}/${game.levels.length} · ${game.points} PTS`, 24, 38);
@@ -16,13 +16,17 @@ export function drawHud(context, game) {
     context.fillStyle = "#d7dbe7";
     context.font = "13px system-ui, sans-serif";
     context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
+    const { iron, steel } = game.hero.burn;
+    const empty = mode === "pull" ? iron <= 0 : steel <= 0;
     const targetLabel = !game.input.pointerDown
         ? "Links: Stoßen · Rechts: Ziehen"
         : game.selectedMetalIndex === null
           ? "Kein Ziel in Reichweite und Zielkegel"
           : game.metalActive
             ? "Kraft aktiv"
-            : "Ziel erfasst · keine Kraft";
+            : empty
+              ? "Ziel erfasst · Brennvorrat leer"
+              : "Ziel erfasst · keine Kraft";
     context.fillText(targetLabel, 24, 106);
     const arts = game.hero.metalArts;
     const ironMode = arts.ironMode === "storing" ? "LEICHT" : arts.ironMode === "tapping" ? "SCHWER" : "NORMAL";
@@ -37,8 +41,26 @@ export function drawHud(context, game) {
         "#e45b62",
         `LEBEN – ${Math.ceil(game.hero.health)}/${game.hero.maxHealth}`,
     );
-    drawResourceBar(context, 24, 153, 242, arts.ironReserve, arts.ironMax, "#70b9d8", `EISEN – ${ironMode}`);
-    drawResourceBar(context, 24, 182, 242, arts.steelReserve, arts.steelMax, "#b9d9e8", `STAHL – ${steelMode}`);
+    drawResourceBar(
+        context,
+        24,
+        153,
+        242,
+        arts.ironReserve,
+        arts.ironMax,
+        "#70b9d8",
+        `FERUCHEMIE · EISEN – ${ironMode}`,
+    );
+    drawResourceBar(
+        context,
+        24,
+        182,
+        242,
+        arts.steelReserve,
+        arts.steelMax,
+        "#b9d9e8",
+        `FERUCHEMIE · STAHL – ${steelMode}`,
+    );
     drawResourceBar(
         context,
         24,
@@ -48,6 +70,17 @@ export function drawHud(context, game) {
         arts.pewterMax,
         "#b778e6",
         `WEISSBLECH${arts.pewterActive ? " – AKTIV" : ""}`,
+    );
+    drawResourceBar(context, 24, 240, 116, iron, GAMEPLAY.burnCapacity, "#52b7ff", `ZIEHEN · Eisen ${Math.ceil(iron)}`);
+    drawResourceBar(
+        context,
+        150,
+        240,
+        116,
+        steel,
+        GAMEPLAY.burnCapacity,
+        "#ff6f61",
+        `STOSSEN · Stahl ${Math.ceil(steel)}`,
     );
     context.fillStyle = "rgba(12, 15, 24, 0.72)";
     context.fillRect(SCREEN_WIDTH - 394, 12, 382, 92);

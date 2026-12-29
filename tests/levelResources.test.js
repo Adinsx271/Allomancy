@@ -6,6 +6,7 @@ function resources(game) {
     const { health, metalArts } = game.hero;
     return {
         health,
+        burn: { ...game.hero.burn },
         iron: metalArts.ironReserve,
         steel: metalArts.steelReserve,
         pewter: metalArts.pewterReserve,
@@ -21,6 +22,7 @@ for (const left of [0, 12.5]) {
         });
         const initial = resources(game);
         hero.health = 37;
+        hero.burn = { iron: left, steel: left * 2 };
         Object.assign(hero.metalArts, { ironReserve: left, steelReserve: left * 2, pewterReserve: left * 3 });
         game.coinInventory = left === 0 ? 0 : 2;
         const before = resources(game);
@@ -44,6 +46,7 @@ test("Neustart nach Tod beginnt mit den üblichen Startressourcen", async (t) =>
     hero.metalArts.pewterReserve = 0;
     hero.metalArts.steelReserve = 0;
     game.coinInventory = 0;
+    hero.burn = { iron: 0, steel: 0 };
     hero.takeDamage(hero.maxHealth);
     step();
     assert.equal(game.state, "gameOver");

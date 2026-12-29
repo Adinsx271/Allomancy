@@ -78,6 +78,7 @@ function enterLevel(game, levelIndex, previousHero = null) {
     // Nur beim regulären Übergang. Der Münzvorrat liegt bereits auf game.
     if (previousHero) {
         game.hero.health = previousHero.health;
+        Object.assign(game.hero.burn, previousHero.burn);
         for (const reserve of ["ironReserve", "steelReserve", "pewterReserve"]) {
             game.hero.metalArts[reserve] = previousHero.metalArts[reserve];
         }

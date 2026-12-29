@@ -32,6 +32,7 @@ export class Hero {
         this.maxHealth = GAMEPLAY.maximumHealth;
         this.health = this.maxHealth;
         this.damageCooldown = 0;
+        this.burn = { iron: GAMEPLAY.burnCapacity, steel: GAMEPLAY.burnCapacity };
         this.metalArts = {
             ironReserve: 50,
             ironMax: 100,

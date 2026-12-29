@@ -1,5 +1,5 @@
 import { updateCoinContacts } from "./collisions.js";
-import { TILE_SIZE } from "./gameConfig.js";
+import { GAMEPLAY, TILE_SIZE } from "./gameConfig.js";
 import { fixedMetalTargets, isSolidTile } from "./levelAccess.js";
 
 export const METAL_FORCE = Object.freeze({
@@ -26,10 +26,21 @@ export function reconcileCoinTarget(game, previousCoins) {
 }
 
 export function updateMetalInteraction(game, deltaTime) {
-    const metalTargets = getMetalTargets(game);
     const mode = getMetalMode(game.hero);
-    const selectedTarget = game.selectedMetalIndex === null ? null : metalTargets[game.selectedMetalIndex];
-    if (game.input.pointerDown && selectedTarget?.type === "coin") {
+    const fuel = mode === "pull" ? "iron" : "steel";
+    const burn = game.hero.burn;
+    game.metalActive = false;
+    if (!mode || !game.input.pointerDown || game.selectedMetalIndex === null || burn[fuel] <= 0 || deltaTime <= 0)
+        return;
+    const cost = Math.min(burn[fuel], GAMEPLAY.burnPerSecond * deltaTime);
+    applySelectedForce(game, mode, cost / GAMEPLAY.burnPerSecond);
+    if (game.metalActive) burn[fuel] -= cost;
+}
+
+function applySelectedForce(game, mode, deltaTime) {
+    const metalTargets = getMetalTargets(game);
+    const selectedTarget = metalTargets[game.selectedMetalIndex];
+    if (selectedTarget?.type === "coin") {
         // Türen können sich seit dem letzten Projektilschritt geöffnet haben.
         updateCoinContacts(selectedTarget.coin, game.currentLevel, TILE_SIZE, isSolidTile);
         selectedTarget.coin.pinnedThisStep = false;
@@ -55,8 +66,7 @@ export function updateMetalInteraction(game, deltaTime) {
         }
         return;
     }
-    game.metalActive =
-        game.input.pointerDown && game.hero.applyMetalForce(selectedTarget?.position, mode, deltaTime, game.metalRange);
+    game.metalActive = game.hero.applyMetalForce(selectedTarget?.position, mode, deltaTime, game.metalRange);
 }
 
 export function getMetalTargets(game) {

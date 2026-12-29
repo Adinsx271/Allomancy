@@ -7,6 +7,8 @@ export const MAX_FRAME_TIME = 0.25;
 export const GAMEPLAY = Object.freeze({
     gravity: 900,
     startingCoins: 5,
+    burnCapacity: 100,
+    burnPerSecond: 7.5,
     metalRange: 520,
     metalAimTolerance: 30,
     maximumHealth: 100,
