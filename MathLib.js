@@ -1,6 +1,6 @@
 export function getAngleFromPoints(x1, y1, x2, y2) {
     // Calculate the angle in radians using Math.atan2
-    let angleRadians = Math.atan2(y2 - y1, x2 - x1);
+    const angleRadians = Math.atan2(y2 - y1, x2 - x1);
     
     // Convert the angle to degrees
     let angleDegrees = angleRadians * (180 / Math.PI);

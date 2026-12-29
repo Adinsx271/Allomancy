@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { TILE_SIZE } from "../gameConfig.js";
+import { buildRuntimeLevel } from "../levelCore.js";
 import { parseDefinition, serializeLevel, TILE } from "../level-editor/editor-model.js";
 
 test("Editor und Spiel verwenden dasselbe normalisierte Levelformat", () => {
@@ -20,3 +23,32 @@ test("Editor und Spiel verwenden dasselbe normalisierte Levelformat", () => {
     assert.equal(editorLevel.goalTargets["7,5"], "level-02.json");
     assert.deepEqual(serializeLevel(editorLevel), definition);
 });
+
+test("Geänderte und entfernte Ausgangsziele werden exportiert", () => {
+    const level = parseDefinition({
+        width: 8,
+        height: 8,
+        spawn: [1, 1],
+        objects: [{ id: "exit", type: "goal", x: 7, y: 5, targetLevel: "old.json" }],
+    });
+
+    level.goalTargets["7,5"] = "next.json";
+    assert.equal(serializeLevel(level).objects[0].targetLevel, "next.json");
+    delete level.goalTargets["7,5"];
+    assert.equal(Object.hasOwn(serializeLevel(level).objects[0], "targetLevel"), false);
+});
+
+function readLevelFile(name) {
+    return JSON.parse(readFileSync(new URL("../levels/" + name, import.meta.url), "utf8"));
+}
+
+for (const name of readLevelFile("manifest.json").levels) {
+    test(`Editor-Export erhält die Spieldaten von ${name}`, () => {
+        const definition = readLevelFile(name);
+        // Der Editor fasst Flächen neu zusammen und sortiert Objekte zeilenweise.
+        const expected = buildRuntimeLevel(definition, name, TILE_SIZE);
+        expected.metadata.objects.sort((a, b) => a.y - b.y || a.x - b.x);
+        const exported = serializeLevel(parseDefinition(definition, name));
+        assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
+    });
+}
