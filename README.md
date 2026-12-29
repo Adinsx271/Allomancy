@@ -73,7 +73,7 @@ Die Anwendung verwendet native ES-Module. `gameSession.js` erstellt den Spielzus
 
 ### Architekturphase 0.3
 
-[Modulgrenzen, Umbaufolge und Abnahmekriterien](ARCHITEKTUR.md) beschreiben den ersten Schritt und die geplanten Folgearbeiten.
+[Modulgrenzen, Umbaufolge und Abnahmekriterien](ARCHITEKTUR.md) beschreiben den aktuellen Stand und die geplanten Folgearbeiten.
 
 ### Prüfstand für 0.2.0
 
@@ -107,8 +107,11 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 - `main.js`: Browserinitialisierung, Anbindung der Sitzung und Hauptschleife
 - `gameConfig.js`: zentrale Bildschirm-, Physik- und Gameplay-Konfiguration
 - `gameSession.js`: Sitzungsaufbau, Levelprojekt und Startkamera
-- `gameRuntime.js`: Referenz auf die aktive Browsersitzung und Zustandswechsel mit Audio
-- `gameStates.js`: Spielfluss, Kamera, HUD und Zustandswechsel
+- `gameRuntime.js`: aktive Browsersitzung und Benachrichtigung bei Zustandswechseln
+- `gameStates.js`: Simulationsschritt, Kamera und Levelwechsel
+- `gameRenderer.js`, `hud.js`: Szenenaufbau, Titel, Anzeigen und Einblendungen
+- `gameAudio.js`: Anbindung der bestehenden Tonspur an Nutzereingaben und Spielzustände
+- `gameActions.js`: sofortige und gehaltene Spielaktionen sowie Metallzielauswahl
 - `coins.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
 - `metal.js`: Metallziele, Allomantiekräfte und Verbindungslinien
 - `collisions.js`: Kollisionen zwischen Münzen und Level-Tiles

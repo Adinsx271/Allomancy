@@ -22,7 +22,8 @@ export async function setupGame(t, { areas = [], objects = [], nextLevel = false
     }
     const game = await createGameSession({ readJson: async (path) => files[path] });
     game.canvas = new EventTarget();
-    game.input = new InputController(game, new EventTarget());
+    const events = new EventTarget();
+    game.input = new InputController(game, events);
     startGame(game);
     function step(count = 1) {
         for (let i = 0; i < count; i++) updateGame(game, FIXED_TIME_STEP);
@@ -30,5 +31,5 @@ export async function setupGame(t, { areas = [], objects = [], nextLevel = false
     function press(code) {
         game.input.onKeyDown({ code, preventDefault() {} });
     }
-    return { game, hero: game.hero, step, press };
+    return { game, hero: game.hero, step, press, events };
 }

@@ -10,7 +10,7 @@ import { updateMetalInteraction } from "./metal.js";
 export function updateGame(game, deltaTime) {
     game.elapsedTime += deltaTime;
     game.hero.beginStep(deltaTime, game.currentLevel);
-    game.input.update(game.hero, deltaTime);
+    game.input.update(deltaTime);
     game.hero.regenerateHealth(deltaTime);
 
     const metadata = getLevelMetadata(game.currentLevel);
