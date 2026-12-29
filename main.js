@@ -1,11 +1,10 @@
 "use strict";
 
-import { FIXED_TIME_STEP, GAMEPLAY, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
+import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { renderCurrentState, updateGame } from "./gameStates.js";
-import { currentLevel, game, setCurrentLevel, setGame, setLevels } from "./gameRuntime.js";
-import { Hero } from "./hero.js";
+import { game, setGame } from "./gameRuntime.js";
+import { createGameSession } from "./gameSession.js";
 import { InputController } from "./inputs.js";
-import { getLevelMetadata, loadedLevelManifest, loadLevels } from "./level.js";
 
 const AUTO_START = window.location.hash === "#play";
 
@@ -35,47 +34,13 @@ audioElement.volume = 0.01;
 
 async function initializeGame() {
     const testObjects = new URLSearchParams(window.location.search).get("test") === "objects";
-    const loadedLevels = await loadLevels(testObjects ? "levels/test" : "levels");
-    setLevels(loadedLevels);
-    const startLevelIndex = loadedLevels.findIndex(
-        (level) => getLevelMetadata(level).fileName === loadedLevelManifest.startLevel,
-    );
-    setCurrentLevel(loadedLevels[startLevelIndex]);
-    const spawnPosition = getLevelMetadata(currentLevel).spawnPosition;
-    setGame({
-        canvas,
-        context,
-        tiles,
-        titleScreen,
-        layers,
-        heroSprites,
-        state: AUTO_START ? "playing" : "title",
-        camera: createInitialCamera(currentLevel, spawnPosition),
-        points: 0,
-        gravity: GAMEPLAY.gravity,
-        hero: new Hero(...spawnPosition),
-        selectedMetalIndex: null,
-        metalRange: GAMEPLAY.metalRange,
-        metalAimTolerance: GAMEPLAY.metalAimTolerance,
-        metalActive: false,
-        projectiles: [],
-        levelIndex: startLevelIndex,
-        startLevelIndex,
-        coinInventory: GAMEPLAY.startingCoins,
-        elapsedTime: 0,
-        audio: audioElement,
-        audioStarted: false,
-        debug: false,
+    const session = await createGameSession({
+        directory: testObjects ? "levels/test" : "levels",
+        autoStart: AUTO_START,
     });
-    game.hero.adjustRenderPos(game.camera.x, game.camera.y);
-    game.input = new InputController(canvas);
-}
-
-function createInitialCamera(level, spawnPosition) {
-    return {
-        x: 0,
-        y: Math.max(0, Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, level.length * TILE_SIZE - SCREEN_HEIGHT)),
-    };
+    Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites, audio: audioElement });
+    session.input = new InputController(session);
+    setGame(session);
 }
 
 function startAudioFromUserGesture() {

@@ -1,11 +1,13 @@
 import { fireCoin } from "./coins.js";
-import { currentLevel, game, setGameState } from "./gameRuntime.js";
+import { setGameState } from "./gameRuntime.js";
 import { findClosestTargetInCone } from "./MathLib.js";
 import { getMetalMode, getMetalTargets } from "./metal.js";
 import { resetGame, startGame } from "./gameStates.js";
 
 export class InputController {
-    constructor(canvas) {
+    constructor(game, events = window) {
+        this.game = game;
+        const { canvas } = game;
         this.pressedKeys = new Set();
         this.pointerDown = false;
         this.metalButton = null;
@@ -15,17 +17,18 @@ export class InputController {
             steel: "normal",
             pewter: false,
         };
-        window.addEventListener("keydown", (event) => this.onKeyDown(event));
-        window.addEventListener("keyup", (event) => this.onKeyUp(event));
-        window.addEventListener("blur", () => this.reset());
-        window.addEventListener("pointerup", (event) => this.onPointerUp(event));
-        window.addEventListener("pointercancel", () => this.releaseMetalTarget());
+        events.addEventListener("keydown", (event) => this.onKeyDown(event));
+        events.addEventListener("keyup", (event) => this.onKeyUp(event));
+        events.addEventListener("blur", () => this.reset());
+        events.addEventListener("pointerup", (event) => this.onPointerUp(event));
+        events.addEventListener("pointercancel", () => this.releaseMetalTarget());
         canvas.addEventListener("pointerdown", (event) => this.onPointerDown(event));
         canvas.addEventListener("pointermove", (event) => this.onPointerMove(event));
         canvas.addEventListener("contextmenu", (event) => event.preventDefault());
     }
 
     onKeyDown(event) {
+        const { game } = this;
         const controlledKeys = [
             "KeyA",
             "KeyC",
@@ -73,6 +76,7 @@ export class InputController {
     }
 
     onKeyUp(event) {
+        const { game } = this;
         this.pressedKeys.delete(event.code);
         if (event.code === "KeyW" && game.hero?.isGrounded) game.hero.cutJump();
     }
@@ -98,13 +102,14 @@ export class InputController {
         const direction = movementEnabled
             ? Number(this.pressedKeys.has("KeyD")) - Number(this.pressedKeys.has("KeyA"))
             : 0;
-        hero.updateCrouch(this.pressedKeys.has("KeyS"), currentLevel);
+        hero.updateCrouch(this.pressedKeys.has("KeyS"), this.game.currentLevel);
         hero.applyMovementInput(direction, deltaTime);
         hero.consumeBufferedJump();
         this.updateMetalTarget();
     }
 
     onPointerDown(event) {
+        const { game } = this;
         if (![0, 2].includes(event.button) || game.state !== "playing") return;
         event.preventDefault();
         this.pointerDown = true;
@@ -127,6 +132,7 @@ export class InputController {
     }
 
     storePointerPosition(event) {
+        const { game } = this;
         const rect = game.canvas.getBoundingClientRect();
         const scaleX = game.canvas.width / rect.width;
         const scaleY = game.canvas.height / rect.height;
@@ -134,6 +140,7 @@ export class InputController {
     }
 
     updateMetalTarget() {
+        const { game } = this;
         if (!this.pointerDown || !this.pointerCanvasPosition || !getMetalMode(game.hero)) {
             game.selectedMetalIndex = null;
             return;
@@ -159,6 +166,7 @@ export class InputController {
     }
 
     releaseMetalTarget() {
+        const { game } = this;
         this.pointerDown = false;
         this.metalButton = null;
         if (game.hero) {
@@ -181,6 +189,7 @@ export class InputController {
     }
 
     getCursorWorldPosition() {
+        const { game } = this;
         if (!this.pointerCanvasPosition) return null;
         return [this.pointerCanvasPosition[0] + game.camera.x, this.pointerCanvasPosition[1] + game.camera.y];
     }

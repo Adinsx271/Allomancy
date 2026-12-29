@@ -1,13 +1,13 @@
 import { drawProjectiles, updateProjectiles } from "./coins.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, GAMEPLAY } from "./gameConfig.js";
-import { currentLevel, levels, setCurrentLevel, setGameState } from "./gameRuntime.js";
+import { setGameState } from "./gameRuntime.js";
+import { createInitialCamera } from "./gameSession.js";
 import { Hero } from "./hero.js";
 import {
     drawLevelObjects,
     drawLevelTiles,
     getLevelMetadata,
     isSpriteGrounded,
-    loadedLevelManifest,
     resetLevelObjects,
     updateLevelObjects,
 } from "./level.js";
@@ -16,13 +16,13 @@ import { drawMetalLinks, getMetalMode, updateMetalInteraction } from "./metal.js
 
 export function updateGame(game, deltaTime) {
     game.elapsedTime += deltaTime;
-    game.hero.beginStep(deltaTime, currentLevel);
+    game.hero.beginStep(deltaTime, game.currentLevel);
     game.input.update(game.hero, deltaTime);
     game.hero.regenerateHealth(deltaTime);
 
-    const metadata = getLevelMetadata(currentLevel);
+    const metadata = getLevelMetadata(game.currentLevel);
     updateMetalInteraction(game, deltaTime);
-    game.hero.update(deltaTime, currentLevel, game.gravity);
+    game.hero.update(deltaTime, game.currentLevel, game.gravity);
     if (game.hero.health <= 0) {
         setGameState(game, "gameOver");
         return;
@@ -31,7 +31,7 @@ export function updateGame(game, deltaTime) {
     updateLevelObjects(game);
     if (game.state !== "playing") return;
 
-    if (game.hero.globalPos[1] > currentLevel.length * TILE_SIZE + 160) {
+    if (game.hero.globalPos[1] > game.currentLevel.length * TILE_SIZE + 160) {
         setGameState(game, "gameOver");
         return;
     }
@@ -43,7 +43,7 @@ export function updateGame(game, deltaTime) {
             ) < 58,
     );
     if (reachedGoal) {
-        const transition = LevelCore.resolveGoalTransition(reachedGoal, loadedLevelManifest);
+        const transition = LevelCore.resolveGoalTransition(reachedGoal, game.manifest);
         if (transition.kind === "level") {
             enterLevel(game, transition.levelIndex, game.hero);
             return;
@@ -57,8 +57,8 @@ export function updateGame(game, deltaTime) {
 }
 
 function updateCamera(game, deltaTime) {
-    const levelWidth = currentLevel[0].length * TILE_SIZE;
-    const levelHeight = currentLevel.length * TILE_SIZE;
+    const levelWidth = game.currentLevel[0].length * TILE_SIZE;
+    const levelHeight = game.currentLevel.length * TILE_SIZE;
     const lookAhead = Math.max(-90, Math.min(90, game.hero.vel[0] * 0.3));
     const desiredX = game.hero.globalPos[0] - SCREEN_WIDTH * 0.43 + lookAhead;
     const desiredY = game.hero.globalPos[1] - SCREEN_HEIGHT * 0.78;
@@ -85,8 +85,8 @@ function renderGame(game) {
     const { context } = game;
     context.clearRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
     drawParallax(context, game.layers, game.camera.x, game.camera.y);
-    drawLevelTiles(context, game.tiles, currentLevel, game.camera.x, game.camera.y);
-    drawLevelObjects(context, game.tiles, currentLevel, game.camera.x, game.camera.y);
+    drawLevelTiles(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
+    drawLevelObjects(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
     drawGoals(context, game);
     drawMetalLinks(context, game);
     drawProjectiles(context, game);
@@ -105,7 +105,7 @@ function drawParallax(context, layers, cameraX, cameraY) {
 }
 
 function drawGoals(context, game) {
-    for (const goal of getLevelMetadata(currentLevel).goals) {
+    for (const goal of getLevelMetadata(game.currentLevel).goals) {
         const x = goal.position[0] - game.camera.x;
         const y = goal.position[1] - game.camera.y;
         context.save();
@@ -127,7 +127,7 @@ function drawHud(context, game) {
     context.fillRect(12, 12, 270, 231);
     context.fillStyle = "white";
     context.font = "bold 18px system-ui, sans-serif";
-    context.fillText(`LEVEL ${game.levelIndex + 1}/${levels.length} · ${game.points} PTS`, 24, 38);
+    context.fillText(`LEVEL ${game.levelIndex + 1}/${game.levels.length} · ${game.points} PTS`, 24, 38);
     context.fillStyle = modeColor;
     context.fillText(`ALLOMANTIE: ${modeLabel}`, 24, 64);
     context.fillStyle = "#d7dbe7";
@@ -226,13 +226,12 @@ export function startGame(game) {
 }
 
 function enterLevel(game, levelIndex, previousHero = null) {
-    if (levelIndex < 0 || levelIndex >= levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
+    if (levelIndex < 0 || levelIndex >= game.levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
     game.input.releaseMetalTarget();
     game.input.resetAbilityToggles();
     game.levelIndex = levelIndex;
-    setCurrentLevel(levels[levelIndex]);
-    resetLevelObjects(currentLevel);
-    const spawnPosition = getLevelMetadata(currentLevel).spawnPosition;
+    resetLevelObjects(game.currentLevel);
+    const spawnPosition = getLevelMetadata(game.currentLevel).spawnPosition;
     game.hero = new Hero(...spawnPosition);
     // Nur beim regulären Übergang. Der Münzvorrat liegt bereits auf game.
     if (previousHero) {
@@ -244,12 +243,8 @@ function enterLevel(game, levelIndex, previousHero = null) {
     game.selectedMetalIndex = null;
     game.metalActive = false;
     game.projectiles = [];
-    game.camera.x = 0;
-    game.camera.y = Math.max(
-        0,
-        Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, currentLevel.length * TILE_SIZE - SCREEN_HEIGHT),
-    );
-    game.hero.isGrounded = isSpriteGrounded(game.hero, currentLevel);
+    Object.assign(game.camera, createInitialCamera(game.currentLevel, spawnPosition));
+    game.hero.isGrounded = isSpriteGrounded(game.hero, game.currentLevel);
     game.hero.adjustRenderPos(game.camera.x, game.camera.y);
 }
 

@@ -1,11 +1,10 @@
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
-import { currentLevel, setGameState } from "./gameRuntime.js";
+import { setGameState } from "./gameRuntime.js";
 import { LevelCore } from "./levelCore.js";
 
 const TILE_EMPTY = LevelCore.TILE_EMPTY;
 const TILE_SOLID = LevelCore.TILE_SOLID;
 const levelMetadata = new WeakMap();
-export let loadedLevelManifest = null;
 
 function drawTile(context, tiles, x, y, tileIndex) {
     const sourceX = TILE_SIZE * (tileIndex % 64);
@@ -61,15 +60,15 @@ function drawObjectState(context, object, x, y) {
     context.restore();
 }
 
-export async function loadLevels(directory = "levels") {
-    const rawManifest = await loadJson(`${directory}/manifest.json`);
-    loadedLevelManifest = LevelCore.normalizeManifest(rawManifest);
+export async function loadLevelProject(directory = "levels", readJson = loadJson) {
+    const rawManifest = await readJson(`${directory}/manifest.json`);
+    const manifest = LevelCore.normalizeManifest(rawManifest);
     const definitions = new Map(await Promise.all(
-        loadedLevelManifest.levels.map(async (fileName) => [fileName, await loadJson(`${directory}/${fileName}`)]),
+        manifest.levels.map(async (fileName) => [fileName, await readJson(`${directory}/${fileName}`)]),
     ));
-    const projectValidation = LevelCore.validateProject(loadedLevelManifest, definitions);
+    const projectValidation = LevelCore.validateProject(manifest, definitions);
     if (projectValidation.errors.length > 0) throw new Error(projectValidation.errors.join(" "));
-    return loadedLevelManifest.levels.map((fileName) => {
+    const levels = manifest.levels.map((fileName) => {
         const runtime = LevelCore.buildRuntimeLevel(definitions.get(fileName), fileName, TILE_SIZE);
         const metadata = runtime.metadata;
         metadata.objects.forEach((object) => {
@@ -90,6 +89,7 @@ export async function loadLevels(directory = "levels") {
         levelMetadata.set(runtime.tiles, metadata);
         return runtime.tiles;
     });
+    return { manifest, levels };
 }
 
 async function loadJson(path) {
@@ -112,7 +112,7 @@ export function resetLevelObjects(level) {
 }
 
 export function updateLevelObjects(game) {
-    const metadata = getLevelMetadata(currentLevel);
+    const metadata = getLevelMetadata(game.currentLevel);
     // Wie bisher zählt nur die erste berührte Gefahr pro Schritt.
     const hazard = metadata.objects.find((object) => object.type === "hazard" && objectTouchesHero(object, game.hero));
     if (hazard) {

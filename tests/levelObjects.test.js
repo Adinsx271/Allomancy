@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { currentLevel } from "../gameRuntime.js";
 import { getLevelMetadata, updateLevelObjects } from "../level.js";
 import { setupGame } from "./gameFixture.js";
 
@@ -12,7 +11,7 @@ for (const hazardFirst of [true, false]) {
             { id: "door", type: "door", x: 8, y: 9 },
         ];
         const { game, hero, step, press } = await setupGame(t, { objects: hazardFirst ? objects : objects.reverse() });
-        const find = (type) => getLevelMetadata(currentLevel).objects.find((o) => o.type === type);
+        const find = (type) => getLevelMetadata(game.currentLevel).objects.find((o) => o.type === type);
         step();
         assert.equal(hero.health, hero.maxHealth - 10);
         assert.equal(find("switch").active, true);
@@ -25,7 +24,7 @@ for (const hazardFirst of [true, false]) {
     });
 }
 test("Laufende Schadenssperre blockiert keinen Schalter", async (t) => {
-    const { hero, step } = await setupGame(t, {
+    const { game, hero, step } = await setupGame(t, {
         objects: [
             { type: "hazard", x: 4, y: 9, damage: 10 },
             { type: "switch", x: 4, y: 8, targetDoor: "door" },
@@ -35,7 +34,7 @@ test("Laufende Schadenssperre blockiert keinen Schalter", async (t) => {
     hero.damageCooldown = 1;
     step();
     assert.equal(hero.health, hero.maxHealth);
-    assert.equal(getLevelMetadata(currentLevel).objects.find((o) => o.id === "door").open, true);
+    assert.equal(getLevelMetadata(game.currentLevel).objects.find((o) => o.id === "door").open, true);
 });
 test("Tödlicher Kontakt beendet den Versuch auch in Ausgangsnähe", async (t) => {
     const { game, step } = await setupGame(t, {

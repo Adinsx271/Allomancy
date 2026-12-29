@@ -1,14 +1,4 @@
-export let levels = [];
-export let currentLevel = null;
 export let game = null;
-
-export function setLevels(nextLevels) {
-    levels = nextLevels;
-}
-
-export function setCurrentLevel(level) {
-    currentLevel = level;
-}
 
 export function setGame(nextGame) {
     game = nextGame;

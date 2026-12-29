@@ -1,5 +1,4 @@
 import { moveCoinWithTileCollisions } from "./collisions.js";
-import { currentLevel } from "./gameRuntime.js";
 import { isSolidTile } from "./level.js";
 
 export const COIN_PHYSICS = Object.freeze({
@@ -57,7 +56,7 @@ export function updateProjectiles(game, deltaTime) {
             coin.pinnedThisStep = false;
         } else {
             if (!coin.allomancyActiveThisStep) coin.velocityY += game.gravity * deltaTime;
-            moveCoinWithTileCollisions(coin, deltaTime, currentLevel, undefined, isSolidTile);
+            moveCoinWithTileCollisions(coin, deltaTime, game.currentLevel, undefined, isSolidTile);
         }
         coin.allomancyActiveThisStep = false;
         coin.rotation += 18 * deltaTime;

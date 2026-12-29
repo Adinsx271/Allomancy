@@ -1,4 +1,3 @@
-import { currentLevel } from "./gameRuntime.js";
 import { getLevelMetadata } from "./level.js";
 
 export const METAL_FORCE = Object.freeze({
@@ -25,7 +24,7 @@ export function updateMetalInteraction(game, deltaTime) {
 }
 
 export function getMetalTargets(game) {
-    const fixedTargets = getLevelMetadata(currentLevel).metalTargets;
+    const fixedTargets = getLevelMetadata(game.currentLevel).metalTargets;
     const coinTargets = game.projectiles.map((coin) => ({
         position: [coin.x, coin.y],
         type: "coin",

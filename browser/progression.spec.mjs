@@ -133,9 +133,9 @@ test("Objektprüfung: Metall, Schalter, Gefahr, Pause, Tod, Rücksetzung und Aus
     await page.keyboard.press("Enter");
     const inspect = () =>
         page.evaluate(async () => {
-            const { game, currentLevel } = await import("/gameRuntime.js");
+            const { game } = await import("/gameRuntime.js");
             const { getLevelMetadata } = await import("/level.js");
-            const { objects } = getLevelMetadata(currentLevel);
+            const { objects } = getLevelMetadata(game.currentLevel);
             return {
                 state: game.state,
                 health: game.hero.health,
@@ -216,5 +216,25 @@ test("Fallschaden in der unveränderten Demo führt zum Tod und R startet neu", 
     expect((await snapshot(page)).state).toBe("gameOver");
     await page.keyboard.press("r");
     expect(await snapshot(page)).toEqual(start);
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Direktstart öffnet das Testprojekt ohne Umweg über den Titel", async ({ page }) => {
+    await page.goto("/?test=objects#play");
+    await expect
+        .poll(() =>
+            page.evaluate(async () => {
+                const { game } = await import("/gameRuntime.js");
+                return (
+                    game && [
+                        game.state,
+                        game.manifest.startLevel,
+                        game.levels.length,
+                        game.currentLevel === game.levels[0],
+                    ]
+                );
+            }),
+        )
+        .toEqual(["playing", "objects.json", 1, true]);
     expect(await page.pageErrors()).toEqual([]);
 });
