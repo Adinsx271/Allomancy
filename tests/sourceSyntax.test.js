@@ -8,15 +8,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test("alle Browser-Skripte sind syntaktisch gültig", () => {
     const projectRoot = path.join(__dirname, "..");
-    const rootScripts = fs.readdirSync(projectRoot)
+    const rootScripts = fs
+        .readdirSync(projectRoot)
         .filter((fileName) => fileName.endsWith(".js"))
         .map((fileName) => path.join(projectRoot, fileName));
-    const editorScripts = fs.readdirSync(path.join(projectRoot, "level-editor"))
+    const editorScripts = fs
+        .readdirSync(path.join(projectRoot, "level-editor"))
         .filter((fileName) => fileName.endsWith(".js"))
         .map((fileName) => path.join(projectRoot, "level-editor", fileName));
 
     for (const fileName of [...rootScripts, ...editorScripts]) {
-        const source = fs.readFileSync(fileName, "utf8")
+        const source = fs
+            .readFileSync(fileName, "utf8")
             .replace(/^import[\s\S]*?;\s*$/gm, "")
             .replace(/export\s*\{[\s\S]*?\};/g, "")
             .replace(/\bexport\s+default\s+/g, "")

@@ -73,18 +73,18 @@ async function initializeGame() {
 function createInitialCamera(level, spawnPosition) {
     return {
         x: 0,
-        y: Math.max(
-            0,
-            Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, level.length * TILE_SIZE - SCREEN_HEIGHT),
-        ),
+        y: Math.max(0, Math.min(spawnPosition[1] - SCREEN_HEIGHT * 0.78, level.length * TILE_SIZE - SCREEN_HEIGHT)),
     };
 }
 
 function startAudioFromUserGesture() {
     if (!game || game.audioStarted || game.state !== "playing") return;
-    game.audio.play().then(() => {
-        game.audioStarted = true;
-    }).catch(() => {});
+    game.audio
+        .play()
+        .then(() => {
+            game.audioStarted = true;
+        })
+        .catch(() => {});
 }
 window.addEventListener("keydown", startAudioFromUserGesture);
 canvas.addEventListener("pointerdown", startAudioFromUserGesture);

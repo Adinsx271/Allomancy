@@ -30,10 +30,7 @@ test("findet nur Metallwinkel innerhalb der Toleranz", () => {
 });
 
 test("wählt nur Ziele innerhalb des 30-Grad-Zielkegels", () => {
-    const degrees = (angle) => [
-        Math.cos(degreesToRadians(angle)) * 100,
-        Math.sin(degreesToRadians(angle)) * 100,
-    ];
+    const degrees = (angle) => [Math.cos(degreesToRadians(angle)) * 100, Math.sin(degreesToRadians(angle)) * 100];
 
     assert.equal(findClosestTargetInCone([0, 0], [100, 0], [degrees(29.9)], 30), 0);
     assert.equal(findClosestTargetInCone([0, 0], [100, 0], [degrees(30.1)], 30), null);
@@ -41,7 +38,18 @@ test("wählt nur Ziele innerhalb des 30-Grad-Zielkegels", () => {
 });
 
 test("bevorzugt innerhalb des Zielkegels das Ziel nahe am Cursor", () => {
-    assert.equal(findClosestTargetInCone([0, 0], [100, 0], [[40, 0], [92, 4]], 30), 1);
+    assert.equal(
+        findClosestTargetInCone(
+            [0, 0],
+            [100, 0],
+            [
+                [40, 0],
+                [92, 4],
+            ],
+            30,
+        ),
+        1,
+    );
 });
 
 test("konvertiert Grad in Radiant", () => {

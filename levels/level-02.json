@@ -2,10 +2,7 @@
     "name": "Leere Ebene",
     "width": 48,
     "height": 24,
-    "spawn": [
-        6.5,
-        17
-    ],
+    "spawn": [6.5, 17],
     "areas": [
         {
             "type": "solid",

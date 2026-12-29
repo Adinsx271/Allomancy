@@ -52,8 +52,8 @@ test("Münzen bleiben bei Bodenkontakt direkt liegen", () => {
         [0, 0, 0, 0],
         [1, 1, 1, 1],
     ];
-    const solidCheck = (level, column, row) => column < 0 || column >= level[0].length ||
-        (row >= 0 && row < level.length && level[row][column] === 1);
+    const solidCheck = (level, column, row) =>
+        column < 0 || column >= level[0].length || (row >= 0 && row < level.length && level[row][column] === 1);
     const projectile = coin({ x: 48, y: 42, velocityX: 100, velocityY: 260 });
 
     moveCoinWithTileCollisions(projectile, 0.1, tiles, 32, solidCheck);

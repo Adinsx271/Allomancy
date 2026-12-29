@@ -27,8 +27,21 @@ export class InputController {
 
     onKeyDown(event) {
         const controlledKeys = [
-            "KeyA", "KeyC", "KeyD", "KeyE", "KeyF", "KeyQ", "KeyR", "KeyS", "KeyW", "Digit1",
-            "Space", "ShiftLeft", "ShiftRight", "Enter", "Escape",
+            "KeyA",
+            "KeyC",
+            "KeyD",
+            "KeyE",
+            "KeyF",
+            "KeyQ",
+            "KeyR",
+            "KeyS",
+            "KeyW",
+            "Digit1",
+            "Space",
+            "ShiftLeft",
+            "ShiftRight",
+            "Enter",
+            "Escape",
         ];
         if (controlledKeys.includes(event.code)) event.preventDefault();
         this.pressedKeys.add(event.code);
@@ -65,13 +78,16 @@ export class InputController {
     }
 
     update(hero, deltaTime) {
-        hero.updateMetalArts({
-            storeWeight: this.abilityModes.iron === "storing",
-            tapWeight: this.abilityModes.iron === "tapping",
-            burnPewter: this.abilityModes.pewter,
-            storeSpeed: this.abilityModes.steel === "storing",
-            tapSpeed: this.abilityModes.steel === "tapping",
-        }, deltaTime);
+        hero.updateMetalArts(
+            {
+                storeWeight: this.abilityModes.iron === "storing",
+                tapWeight: this.abilityModes.iron === "tapping",
+                burnPewter: this.abilityModes.pewter,
+                storeSpeed: this.abilityModes.steel === "storing",
+                tapSpeed: this.abilityModes.steel === "tapping",
+            },
+            deltaTime,
+        );
         if (this.abilityModes.iron === "storing" && hero.metalArts.ironReserve >= hero.metalArts.ironMax) {
             this.abilityModes.iron = "normal";
         }
@@ -114,10 +130,7 @@ export class InputController {
         const rect = game.canvas.getBoundingClientRect();
         const scaleX = game.canvas.width / rect.width;
         const scaleY = game.canvas.height / rect.height;
-        this.pointerCanvasPosition = [
-            (event.clientX - rect.left) * scaleX,
-            (event.clientY - rect.top) * scaleY,
-        ];
+        this.pointerCanvasPosition = [(event.clientX - rect.left) * scaleX, (event.clientY - rect.top) * scaleY];
     }
 
     updateMetalTarget() {
@@ -128,16 +141,14 @@ export class InputController {
         const cursorX = this.pointerCanvasPosition[0] + game.camera.x;
         const cursorY = this.pointerCanvasPosition[1] + game.camera.y;
         const metals = getMetalTargets(game).map((target) => target.position);
-        const heroCenter = [
-            game.hero.globalPos[0],
-            game.hero.globalPos[1] - game.hero.size[1] / 2,
-        ];
-        const targetsInRange = metals.map((position, index) => ({ position, index })).filter(
-            (target) => Math.hypot(
-                target.position[0] - heroCenter[0],
-                target.position[1] - heroCenter[1],
-            ) <= game.metalRange,
-        );
+        const heroCenter = [game.hero.globalPos[0], game.hero.globalPos[1] - game.hero.size[1] / 2];
+        const targetsInRange = metals
+            .map((position, index) => ({ position, index }))
+            .filter(
+                (target) =>
+                    Math.hypot(target.position[0] - heroCenter[0], target.position[1] - heroCenter[1]) <=
+                    game.metalRange,
+            );
         const coneIndex = findClosestTargetInCone(
             heroCenter,
             [cursorX, cursorY],
@@ -171,9 +182,6 @@ export class InputController {
 
     getCursorWorldPosition() {
         if (!this.pointerCanvasPosition) return null;
-        return [
-            this.pointerCanvasPosition[0] + game.camera.x,
-            this.pointerCanvasPosition[1] + game.camera.y,
-        ];
+        return [this.pointerCanvasPosition[0] + game.camera.x, this.pointerCanvasPosition[1] + game.camera.y];
     }
 }

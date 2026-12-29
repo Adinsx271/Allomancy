@@ -1,9 +1,24 @@
 import { LevelCore } from "../levelCore.js";
 import {
-    TILE_SIZE, TILE, TILESET_COLUMNS, TILESET_ROWS, DEFAULT_VISUAL, TILE_NAMES, TILE_COLORS,
-    createBlankLevel, createTileGrid, createVisualGrid, clampInteger, coordinateKey, getTypeForTile,
-    normalizedRectangle, slugify, normalizeLevelFileName, validateVisualTile,
-    serializeLevel as serializeLevelModel, parseDefinition as parseDefinitionModel,
+    TILE_SIZE,
+    TILE,
+    TILESET_COLUMNS,
+    TILESET_ROWS,
+    DEFAULT_VISUAL,
+    TILE_NAMES,
+    TILE_COLORS,
+    createBlankLevel,
+    createTileGrid,
+    createVisualGrid,
+    clampInteger,
+    coordinateKey,
+    getTypeForTile,
+    normalizedRectangle,
+    slugify,
+    normalizeLevelFileName,
+    validateVisualTile,
+    serializeLevel as serializeLevelModel,
+    parseDefinition as parseDefinitionModel,
 } from "./editor-model.js";
 import { TILESET_GROUPS, getVisualTileName, groupContainsTile, validateTilesetGroups } from "./tileset-catalog.js";
 import { drawConnectionGraph } from "./project-graph.js";
@@ -159,7 +174,7 @@ function drawBackdrop(width, height) {
     context.fillStyle = "#0c1018";
     const spacing = 24;
     for (let y = 0; y < height; y += spacing) {
-        for (let x = (y / spacing) % 2 * spacing; x < width; x += spacing * 2) {
+        for (let x = ((y / spacing) % 2) * spacing; x < width; x += spacing * 2) {
             context.fillRect(x, y, 1, 1);
         }
     }
@@ -178,7 +193,7 @@ function drawTiles(size) {
             if (tile === TILE.empty) continue;
             const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[tile];
             if (tilesetImage.complete && tilesetImage.naturalWidth > 0) {
-                const sourceX = visualTile % TILESET_COLUMNS * TILE_SIZE;
+                const sourceX = (visualTile % TILESET_COLUMNS) * TILE_SIZE;
                 const sourceY = Math.floor(visualTile / TILESET_COLUMNS) * TILE_SIZE;
                 context.imageSmoothingEnabled = false;
                 context.drawImage(tilesetImage, sourceX, sourceY, TILE_SIZE, TILE_SIZE, x * size, y * size, size, size);
@@ -286,12 +301,7 @@ function drawInspectedTile(size) {
     context.strokeStyle = "#66c6ff";
     context.lineWidth = Math.max(2, size * 0.08);
     context.setLineDash([Math.max(3, size * 0.16), Math.max(2, size * 0.1)]);
-    context.strokeRect(
-        inspectedTile.x * size + 2,
-        inspectedTile.y * size + 2,
-        size - 4,
-        size - 4,
-    );
+    context.strokeRect(inspectedTile.x * size + 2, inspectedTile.y * size + 2, size - 4, size - 4);
     context.restore();
 }
 
@@ -299,7 +309,7 @@ function drawRectanglePreview(size) {
     const rect = normalizedRectangle(gesture.start, gesture.current);
     const tileValue = activeTool === "erase" ? TILE.empty : TILE[activeTile];
     context.fillStyle = tileValue === TILE.empty ? "#ff716b55" : `${TILE_COLORS[tileValue]?.[1] ?? "#ffffff"}66`;
-    context.strokeStyle = tileValue === TILE.empty ? "#ff938e" : TILE_COLORS[tileValue]?.[1] ?? "#ffffff";
+    context.strokeStyle = tileValue === TILE.empty ? "#ff938e" : (TILE_COLORS[tileValue]?.[1] ?? "#ffffff");
     context.lineWidth = 2;
     context.fillRect(rect.x * size, rect.y * size, rect.width * size, rect.height * size);
     context.strokeRect(rect.x * size, rect.y * size, rect.width * size, rect.height * size);
@@ -484,14 +494,21 @@ function updatePropertyInspector() {
     if (value !== TILE.empty) {
         const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[value];
         fragment.append(createInspectorPreview(visualTile));
-        fragment.append(createObjectField("Tileset-Index", visualTile, (inputValue) => {
-            const tileIndex = Number(inputValue);
-            if (!Number.isInteger(tileIndex) || tileIndex < 0 || tileIndex >= TILESET_COLUMNS * TILESET_ROWS) {
-                showToast("Der Tileset-Index muss zwischen 0 und 639 liegen", true);
-                return;
-            }
-            level.visuals[y][x] = tileIndex;
-        }, { type: "number", min: 0, max: TILESET_COLUMNS * TILESET_ROWS - 1, step: 1 }));
+        fragment.append(
+            createObjectField(
+                "Tileset-Index",
+                visualTile,
+                (inputValue) => {
+                    const tileIndex = Number(inputValue);
+                    if (!Number.isInteger(tileIndex) || tileIndex < 0 || tileIndex >= TILESET_COLUMNS * TILESET_ROWS) {
+                        showToast("Der Tileset-Index muss zwischen 0 und 639 liegen", true);
+                        return;
+                    }
+                    level.visuals[y][x] = tileIndex;
+                },
+                { type: "number", min: 0, max: TILESET_COLUMNS * TILESET_ROWS - 1, step: 1 },
+            ),
+        );
 
         const collision = document.createElement("p");
         collision.className = "inspector-summary";
@@ -575,25 +592,50 @@ function createInspectorPreview(tileIndex) {
 
 function appendObjectProperties(fragment, objectData, type, x, y) {
     const key = coordinateKey(x, y);
-    fragment.append(createObjectField("Objekt-ID", objectData.id, (value) => {
-        level.objectData[key].id = value || createObjectId(type);
-    }));
+    fragment.append(
+        createObjectField("Objekt-ID", objectData.id, (value) => {
+            level.objectData[key].id = value || createObjectId(type);
+        }),
+    );
     if (type === "goal") {
-        fragment.append(createObjectField("Folgelevel", level.goalTargets[key] ?? "", (value) => {
-            level.goalTargets[key] = value;
-        }, { list: "level-files", placeholder: "leer = Spielende" }));
+        fragment.append(
+            createObjectField(
+                "Folgelevel",
+                level.goalTargets[key] ?? "",
+                (value) => {
+                    level.goalTargets[key] = value;
+                },
+                { list: "level-files", placeholder: "leer = Spielende" },
+            ),
+        );
     } else if (type === "switch") {
-        fragment.append(createObjectField("Zieltür-ID", objectData.targetDoor ?? "", (value) => {
-            level.objectData[key].targetDoor = value;
-        }, { placeholder: "door-1" }));
+        fragment.append(
+            createObjectField(
+                "Zieltür-ID",
+                objectData.targetDoor ?? "",
+                (value) => {
+                    level.objectData[key].targetDoor = value;
+                },
+                { placeholder: "door-1" },
+            ),
+        );
     } else if (type === "door") {
-        fragment.append(createObjectCheckbox("Anfangs geöffnet", objectData.open, (checked) => {
-            level.objectData[key].open = checked;
-        }));
+        fragment.append(
+            createObjectCheckbox("Anfangs geöffnet", objectData.open, (checked) => {
+                level.objectData[key].open = checked;
+            }),
+        );
     } else if (type === "hazard") {
-        fragment.append(createObjectField("Schaden", objectData.damage ?? 1, (value) => {
-            level.objectData[key].damage = Math.max(0, Number(value) || 1);
-        }, { type: "number", min: 0, step: 1 }));
+        fragment.append(
+            createObjectField(
+                "Schaden",
+                objectData.damage ?? 1,
+                (value) => {
+                    level.objectData[key].damage = Math.max(0, Number(value) || 1);
+                },
+                { type: "number", min: 0, step: 1 },
+            ),
+        );
     }
 }
 
@@ -637,8 +679,8 @@ function setZoom(value, center = true) {
     if (center) {
         const centerX = elements.canvas.clientWidth / 2;
         const centerY = elements.canvas.clientHeight / 2;
-        view.x = centerX - (centerX - view.x) / oldZoom * view.zoom;
-        view.y = centerY - (centerY - view.y) / oldZoom * view.zoom;
+        view.x = centerX - ((centerX - view.x) / oldZoom) * view.zoom;
+        view.y = centerY - ((centerY - view.y) / oldZoom) * view.zoom;
     }
     elements.zoom.value = Math.round(view.zoom * 100);
     elements.zoomOutput.value = `${Math.round(view.zoom * 100)} %`;
@@ -648,7 +690,10 @@ function fitView() {
     const padding = 50;
     const availableWidth = Math.max(100, elements.canvas.clientWidth - padding * 2);
     const availableHeight = Math.max(100, elements.canvas.clientHeight - padding * 2);
-    view.zoom = Math.max(0.25, Math.min(2, availableWidth / (level.width * TILE_SIZE), availableHeight / (level.height * TILE_SIZE)));
+    view.zoom = Math.max(
+        0.25,
+        Math.min(2, availableWidth / (level.width * TILE_SIZE), availableHeight / (level.height * TILE_SIZE)),
+    );
     view.x = (elements.canvas.clientWidth - level.width * TILE_SIZE * view.zoom) / 2;
     view.y = (elements.canvas.clientHeight - level.height * TILE_SIZE * view.zoom) / 2;
     setZoom(view.zoom, false);
@@ -658,13 +703,17 @@ function fitView() {
 function setTool(tool) {
     activeTool = tool;
     elements.canvas.dataset.tool = tool;
-    document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
+    document
+        .querySelectorAll("[data-tool]")
+        .forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
     updateToolStatus();
 }
 
 function setTileType(type) {
     activeTile = type;
-    document.querySelectorAll("[data-tile]").forEach((button) => button.classList.toggle("active", button.dataset.tile === type));
+    document
+        .querySelectorAll("[data-tile]")
+        .forEach((button) => button.classList.toggle("active", button.dataset.tile === type));
     updateToolStatus();
 }
 
@@ -719,7 +768,7 @@ function drawTilesetPreview(canvas, tileIndex) {
     previewContext.imageSmoothingEnabled = false;
     previewContext.drawImage(
         tilesetImage,
-        tileIndex % TILESET_COLUMNS * TILE_SIZE,
+        (tileIndex % TILESET_COLUMNS) * TILE_SIZE,
         Math.floor(tileIndex / TILESET_COLUMNS) * TILE_SIZE,
         TILE_SIZE,
         TILE_SIZE,
@@ -753,8 +802,23 @@ function updateSelectedTileLabel() {
 }
 
 function updateToolStatus() {
-    const toolNames = { brush: "Pinsel", rectangle: "Rechteck", erase: "Radierer", picker: "Pipette", inspect: "Eigenschaften", pan: "Hand" };
-    const tileNames = { solid: "Fester Block", metal: "Metall", goal: "Ausgang", spawn: "Spawnpunkt", door: "Tür", switch: "Schalter", hazard: "Gefahr" };
+    const toolNames = {
+        brush: "Pinsel",
+        rectangle: "Rechteck",
+        erase: "Radierer",
+        picker: "Pipette",
+        inspect: "Eigenschaften",
+        pan: "Hand",
+    };
+    const tileNames = {
+        solid: "Fester Block",
+        metal: "Metall",
+        goal: "Ausgang",
+        spawn: "Spawnpunkt",
+        door: "Tür",
+        switch: "Schalter",
+        hazard: "Gefahr",
+    };
     const selectedName = activeTile === "solid" ? getVisualTileName(selectedVisualTile) : tileNames[activeTile];
     elements.toolStatus.textContent = `${toolNames[activeTool]} · ${selectedName}`;
 }
@@ -853,7 +917,7 @@ function getObjects() {
                 type,
                 x,
                 y,
-                targetLevel: type === "goal" ? level.goalTargets[coordinateKey(x, y)] ?? "" : undefined,
+                targetLevel: type === "goal" ? (level.goalTargets[coordinateKey(x, y)] ?? "") : undefined,
             });
         }
     }
@@ -861,63 +925,100 @@ function getObjects() {
 }
 
 function updateObjectList() {
-    const names = { spawn: "Spawn", metal: "Metall", goal: "Ausgang", door: "Tür", switch: "Schalter", hazard: "Gefahr" };
+    const names = {
+        spawn: "Spawn",
+        metal: "Metall",
+        goal: "Ausgang",
+        door: "Tür",
+        switch: "Schalter",
+        hazard: "Gefahr",
+    };
     const objects = getObjects();
-    elements.objectList.replaceChildren(...objects.map((object) => {
-        const entry = document.createElement("div");
-        entry.className = "object-entry";
-        const text = document.createElement("span");
-        text.textContent = `${names[object.type]} · ${object.x}, ${object.y}`;
-        const content = document.createElement("span");
-        content.className = "object-content";
-        content.append(text);
-        if (object.type !== "spawn") {
-            content.append(createObjectField("ID", object.id, (value) => {
-                level.objectData[coordinateKey(object.x, object.y)].id = value || createObjectId(object.type);
-            }));
-        }
-        if (object.type === "goal") {
-            content.append(createObjectField("Folgelevel", object.targetLevel, (value) => {
-                level.goalTargets[coordinateKey(object.x, object.y)] = value;
-            }, { list: "level-files", placeholder: "leer = Spielende" }));
-        } else if (object.type === "switch") {
-            content.append(createObjectField("Zieltür-ID", object.targetDoor ?? "", (value) => {
-                level.objectData[coordinateKey(object.x, object.y)].targetDoor = value;
-            }, { placeholder: "door-1" }));
-        } else if (object.type === "door") {
-            content.append(createObjectCheckbox("Anfangs geöffnet", object.open, (checked) => {
-                level.objectData[coordinateKey(object.x, object.y)].open = checked;
-            }));
-        } else if (object.type === "hazard") {
-            content.append(createObjectField("Schaden", object.damage ?? 1, (value) => {
-                level.objectData[coordinateKey(object.x, object.y)].damage = Math.max(0, Number(value) || 1);
-            }, { type: "number" }));
-        }
-        const actions = document.createElement("span");
-        actions.className = "object-actions";
-        const locate = document.createElement("button");
-        locate.type = "button";
-        locate.textContent = "Zeigen";
-        locate.addEventListener("click", () => centerOn(object.x, object.y));
-        actions.append(locate);
-        if (object.type !== "spawn") {
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.textContent = "×";
-            remove.title = "Objekt entfernen";
-            remove.addEventListener("click", () => {
-                pushHistory();
-                level.tiles[object.y][object.x] = TILE.empty;
-                level.visuals[object.y][object.x] = null;
-                delete level.goalTargets[coordinateKey(object.x, object.y)];
-                delete level.objectData[coordinateKey(object.x, object.y)];
-                refreshEditor();
-            });
-            actions.append(remove);
-        }
-        entry.append(content, actions);
-        return entry;
-    }));
+    elements.objectList.replaceChildren(
+        ...objects.map((object) => {
+            const entry = document.createElement("div");
+            entry.className = "object-entry";
+            const text = document.createElement("span");
+            text.textContent = `${names[object.type]} · ${object.x}, ${object.y}`;
+            const content = document.createElement("span");
+            content.className = "object-content";
+            content.append(text);
+            if (object.type !== "spawn") {
+                content.append(
+                    createObjectField("ID", object.id, (value) => {
+                        level.objectData[coordinateKey(object.x, object.y)].id = value || createObjectId(object.type);
+                    }),
+                );
+            }
+            if (object.type === "goal") {
+                content.append(
+                    createObjectField(
+                        "Folgelevel",
+                        object.targetLevel,
+                        (value) => {
+                            level.goalTargets[coordinateKey(object.x, object.y)] = value;
+                        },
+                        { list: "level-files", placeholder: "leer = Spielende" },
+                    ),
+                );
+            } else if (object.type === "switch") {
+                content.append(
+                    createObjectField(
+                        "Zieltür-ID",
+                        object.targetDoor ?? "",
+                        (value) => {
+                            level.objectData[coordinateKey(object.x, object.y)].targetDoor = value;
+                        },
+                        { placeholder: "door-1" },
+                    ),
+                );
+            } else if (object.type === "door") {
+                content.append(
+                    createObjectCheckbox("Anfangs geöffnet", object.open, (checked) => {
+                        level.objectData[coordinateKey(object.x, object.y)].open = checked;
+                    }),
+                );
+            } else if (object.type === "hazard") {
+                content.append(
+                    createObjectField(
+                        "Schaden",
+                        object.damage ?? 1,
+                        (value) => {
+                            level.objectData[coordinateKey(object.x, object.y)].damage = Math.max(
+                                0,
+                                Number(value) || 1,
+                            );
+                        },
+                        { type: "number" },
+                    ),
+                );
+            }
+            const actions = document.createElement("span");
+            actions.className = "object-actions";
+            const locate = document.createElement("button");
+            locate.type = "button";
+            locate.textContent = "Zeigen";
+            locate.addEventListener("click", () => centerOn(object.x, object.y));
+            actions.append(locate);
+            if (object.type !== "spawn") {
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.textContent = "×";
+                remove.title = "Objekt entfernen";
+                remove.addEventListener("click", () => {
+                    pushHistory();
+                    level.tiles[object.y][object.x] = TILE.empty;
+                    level.visuals[object.y][object.x] = null;
+                    delete level.goalTargets[coordinateKey(object.x, object.y)];
+                    delete level.objectData[coordinateKey(object.x, object.y)];
+                    refreshEditor();
+                });
+                actions.append(remove);
+            }
+            entry.append(content, actions);
+            return entry;
+        }),
+    );
 }
 
 function createObjectField(labelText, value, applyValue, options = {}) {
@@ -976,7 +1077,8 @@ function validateLevel() {
     if (new Set(ids).size !== ids.length) issues.push("Objekt-IDs müssen innerhalb eines Levels eindeutig sein.");
     const doorIds = new Set(objects.filter((object) => object.type === "door").map((object) => object.id));
     for (const object of objects.filter((candidate) => candidate.type === "switch")) {
-        if (object.targetDoor && !doorIds.has(object.targetDoor)) issues.push(`Schalter ${object.id} verweist auf eine unbekannte Tür.`);
+        if (object.targetDoor && !doorIds.has(object.targetDoor))
+            issues.push(`Schalter ${object.id} verweist auf eine unbekannte Tür.`);
     }
     if (level.spawn[0] < 0 || level.spawn[0] >= level.width || level.spawn[1] < 0 || level.spawn[1] > level.height) {
         issues.push("Der Spawnpunkt liegt außerhalb des Levels.");
@@ -990,12 +1092,14 @@ function validateLevel() {
 function updateValidation() {
     const issues = validateLevel();
     const messages = issues.length > 0 ? issues : ["Level ist bereit zum Export."];
-    elements.validationList.replaceChildren(...messages.map((message) => {
-        const item = document.createElement("li");
-        item.textContent = message;
-        item.classList.toggle("valid", issues.length === 0);
-        return item;
-    }));
+    elements.validationList.replaceChildren(
+        ...messages.map((message) => {
+            const item = document.createElement("li");
+            item.textContent = message;
+            item.classList.toggle("valid", issues.length === 0);
+            return item;
+        }),
+    );
 }
 
 function serializeLevel() {
@@ -1026,7 +1130,11 @@ async function importFile(file) {
 
 function exportLevel() {
     const issues = validateLevel();
-    if (issues.length > 0 && !window.confirm(`Das Level hat ${issues.length} Validierungsproblem(e). Trotzdem exportieren?`)) return;
+    if (
+        issues.length > 0 &&
+        !window.confirm(`Das Level hat ${issues.length} Validierungsproblem(e). Trotzdem exportieren?`)
+    )
+        return;
     downloadJson(serializeLevel(), normalizeLevelFileName(level.fileName || slugify(level.name)));
     showToast("Level exportiert");
 }
@@ -1077,7 +1185,9 @@ async function loadLevelSuggestions(loadStartLevel) {
         const loaded = await loadProject("../levels");
         project = loaded.project;
         projectDefinitions.clear();
-        loaded.definitions.forEach((definition, fileName) => { if (definition) projectDefinitions.set(fileName, definition); });
+        loaded.definitions.forEach((definition, fileName) => {
+            if (definition) projectDefinitions.set(fileName, definition);
+        });
         if (loadStartLevel && projectDefinitions.has(project.startLevel)) {
             level = parseDefinition(projectDefinitions.get(project.startLevel), project.startLevel);
             level.fileName = project.startLevel;
@@ -1169,38 +1279,46 @@ function exportManifest() {
 function updateProjectUI() {
     knownLevelFiles.clear();
     project.levels.forEach((fileName) => knownLevelFiles.add(fileName));
-    elements.levelFiles.replaceChildren(...project.levels.map((fileName) => {
-        const option = document.createElement("option");
-        option.value = fileName;
-        return option;
-    }));
-    elements.startLevel.replaceChildren(...project.levels.map((fileName) => {
-        const option = document.createElement("option");
-        option.value = fileName;
-        option.textContent = fileName;
-        option.selected = fileName === project.startLevel;
-        return option;
-    }));
-    elements.projectLevelList.replaceChildren(...project.levels.map((fileName) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = `${fileName === project.startLevel ? "▶ " : ""}${fileName}`;
-        button.classList.toggle("active", fileName === level.fileName);
-        button.addEventListener("click", () => loadProjectLevel(fileName));
-        return button;
-    }));
+    elements.levelFiles.replaceChildren(
+        ...project.levels.map((fileName) => {
+            const option = document.createElement("option");
+            option.value = fileName;
+            return option;
+        }),
+    );
+    elements.startLevel.replaceChildren(
+        ...project.levels.map((fileName) => {
+            const option = document.createElement("option");
+            option.value = fileName;
+            option.textContent = fileName;
+            option.selected = fileName === project.startLevel;
+            return option;
+        }),
+    );
+    elements.projectLevelList.replaceChildren(
+        ...project.levels.map((fileName) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = `${fileName === project.startLevel ? "▶ " : ""}${fileName}`;
+            button.classList.toggle("active", fileName === level.fileName);
+            button.addEventListener("click", () => loadProjectLevel(fileName));
+            return button;
+        }),
+    );
     const validation = LevelCore.validateProject(project, projectDefinitions);
     const messages = [
         ...validation.errors.map((message) => ({ message, status: "error" })),
         ...validation.warnings.map((message) => ({ message, status: "warning" })),
     ];
     if (messages.length === 0) messages.push({ message: "Projektverbindungen sind gültig.", status: "valid" });
-    elements.projectValidation.replaceChildren(...messages.map(({ message, status }) => {
-        const item = document.createElement("li");
-        item.textContent = message;
-        item.classList.add(status);
-        return item;
-    }));
+    elements.projectValidation.replaceChildren(
+        ...messages.map(({ message, status }) => {
+            const item = document.createElement("li");
+            item.textContent = message;
+            item.classList.add(status);
+            return item;
+        }),
+    );
     drawConnectionGraph(elements.connectionGraph, project, validation.edges);
 }
 function clearLevel() {
@@ -1237,8 +1355,13 @@ function onKeyDown(event) {
     }
     const tools = { KeyB: "brush", KeyR: "rectangle", KeyE: "erase", KeyI: "picker", KeyP: "inspect", KeyH: "pan" };
     const tiles = {
-        Digit1: "solid", Digit2: "metal", Digit3: "goal", Digit4: "spawn",
-        Digit5: "door", Digit6: "switch", Digit7: "hazard",
+        Digit1: "solid",
+        Digit2: "metal",
+        Digit3: "goal",
+        Digit4: "spawn",
+        Digit5: "door",
+        Digit6: "switch",
+        Digit7: "hazard",
     };
     if (tools[event.code]) setTool(tools[event.code]);
     if (tiles[event.code]) setTileType(tiles[event.code]);
@@ -1259,8 +1382,12 @@ function bindEvents() {
     });
     elements.canvas.addEventListener("wheel", onWheel, { passive: false });
     elements.canvas.addEventListener("contextmenu", (event) => event.preventDefault());
-    document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => setTool(button.dataset.tool)));
-    document.querySelectorAll("[data-tile]").forEach((button) => button.addEventListener("click", () => setTileType(button.dataset.tile)));
+    document
+        .querySelectorAll("[data-tool]")
+        .forEach((button) => button.addEventListener("click", () => setTool(button.dataset.tool)));
+    document
+        .querySelectorAll("[data-tile]")
+        .forEach((button) => button.addEventListener("click", () => setTileType(button.dataset.tile)));
     elements.undo.addEventListener("click", undo);
     elements.redo.addEventListener("click", redo);
     document.getElementById("fit-view").addEventListener("click", fitView);
@@ -1279,7 +1406,10 @@ function bindEvents() {
         project.startLevel = elements.startLevel.value;
         updateProjectUI();
     });
-    elements.fileInput.addEventListener("change", () => elements.fileInput.files[0] && importFile(elements.fileInput.files[0]));
+    elements.fileInput.addEventListener(
+        "change",
+        () => elements.fileInput.files[0] && importFile(elements.fileInput.files[0]),
+    );
     elements.name.addEventListener("change", () => {
         pushHistory();
         level.name = elements.name.value.trim() || "Unbenanntes Level";
@@ -1291,9 +1421,18 @@ function bindEvents() {
         render();
     });
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", (event) => { if (event.code === "Space") spaceHeld = false; });
-    window.addEventListener("blur", () => { spaceHeld = false; gesture = null; elements.canvas.classList.remove("panning"); });
-    elements.viewport.addEventListener("dragover", (event) => { event.preventDefault(); elements.viewport.classList.add("dragging"); });
+    window.addEventListener("keyup", (event) => {
+        if (event.code === "Space") spaceHeld = false;
+    });
+    window.addEventListener("blur", () => {
+        spaceHeld = false;
+        gesture = null;
+        elements.canvas.classList.remove("panning");
+    });
+    elements.viewport.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        elements.viewport.classList.add("dragging");
+    });
     elements.viewport.addEventListener("dragleave", () => elements.viewport.classList.remove("dragging"));
     elements.viewport.addEventListener("drop", (event) => {
         event.preventDefault();

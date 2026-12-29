@@ -4,11 +4,8 @@ export function drawConnectionGraph(graph, project, edges) {
     const positions = new Map();
     const count = project.levels.length;
     project.levels.forEach((fileName, index) => {
-        const angle = -Math.PI / 2 + index / Math.max(1, count) * Math.PI * 2;
-        positions.set(fileName, [
-            graph.width / 2 + Math.cos(angle) * 76,
-            graph.height / 2 + Math.sin(angle) * 48,
-        ]);
+        const angle = -Math.PI / 2 + (index / Math.max(1, count)) * Math.PI * 2;
+        positions.set(fileName, [graph.width / 2 + Math.cos(angle) * 76, graph.height / 2 + Math.sin(angle) * 48]);
     });
     context.strokeStyle = "#6e86a9";
     context.lineWidth = 1.5;

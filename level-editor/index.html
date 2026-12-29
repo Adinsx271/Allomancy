@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Allomancy Level-Editor</title>
-        <link rel="stylesheet" href="editor.css">
+        <link rel="stylesheet" href="editor.css" />
         <script type="module" src="editor.js"></script>
     </head>
     <body>
@@ -18,7 +18,7 @@
                 <button id="import-level" type="button">Importieren</button>
                 <button id="copy-level" type="button">JSON kopieren</button>
                 <button id="export-level" class="primary" type="button">Exportieren</button>
-                <input id="file-input" type="file" accept="application/json,.json" hidden>
+                <input id="file-input" type="file" accept="application/json,.json" hidden />
             </nav>
         </header>
 
@@ -26,10 +26,10 @@
             <aside class="panel left-panel">
                 <section>
                     <h2>Level</h2>
-                    <label>Name <input id="level-name" type="text" maxlength="80"></label>
+                    <label>Name <input id="level-name" type="text" maxlength="80" /></label>
                     <div class="field-pair">
-                        <label>Breite <input id="level-width" type="number" min="8" max="300"></label>
-                        <label>Höhe <input id="level-height" type="number" min="8" max="120"></label>
+                        <label>Breite <input id="level-width" type="number" min="8" max="300" /></label>
+                        <label>Höhe <input id="level-height" type="number" min="8" max="120" /></label>
                     </div>
                     <button id="resize-level" type="button">Größe übernehmen</button>
                 </section>
@@ -37,11 +37,15 @@
                 <section>
                     <h2>Werkzeuge</h2>
                     <div id="tool-palette" class="button-grid" role="toolbar" aria-label="Werkzeuge">
-                        <button data-tool="brush" class="active" type="button" title="Pinsel (B)">Pinsel <kbd>B</kbd></button>
+                        <button data-tool="brush" class="active" type="button" title="Pinsel (B)">
+                            Pinsel <kbd>B</kbd>
+                        </button>
                         <button data-tool="rectangle" type="button" title="Rechteck (R)">Rechteck <kbd>R</kbd></button>
                         <button data-tool="erase" type="button" title="Radierer (E)">Radierer <kbd>E</kbd></button>
                         <button data-tool="picker" type="button" title="Pipette (I)">Pipette <kbd>I</kbd></button>
-                        <button data-tool="inspect" type="button" title="Eigenschaften anzeigen (P)">Eigenschaften <kbd>P</kbd></button>
+                        <button data-tool="inspect" type="button" title="Eigenschaften anzeigen (P)">
+                            Eigenschaften <kbd>P</kbd>
+                        </button>
                         <button data-tool="pan" type="button" title="Ansicht verschieben (H)">Hand <kbd>H</kbd></button>
                     </div>
                     <p class="hint">Leertaste oder mittlere Maustaste verschiebt die Ansicht ebenfalls.</p>
@@ -50,13 +54,28 @@
                 <section>
                     <h2>Bausteine</h2>
                     <div id="tile-palette" class="tile-palette">
-                        <button data-tile="solid" class="tile solid active" type="button"><span></span><span id="selected-tile-name" class="tile-label">Ziegel, Lava und Goldstein · Variante 03</span><kbd>1</kbd></button>
-                        <button data-tile="metal" class="tile metal" type="button"><span></span>Metall <kbd>2</kbd></button>
-                        <button data-tile="goal" class="tile goal" type="button"><span></span>Ausgang <kbd>3</kbd></button>
-                        <button data-tile="spawn" class="tile spawn" type="button"><span></span>Spawnpunkt <kbd>4</kbd></button>
+                        <button data-tile="solid" class="tile solid active" type="button">
+                            <span></span
+                            ><span id="selected-tile-name" class="tile-label"
+                                >Ziegel, Lava und Goldstein · Variante 03</span
+                            ><kbd>1</kbd>
+                        </button>
+                        <button data-tile="metal" class="tile metal" type="button">
+                            <span></span>Metall <kbd>2</kbd>
+                        </button>
+                        <button data-tile="goal" class="tile goal" type="button">
+                            <span></span>Ausgang <kbd>3</kbd>
+                        </button>
+                        <button data-tile="spawn" class="tile spawn" type="button">
+                            <span></span>Spawnpunkt <kbd>4</kbd>
+                        </button>
                         <button data-tile="door" class="tile door" type="button"><span></span>Tür <kbd>5</kbd></button>
-                        <button data-tile="switch" class="tile switch" type="button"><span></span>Schalter <kbd>6</kbd></button>
-                        <button data-tile="hazard" class="tile hazard" type="button"><span></span>Gefahr <kbd>7</kbd></button>
+                        <button data-tile="switch" class="tile switch" type="button">
+                            <span></span>Schalter <kbd>6</kbd>
+                        </button>
+                        <button data-tile="hazard" class="tile hazard" type="button">
+                            <span></span>Gefahr <kbd>7</kbd>
+                        </button>
                     </div>
                     <div class="tileset-heading">
                         <h3>Tileset-Varianten</h3>
@@ -84,7 +103,10 @@
                     <span id="cursor-status">Tile: –</span>
                     <span id="tool-status">Pinsel · Fester Block</span>
                     <span id="save-status">Lokal gespeichert</span>
-                    <label>Zoom <input id="zoom" type="range" min="25" max="300" value="100"> <output id="zoom-output">100 %</output></label>
+                    <label
+                        >Zoom <input id="zoom" type="range" min="25" max="300" value="100" />
+                        <output id="zoom-output">100 %</output></label
+                    >
                 </footer>
             </section>
 
@@ -94,14 +116,25 @@
                         <h2>Projekt</h2>
                         <button id="export-manifest" type="button">Manifest exportieren</button>
                     </div>
-                    <label>Aktuelle Leveldatei <input id="current-file" type="text" value="level-01.json" list="level-files"></label>
-                    <label>Startlevel <select id="start-level"></select></label>
+                    <label
+                        >Aktuelle Leveldatei
+                        <input id="current-file" type="text" value="level-01.json" list="level-files"
+                    /></label>
+                    <label
+                        >Startlevel
+                        <select id="start-level"></select
+                    ></label>
                     <div class="row-actions">
                         <button id="add-project-level" type="button">Level hinzufügen</button>
                         <button id="remove-project-level" type="button">Entfernen</button>
                     </div>
                     <div id="project-level-list" class="project-level-list"></div>
-                    <canvas id="connection-graph" width="220" height="150" aria-label="Graph der Levelverbindungen"></canvas>
+                    <canvas
+                        id="connection-graph"
+                        width="220"
+                        height="150"
+                        aria-label="Graph der Levelverbindungen"
+                    ></canvas>
                     <ul id="project-validation" class="validation-list"></ul>
                 </section>
                 <section>
@@ -110,17 +143,26 @@
                         <button id="fit-view" type="button">Einpassen</button>
                     </div>
                     <dl class="stats">
-                        <div><dt>Feste Tiles</dt><dd id="solid-count">0</dd></div>
-                        <div><dt>Metall</dt><dd id="metal-count">0</dd></div>
-                        <div><dt>Ausgänge</dt><dd id="goal-count">0</dd></div>
+                        <div>
+                            <dt>Feste Tiles</dt>
+                            <dd id="solid-count">0</dd>
+                        </div>
+                        <div>
+                            <dt>Metall</dt>
+                            <dd id="metal-count">0</dd>
+                        </div>
+                        <div>
+                            <dt>Ausgänge</dt>
+                            <dd id="goal-count">0</dd>
+                        </div>
                     </dl>
                 </section>
 
                 <section>
                     <h2>Spawnpunkt</h2>
                     <div class="field-pair">
-                        <label>X <input id="spawn-x" type="number" min="0" step="0.5"></label>
-                        <label>Y <input id="spawn-y" type="number" min="0" step="0.5"></label>
+                        <label>X <input id="spawn-x" type="number" min="0" step="0.5" /></label>
+                        <label>Y <input id="spawn-y" type="number" min="0" step="0.5" /></label>
                     </div>
                     <button id="apply-spawn" type="button">Spawn übernehmen</button>
                 </section>
@@ -148,12 +190,14 @@
         <dialog id="new-dialog">
             <form method="dialog">
                 <h2>Neues Level</h2>
-                <label>Name <input id="new-name" value="Neues Level" maxlength="80"></label>
+                <label>Name <input id="new-name" value="Neues Level" maxlength="80" /></label>
                 <div class="field-pair">
-                    <label>Breite <input id="new-width" type="number" min="8" max="300" value="48"></label>
-                    <label>Höhe <input id="new-height" type="number" min="8" max="120" value="24"></label>
+                    <label>Breite <input id="new-width" type="number" min="8" max="300" value="48" /></label>
+                    <label>Höhe <input id="new-height" type="number" min="8" max="120" value="24" /></label>
                 </div>
-                <label class="checkbox"><input id="new-floor" type="checkbox" checked> Boden über die gesamte Breite anlegen</label>
+                <label class="checkbox"
+                    ><input id="new-floor" type="checkbox" checked /> Boden über die gesamte Breite anlegen</label
+                >
                 <div class="dialog-actions">
                     <button value="cancel">Abbrechen</button>
                     <button id="confirm-new" class="primary" value="default">Erstellen</button>

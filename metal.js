@@ -14,29 +14,14 @@ export function updateMetalInteraction(game, deltaTime) {
     if (game.input.pointerDown && selectedTarget?.type === "coin") {
         if (isCoinAnchoredForForce(selectedTarget.coin, game.hero, mode)) {
             selectedTarget.coin.pinnedThisStep = true;
-            game.metalActive = game.hero.applyMetalForce(
-                selectedTarget.position,
-                mode,
-                deltaTime,
-                game.metalRange,
-            );
+            game.metalActive = game.hero.applyMetalForce(selectedTarget.position, mode, deltaTime, game.metalRange);
         } else {
-            game.metalActive = applyAllomancyToCoin(
-                selectedTarget.coin,
-                game.hero,
-                mode,
-                deltaTime,
-                game.metalRange,
-            );
+            game.metalActive = applyAllomancyToCoin(selectedTarget.coin, game.hero, mode, deltaTime, game.metalRange);
         }
         return;
     }
-    game.metalActive = game.input.pointerDown && game.hero.applyMetalForce(
-        selectedTarget?.position,
-        mode,
-        deltaTime,
-        game.metalRange,
-    );
+    game.metalActive =
+        game.input.pointerDown && game.hero.applyMetalForce(selectedTarget?.position, mode, deltaTime, game.metalRange);
 }
 
 export function getMetalTargets(game) {
@@ -56,9 +41,8 @@ export function isCoinAnchoredForForce(coin, hero, mode) {
     const deltaY = heroCenterY - coin.y;
     const distance = Math.hypot(deltaX, deltaY);
     if (distance < 1) return false;
-    const coinForceY = deltaY / distance * (mode === "pull" ? 1 : -1);
-    return (coin.contactFloor && coinForceY > 0.05) ||
-        (coin.contactCeiling && coinForceY < -0.05);
+    const coinForceY = (deltaY / distance) * (mode === "pull" ? 1 : -1);
+    return (coin.contactFloor && coinForceY > 0.05) || (coin.contactCeiling && coinForceY < -0.05);
 }
 
 export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
@@ -72,16 +56,16 @@ export function applyAllomancyToCoin(coin, hero, mode, deltaTime, range) {
     deltaY /= distance;
     const direction = mode === "pull" ? 1 : -1;
     const distanceRatio = distance / range;
-    const acceleration = (
-        METAL_FORCE.nearCoinAcceleration - METAL_FORCE.coinRangeAccelerationLoss * distanceRatio
-    ) / coin.allomanticMass;
+    const acceleration =
+        (METAL_FORCE.nearCoinAcceleration - METAL_FORCE.coinRangeAccelerationLoss * distanceRatio) /
+        coin.allomanticMass;
     coin.velocityX += deltaX * direction * acceleration * deltaTime;
     coin.velocityY += deltaY * direction * acceleration * deltaTime;
     coin.allomancyActiveThisStep = true;
     const speed = Math.hypot(coin.velocityX, coin.velocityY);
     if (speed > METAL_FORCE.maxCoinSpeed) {
-        coin.velocityX = coin.velocityX / speed * METAL_FORCE.maxCoinSpeed;
-        coin.velocityY = coin.velocityY / speed * METAL_FORCE.maxCoinSpeed;
+        coin.velocityX = (coin.velocityX / speed) * METAL_FORCE.maxCoinSpeed;
+        coin.velocityY = (coin.velocityY / speed) * METAL_FORCE.maxCoinSpeed;
     }
     coin.resting = false;
     return true;

@@ -35,10 +35,13 @@ export function updateGame(game, deltaTime) {
         setGameState(game, "gameOver");
         return;
     }
-    const reachedGoal = metadata.goals.find((goal) => Math.hypot(
-        game.hero.globalPos[0] - goal.position[0],
-        game.hero.globalPos[1] - game.hero.size[1] / 2 - goal.position[1],
-    ) < 58);
+    const reachedGoal = metadata.goals.find(
+        (goal) =>
+            Math.hypot(
+                game.hero.globalPos[0] - goal.position[0],
+                game.hero.globalPos[1] - game.hero.size[1] / 2 - goal.position[1],
+            ) < 58,
+    );
     if (reachedGoal) {
         const transition = LevelCore.resolveGoalTransition(reachedGoal, loadedLevelManifest);
         if (transition.kind === "level") {
@@ -74,7 +77,8 @@ export function renderCurrentState(game) {
     renderGame(game);
     if (game.state === "paused") renderMessageOverlay(game.context, "Pause", "Esc: fortsetzen · R: Neustart");
     if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", "R: erneut versuchen");
-    if (game.state === "complete") renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
+    if (game.state === "complete")
+        renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
 }
 
 function renderGame(game) {
@@ -131,15 +135,35 @@ function drawHud(context, game) {
     context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
     const targetLabel = !game.input.pointerDown
         ? "Links: Stoßen · Rechts: Ziehen"
-        : game.metalActive ? "Kraft aktiv" : `Kein Ziel im ${game.metalAimTolerance}°-Zielkegel`;
+        : game.metalActive
+          ? "Kraft aktiv"
+          : `Kein Ziel im ${game.metalAimTolerance}°-Zielkegel`;
     context.fillText(targetLabel, 24, 106);
     const arts = game.hero.metalArts;
     const ironMode = arts.ironMode === "storing" ? "LEICHT" : arts.ironMode === "tapping" ? "SCHWER" : "NORMAL";
     const steelMode = arts.steelMode === "storing" ? "SPEICHERN" : arts.steelMode === "tapping" ? "ABRUFEN" : "NORMAL";
-    drawResourceBar(context, 24, 124, 242, game.hero.health, game.hero.maxHealth, "#e45b62", `LEBEN – ${Math.ceil(game.hero.health)}/${game.hero.maxHealth}`);
+    drawResourceBar(
+        context,
+        24,
+        124,
+        242,
+        game.hero.health,
+        game.hero.maxHealth,
+        "#e45b62",
+        `LEBEN – ${Math.ceil(game.hero.health)}/${game.hero.maxHealth}`,
+    );
     drawResourceBar(context, 24, 153, 242, arts.ironReserve, arts.ironMax, "#70b9d8", `EISEN – ${ironMode}`);
     drawResourceBar(context, 24, 182, 242, arts.steelReserve, arts.steelMax, "#b9d9e8", `STAHL – ${steelMode}`);
-    drawResourceBar(context, 24, 211, 242, arts.pewterReserve, arts.pewterMax, "#b778e6", `WEISSBLECH${arts.pewterActive ? " – AKTIV" : ""}`);
+    drawResourceBar(
+        context,
+        24,
+        211,
+        242,
+        arts.pewterReserve,
+        arts.pewterMax,
+        "#b778e6",
+        `WEISSBLECH${arts.pewterActive ? " – AKTIV" : ""}`,
+    );
     context.fillStyle = "rgba(12, 15, 24, 0.72)";
     context.fillRect(SCREEN_WIDTH - 394, 12, 382, 92);
     context.fillStyle = "#f2f2f2";

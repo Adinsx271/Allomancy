@@ -20,22 +20,22 @@ Die direkte Charaktersteuerung mit `A`, `D`, `W` und `S` ist testweise nur bei B
 
 Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent einer freien Blockkante, greift er sie automatisch und zieht sich mit einer kurzen Animation auf den Block. Das Hochziehen wird nur gestartet, wenn über der Zielposition genügend Platz ist.
 
-| Taste | Aktion |
-| --- | --- |
-| A / D | Nach links / rechts laufen |
-| W | Springen |
-| S | Ducken |
-| F | Nahkampfangriff |
-| Leertaste | Eine Münze aus dem Vorrat allomantisch abfeuern |
-| Linke Maustaste halten | Vom Metallblock oder der Münze wegstoßen |
-| Rechte Maustaste halten | Zum Metallblock oder zur Münze ziehen |
-| Q | Gespeichertes Gewicht abrufen ein-/ausschalten |
-| E | Gewicht speichern ein-/ausschalten |
-| C | Geschwindigkeit speichern ein-/ausschalten |
-| Shift | Gespeicherte Geschwindigkeit abrufen ein-/ausschalten |
-| 1 | Weißblechverbrennung ein-/ausschalten |
-| Esc | Pause ein-/ausschalten |
-| R | Aktuellen Versuch neu starten |
+| Taste                   | Aktion                                                |
+| ----------------------- | ----------------------------------------------------- |
+| A / D                   | Nach links / rechts laufen                            |
+| W                       | Springen                                              |
+| S                       | Ducken                                                |
+| F                       | Nahkampfangriff                                       |
+| Leertaste               | Eine Münze aus dem Vorrat allomantisch abfeuern       |
+| Linke Maustaste halten  | Vom Metallblock oder der Münze wegstoßen              |
+| Rechte Maustaste halten | Zum Metallblock oder zur Münze ziehen                 |
+| Q                       | Gespeichertes Gewicht abrufen ein-/ausschalten        |
+| E                       | Gewicht speichern ein-/ausschalten                    |
+| C                       | Geschwindigkeit speichern ein-/ausschalten            |
+| Shift                   | Gespeicherte Geschwindigkeit abrufen ein-/ausschalten |
+| 1                       | Weißblechverbrennung ein-/ausschalten                 |
+| Esc                     | Pause ein-/ausschalten                                |
+| R                       | Aktuellen Versuch neu starten                         |
 
 Ziehen und Stoßen müssen nicht separat aktiviert werden. Solange die linke beziehungsweise rechte Maustaste gehalten wird, wirkt die passende Kraft auf den Metallblock oder die Münze, deren Verbindungslinie höchstens 30 Grad von der Richtung zum Cursor abweicht. Innerhalb dieses Zielkegels wird das Ziel gewählt, das dem Cursor am nächsten liegt; Ziele außerhalb der Reichweite werden ignoriert. Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des Testlevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
 

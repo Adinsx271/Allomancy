@@ -1,10 +1,10 @@
 export function getAngleFromPoints(x1, y1, x2, y2) {
     // Calculate the angle in radians using Math.atan2
     const angleRadians = Math.atan2(y2 - y1, x2 - x1);
-    
+
     // Convert the angle to degrees
     let angleDegrees = angleRadians * (180 / Math.PI);
-    
+
     // Ensure the angle is in the range [0, 360)
     if (angleDegrees < 0) {
         angleDegrees += 360;
@@ -18,7 +18,7 @@ export function getAngleFromPoints(x1, y1, x2, y2) {
 }
 
 export function getSmallestAngleDifference(firstAngle, secondAngle) {
-    return Math.abs(((firstAngle - secondAngle + 180) % 360 + 360) % 360 - 180);
+    return Math.abs(((((firstAngle - secondAngle + 180) % 360) + 360) % 360) - 180);
 }
 
 export function degreesToRadians(angleDegrees) {

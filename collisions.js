@@ -25,16 +25,16 @@ export function moveCoinCollisionStep(coin, deltaTime, level, tileSize = TILE_SI
     let hitWall = false;
     for (let row = firstRow; row <= lastRow; row++) {
         if (!solidCheck(level, horizontalColumn, row)) continue;
-        targetX = coin.velocityX > 0
-            ? horizontalColumn * tileSize - radius
-            : (horizontalColumn + 1) * tileSize + radius;
+        targetX =
+            coin.velocityX > 0 ? horizontalColumn * tileSize - radius : (horizontalColumn + 1) * tileSize + radius;
         hitWall = true;
     }
     coin.x = targetX;
     if (hitWall) {
-        coin.velocityX = Math.abs(coin.velocityX) < COIN_COLLISION.minimumBounceSpeed
-            ? 0
-            : coin.velocityX * -COIN_COLLISION.wallBounce;
+        coin.velocityX =
+            Math.abs(coin.velocityX) < COIN_COLLISION.minimumBounceSpeed
+                ? 0
+                : coin.velocityX * -COIN_COLLISION.wallBounce;
     }
 
     let targetY = coin.y + coin.velocityY * deltaTime;

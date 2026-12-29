@@ -60,7 +60,8 @@ export class Hero {
 
     consumeBufferedJump() {
         if (this.jumpBufferTime <= 0 || this.coyoteTime <= 0) return;
-        const weightJump = this.metalArts.ironMode === "storing" ? 1.18 : this.metalArts.ironMode === "tapping" ? 0.82 : 1;
+        const weightJump =
+            this.metalArts.ironMode === "storing" ? 1.18 : this.metalArts.ironMode === "tapping" ? 0.82 : 1;
         const speedJump = Math.sqrt(this.getSpeedMultiplier());
         this.vel[1] = -this.jumpSpeed * weightJump * speedJump * this.getPewterMultiplier();
         this.jumpBufferTime = 0;
@@ -143,11 +144,7 @@ export class Hero {
     }
 
     applyFallDamage(impactSpeed) {
-        const damage = calculateFallDamage(
-            impactSpeed,
-            this.getWeightMultiplier(),
-            this.metalArts.pewterActive,
-        );
+        const damage = calculateFallDamage(impactSpeed, this.getWeightMultiplier(), this.metalArts.pewterActive);
         return this.takeDamage(damage, false);
     }
 
@@ -184,8 +181,8 @@ export class Hero {
         this.vel[1] += deltaY * direction * acceleration * deltaTime;
         const speed = Math.hypot(this.vel[0], this.vel[1]);
         if (speed > this.maxMetalSpeed) {
-            this.vel[0] = this.vel[0] / speed * this.maxMetalSpeed;
-            this.vel[1] = this.vel[1] / speed * this.maxMetalSpeed;
+            this.vel[0] = (this.vel[0] / speed) * this.maxMetalSpeed;
+            this.vel[1] = (this.vel[1] / speed) * this.maxMetalSpeed;
         }
         return true;
     }
@@ -196,13 +193,19 @@ export class Hero {
             this.updateAnimation(deltaTime);
             return;
         }
-        const weightGravity = this.metalArts.ironMode === "storing" ? 0.84 : this.metalArts.ironMode === "tapping" ? 1.18 : 1;
+        const weightGravity =
+            this.metalArts.ironMode === "storing" ? 0.84 : this.metalArts.ironMode === "tapping" ? 1.18 : 1;
         this.vel[1] += gravity * weightGravity * deltaTime;
         const distance = Math.max(Math.abs(this.vel[0] * deltaTime), Math.abs(this.vel[1] * deltaTime));
         const steps = Math.max(1, Math.ceil(distance / (TILE_SIZE / 3)));
         const stepTime = deltaTime / steps;
         for (let step = 0; step < steps; step++) {
-            const collisions = moveSpriteWithTileCollisions(this, this.vel[0] * stepTime, this.vel[1] * stepTime, level);
+            const collisions = moveSpriteWithTileCollisions(
+                this,
+                this.vel[0] * stepTime,
+                this.vel[1] * stepTime,
+                level,
+            );
             if (this.tryStartLedgeClimb(collisions, level, stepTime)) break;
             if ((collisions.left && this.vel[0] < 0) || (collisions.right && this.vel[0] > 0)) this.vel[0] = 0;
             if (collisions.bottom && this.vel[1] > 0) {
@@ -233,9 +236,10 @@ export class Hero {
         const tolerance = TILE_SIZE * 0.2 + Math.abs(this.vel[1]) * stepTime;
         if (heroTop < edgeY || heroTop - edgeY > tolerance) return false;
 
-        const targetX = direction > 0
-            ? edgeColumn * TILE_SIZE + this.size[0] / 2 + 2
-            : (edgeColumn + 1) * TILE_SIZE - this.size[0] / 2 - 2;
+        const targetX =
+            direction > 0
+                ? edgeColumn * TILE_SIZE + this.size[0] / 2 + 2
+                : (edgeColumn + 1) * TILE_SIZE - this.size[0] / 2 - 2;
         if (!this.canOccupy(targetX, edgeY, level)) return false;
         this.ledgeClimb = {
             elapsed: 0,
@@ -301,7 +305,7 @@ export class Hero {
             run: 0.09,
             jump: 0.12,
             attack: 0.08,
-            coinThrow: this.attackDuration * this.getSpeedMultiplier() / frameCounts.coinThrow,
+            coinThrow: (this.attackDuration * this.getSpeedMultiplier()) / frameCounts.coinThrow,
             crouch: 1,
             climb: 0.095,
         };
@@ -365,7 +369,12 @@ export class Hero {
     }
 
     drawMetalArtEffects(context) {
-        if (!this.metalArts.pewterActive && this.metalArts.ironMode === "normal" && this.metalArts.steelMode === "normal") return;
+        if (
+            !this.metalArts.pewterActive &&
+            this.metalArts.ironMode === "normal" &&
+            this.metalArts.steelMode === "normal"
+        )
+            return;
         context.save();
         if (this.metalArts.pewterActive) {
             context.strokeStyle = "rgba(190, 125, 255, 0.75)";
@@ -377,11 +386,18 @@ export class Hero {
         if (this.metalArts.ironMode !== "normal") {
             context.fillStyle = this.metalArts.ironMode === "storing" ? "#9dd8ff" : "#48758e";
             context.beginPath();
-            context.arc(this.renderPos[0] - 20, this.renderPos[1] - 4, 5 * Math.sqrt(this.getWeightMultiplier()), 0, Math.PI * 2);
+            context.arc(
+                this.renderPos[0] - 20,
+                this.renderPos[1] - 4,
+                5 * Math.sqrt(this.getWeightMultiplier()),
+                0,
+                Math.PI * 2,
+            );
             context.fill();
         }
         if (this.metalArts.steelMode !== "normal" && Math.abs(this.vel[0]) > 10) {
-            context.strokeStyle = this.metalArts.steelMode === "tapping" ? "rgba(225, 245, 255, 0.8)" : "rgba(120, 155, 175, 0.5)";
+            context.strokeStyle =
+                this.metalArts.steelMode === "tapping" ? "rgba(225, 245, 255, 0.8)" : "rgba(120, 155, 175, 0.5)";
             context.lineWidth = 2;
             for (let offset = -1; offset <= 1; offset++) {
                 context.beginPath();

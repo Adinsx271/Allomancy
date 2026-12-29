@@ -70,7 +70,10 @@ export function updateProjectiles(game, deltaTime) {
 }
 
 export function coinTouchesHero(coin, hero) {
-    const closestX = Math.max(hero.globalPos[0] - hero.size[0] / 2, Math.min(coin.x, hero.globalPos[0] + hero.size[0] / 2));
+    const closestX = Math.max(
+        hero.globalPos[0] - hero.size[0] / 2,
+        Math.min(coin.x, hero.globalPos[0] + hero.size[0] / 2),
+    );
     const closestY = Math.max(hero.globalPos[1] - hero.size[1], Math.min(coin.y, hero.globalPos[1]));
     return Math.hypot(coin.x - closestX, coin.y - closestY) <= coin.radius + 3;
 }

@@ -14,14 +14,14 @@ export default [
             },
         },
         rules: {
-            "eqeqeq": "error",
+            eqeqeq: "error",
             "no-unused-vars": "off",
             "no-var": "error",
-            "prefer-const": "error"
-        }
+            "prefer-const": "error",
+        },
     },
     {
         files: ["tests/**/*.js", "eslint.config.js"],
-        languageOptions: { globals: globals.node }
-    }
+        languageOptions: { globals: globals.node },
+    },
 ];

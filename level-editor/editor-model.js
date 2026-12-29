@@ -93,7 +93,12 @@ export function roundCoordinate(value) {
 }
 
 export function slugify(value) {
-    return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return value
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
 }
 
 export function normalizeLevelFileName(value) {
@@ -179,12 +184,19 @@ function compressSolidTiles(level) {
             if (visited[y][x] || level.tiles[y][x] !== TILE.solid) continue;
             let width = 1;
             const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[TILE.solid];
-            while (x + width < level.width && !visited[y][x + width] &&
+            while (
+                x + width < level.width &&
+                !visited[y][x + width] &&
                 level.tiles[y][x + width] === TILE.solid &&
-                (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile) width++;
+                (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile
+            )
+                width++;
             let height = 1;
-            while (y + height < level.height &&
-                rowIsSolidAndUnvisited(level, x, y + height, width, visited, visualTile)) height++;
+            while (
+                y + height < level.height &&
+                rowIsSolidAndUnvisited(level, x, y + height, width, visited, visualTile)
+            )
+                height++;
             for (let areaY = y; areaY < y + height; areaY++) {
                 for (let areaX = x; areaX < x + width; areaX++) visited[areaY][areaX] = true;
             }
@@ -196,8 +208,12 @@ function compressSolidTiles(level) {
 
 function rowIsSolidAndUnvisited(level, x, y, width, visited, visualTile) {
     for (let column = x; column < x + width; column++) {
-        if (visited[y][column] || level.tiles[y][column] !== TILE.solid ||
-            (level.visuals[y][column] ?? DEFAULT_VISUAL[TILE.solid]) !== visualTile) return false;
+        if (
+            visited[y][column] ||
+            level.tiles[y][column] !== TILE.solid ||
+            (level.visuals[y][column] ?? DEFAULT_VISUAL[TILE.solid]) !== visualTile
+        )
+            return false;
     }
     return true;
 }
