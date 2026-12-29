@@ -14,6 +14,7 @@ export function clearSight(level, x, y, endX, endY) {
     while (col !== lastCol || row !== lastRow) {
         const tx = col === lastCol ? Infinity : ((col + (sx > 0 ? 1 : 0)) * TILE_SIZE - x) / dx;
         const ty = row === lastRow ? Infinity : ((row + (sy > 0 ? 1 : 0)) * TILE_SIZE - y) / dy;
+        if (tx === ty && (isSolidTile(level, col + sx, row) || isSolidTile(level, col, row + sy))) return false;
         if (tx <= ty) col += sx;
         if (ty <= tx) row += sy;
         if (isSolidTile(level, col, row)) return false;

@@ -133,3 +133,39 @@ test("Nahkampf nutzt dieselbe Trefferliste und wirft die Wache zurück", async (
     assert.equal(g.health, 4);
     assert.ok(g.recoil > 0);
 });
+
+test("Eine Wand sperrt auch den verstärkten Schlag des Spielers", async (t) => {
+    const { hero, g, press, step } = await scene(t, 6, [{ type: "metal", x: 5, y: 9 }]);
+    press("Digit1");
+    step();
+    press("KeyF");
+    step(19);
+    assert.equal(g.health, GUARD.health);
+    assert.equal(hero.health, 100);
+});
+test("Zwei Wachen im selben Schritt verursachen dank der Sperre nur einen Treffer", async (t) => {
+    const { hero, step } = await scene(t, 5, [{ type: "guard", x: 3, y: 9 }]);
+    step(22);
+    assert.equal(hero.health, 85);
+    assert.equal(Math.abs(hero.vel[0]), GUARD.knockback);
+});
+test("Individuelle Werte pro Wache und Neustart sind unabhängig", async (t) => {
+    const { game, hero, step, press } = await setupGame(t, {
+        objects: [{ type: "guard", x: 5, y: 9, health: 8, damage: 7, windup: 0.1, recovery: 0.4 }],
+    });
+    step(7);
+    assert.equal(hero.health, 93);
+    const [guard] = levelGuards(game.currentLevel);
+    assert.equal(guard.health, 8);
+    assert.equal(guard.timer, 0.4);
+    press("KeyR");
+    assert.equal(guard.timer, 0);
+    assert.equal(guard.health, 8);
+});
+test("Schwebende oder eingeklemmte Wachen und ungültige Werte werden abgewiesen", async (t) => {
+    const guard = { type: "guard", x: 6, y: 9 };
+    await assert.rejects(setupGame(t, { objects: [{ ...guard, y: 8 }] }), /Boden/);
+    await assert.rejects(setupGame(t, { objects: [guard, { type: "metal", x: 6, y: 8 }] }), /Platz/);
+    await assert.rejects(setupGame(t, { objects: [{ ...guard, health: -1 }] }), /health/);
+    await assert.rejects(setupGame(t, { objects: [{ ...guard, sight: 500 }] }), /Verfolgung/);
+});

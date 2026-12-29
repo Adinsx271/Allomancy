@@ -72,7 +72,7 @@ function hit(target, hits, amount, dx, dy) {
     target.vy += dy * impulse;
 }
 
-export function updateCombat(hero, targets, dt) {
+export function updateCombat(hero, targets, dt, canStrike = () => true) {
     const arc = attackPhase(hero) === "active" ? meleeArc(hero) : null;
     for (const target of targets) {
         target.flash = Math.max(0, target.flash - dt);
@@ -84,7 +84,7 @@ export function updateCombat(hero, targets, dt) {
             target.x += target.vx * dt;
             target.y += target.vy * dt;
         }
-        if (arc && touchesArc(arc, target)) {
+        if (arc && touchesArc(arc, target) && canStrike(target)) {
             const damage = COMBAT.meleeDamage * (hero.metalArts.pewterActive ? COMBAT.pewterFactor : 1);
             hit(target, hero.meleeHits, damage, arc.direction, 0);
         }

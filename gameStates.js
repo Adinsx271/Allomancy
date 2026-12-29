@@ -1,3 +1,4 @@
+import { clearSight } from "./simulation/guardAI.js";
 import { updateGuards } from "./simulation/guards.js";
 import { updateCombat } from "./simulation/combat.js";
 import { combatTargets, levelHeight, levelWidth, levelSpawn, levelGoals } from "./levelAccess.js";
@@ -23,7 +24,15 @@ export function updateGame(game, deltaTime) {
         setGameState(game, "gameOver");
         return;
     }
-    updateCombat(game.hero, combatTargets(game.currentLevel), deltaTime);
+    const { hero, currentLevel } = game;
+    updateCombat(
+        hero,
+        combatTargets(currentLevel),
+        deltaTime,
+        (target) =>
+            !target.stats ||
+            clearSight(currentLevel, hero.globalPos[0], hero.globalPos[1] - hero.size[1] / 2, target.x, target.y),
+    );
     updateProjectiles(game, deltaTime);
     updateGuards(game, deltaTime);
     if (game.hero.health <= 0) {
