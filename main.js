@@ -34,7 +34,8 @@ const audioElement = document.getElementById("theAudio");
 audioElement.volume = 0.01;
 
 async function initializeGame() {
-    const loadedLevels = await loadLevels();
+    const testObjects = new URLSearchParams(window.location.search).get("test") === "objects";
+    const loadedLevels = await loadLevels(testObjects ? "levels/test" : "levels");
     setLevels(loadedLevels);
     const startLevelIndex = loadedLevels.findIndex(
         (level) => getLevelMetadata(level).fileName === loadedLevelManifest.startLevel,

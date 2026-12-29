@@ -24,9 +24,9 @@ test("Titel, Start, Pause, Fortsetzen und Neustart", async ({ page }) => {
     await expect.poll(state).toBe("playing");
 });
 
-test("Editor importiert und exportiert beide Demolevel", async ({ page }) => {
+test("Editor importiert und exportiert Testlevel und Demo", async ({ page }) => {
     await page.goto("/level-editor/");
-    for (const name of ["level-02.json", "level-01.json"]) {
+    for (const name of ["test/objects.json", "level-02.json", "level-01.json"]) {
         const path = "levels/" + name;
         const original = JSON.parse(readFileSync(path, "utf8"));
         const chooser = page.waitForEvent("filechooser");
@@ -36,7 +36,7 @@ test("Editor importiert und exportiert beide Demolevel", async ({ page }) => {
         const pending = page.waitForEvent("download");
         await page.locator("#export-level").click();
         const download = await pending;
-        expect(download.suggestedFilename()).toBe(name);
+        expect(download.suggestedFilename()).toBe(name.split("/").pop());
         const exported = JSON.parse(readFileSync(await download.path(), "utf8"));
         expect(exported).toEqual(serializeLevel(parseDefinition(original, name)));
     }

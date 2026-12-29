@@ -52,3 +52,17 @@ for (const name of readLevelFile("manifest.json").levels) {
         assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
     });
 }
+
+test("Objektprüfung bleibt eigenständig und behält beim Export die Türverknüpfung", () => {
+    const manifest = readLevelFile("test/manifest.json");
+    const name = manifest.startLevel;
+    assert.deepEqual(manifest.levels, [name]);
+    assert.ok(!readLevelFile("manifest.json").levels.includes("test/" + name));
+    const original = readLevelFile("test/" + name);
+    const exported = serializeLevel(parseDefinition(original, name));
+    const expected = buildRuntimeLevel(original, name, TILE_SIZE);
+    expected.metadata.objects.sort((a, b) => a.y - b.y || a.x - b.x);
+    assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
+    const door = exported.objects.find((item) => item.type === "door");
+    assert.equal(exported.objects.find((item) => item.type === "switch").targetDoor, door.id);
+});

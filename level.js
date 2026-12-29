@@ -61,11 +61,11 @@ function drawObjectState(context, object, x, y) {
     context.restore();
 }
 
-export async function loadLevels() {
-    const rawManifest = await loadJson("levels/manifest.json");
+export async function loadLevels(directory = "levels") {
+    const rawManifest = await loadJson(`${directory}/manifest.json`);
     loadedLevelManifest = LevelCore.normalizeManifest(rawManifest);
     const definitions = new Map(await Promise.all(
-        loadedLevelManifest.levels.map(async (fileName) => [fileName, await loadJson(`levels/${fileName}`)]),
+        loadedLevelManifest.levels.map(async (fileName) => [fileName, await loadJson(`${directory}/${fileName}`)]),
     ));
     const projectValidation = LevelCore.validateProject(loadedLevelManifest, definitions);
     if (projectValidation.errors.length > 0) throw new Error(projectValidation.errors.join(" "));

@@ -1,0 +1,18 @@
+{
+    "name": "Objektprüfung",
+    "width": 25,
+    "height": 15,
+    "spawn": [5.5, 12],
+    "areas": [
+        { "type": "solid", "x": 14, "y": 0, "width": 1, "height": 10 },
+        { "type": "solid", "x": 1, "y": 10, "width": 3, "height": 1 },
+        { "type": "solid", "x": 0, "y": 12, "width": 25, "height": 3 }
+    ],
+    "objects": [
+        { "id": "anchor", "type": "metal", "x": 7, "y": 6 },
+        { "id": "spikes", "type": "hazard", "x": 9, "y": 11, "damage": 40 },
+        { "id": "lever", "type": "switch", "x": 9, "y": 10, "targetDoor": "gate" },
+        { "id": "gate", "type": "door", "x": 14, "y": 11 },
+        { "id": "exit", "type": "goal", "x": 22, "y": 11 }
+    ]
+}
