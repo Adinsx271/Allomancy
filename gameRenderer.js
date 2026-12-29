@@ -1,0 +1,54 @@
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
+import { drawProjectiles } from "./coins.js";
+import { drawLevelObjects, drawLevelTiles, getLevelMetadata } from "./level.js";
+import { drawMetalLinks } from "./metal.js";
+import { drawHud, renderMessageOverlay, renderTitleScreen } from "./hud.js";
+
+export function renderCurrentState(game) {
+    if (game.state === "title") {
+        renderTitleScreen(game);
+        return;
+    }
+    renderGame(game);
+    if (game.state === "paused") renderMessageOverlay(game.context, "Pause", "Esc: fortsetzen · R: Neustart");
+    if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", "R: erneut versuchen");
+    if (game.state === "complete")
+        renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
+}
+
+function renderGame(game) {
+    const { context } = game;
+    context.clearRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    drawParallax(context, game.layers, game.camera.x, game.camera.y);
+    drawLevelTiles(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
+    drawLevelObjects(context, game.tiles, game.currentLevel, game.camera.x, game.camera.y);
+    drawGoals(context, game);
+    drawMetalLinks(context, game);
+    drawProjectiles(context, game);
+    game.hero.draw(context, game.heroSprites);
+    drawHud(context, game);
+}
+
+function drawParallax(context, layers, cameraX, cameraY) {
+    context.drawImage(layers[0], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    for (let index = 1; index < layers.length; index++) {
+        const parallaxX = -((cameraX * (0.015 * Math.pow(2, index))) % SCREEN_WIDTH);
+        const parallaxY = -cameraY * (0.015 * index);
+        context.drawImage(layers[index], parallaxX, parallaxY, SCREEN_WIDTH, SCREEN_HEIGHT);
+        context.drawImage(layers[index], parallaxX + SCREEN_WIDTH, parallaxY, SCREEN_WIDTH, SCREEN_HEIGHT);
+    }
+}
+
+function drawGoals(context, game) {
+    for (const goal of getLevelMetadata(game.currentLevel).goals) {
+        const x = goal.position[0] - game.camera.x;
+        const y = goal.position[1] - game.camera.y;
+        context.save();
+        context.strokeStyle = "#f7e36d";
+        context.lineWidth = 3;
+        context.shadowColor = "#f7e36d";
+        context.shadowBlur = 12;
+        context.strokeRect(x - 17, y - 17, 34, 34);
+        context.restore();
+    }
+}

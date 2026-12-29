@@ -1,7 +1,8 @@
 "use strict";
 
 import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
-import { renderCurrentState, updateGame } from "./gameStates.js";
+import { renderCurrentState } from "./gameRenderer.js";
+import { updateGame } from "./gameStates.js";
 import { game, setGame } from "./gameRuntime.js";
 import { createGameSession } from "./gameSession.js";
 import { InputController } from "./inputs.js";
