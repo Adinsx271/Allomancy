@@ -25,8 +25,8 @@ Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent ein
 | A / D | Nach links / rechts laufen |
 | W | Springen |
 | S | Ducken |
-| Leertaste | Nahkampfangriff |
-| Strg | Eine Münze aus dem Vorrat allomantisch abfeuern |
+| F | Nahkampfangriff |
+| Leertaste | Eine Münze aus dem Vorrat allomantisch abfeuern |
 | Linke Maustaste halten | Vom Metallblock oder der Münze wegstoßen |
 | Rechte Maustaste halten | Zum Metallblock oder zur Münze ziehen |
 | Q | Gespeichertes Gewicht abrufen ein-/ausschalten |
@@ -40,6 +40,8 @@ Trifft der Charakter beim Aufsteigen seitlich auf die oberen zwanzig Prozent ein
 Ziehen und Stoßen müssen nicht separat aktiviert werden. Solange die linke beziehungsweise rechte Maustaste gehalten wird, wirkt die passende Kraft auf den Metallblock oder die Münze, deren Verbindungslinie höchstens 30 Grad von der Richtung zum Cursor abweicht. Innerhalb dieses Zielkegels wird das Ziel gewählt, das dem Cursor am nächsten liegt; Ziele außerhalb der Reichweite werden ignoriert. Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernung ab. Das Kontextmenü des Browsers ist über der Spielfläche deaktiviert, damit der Rechtsklick ungestört zum Ziehen verwendet werden kann. Ziel des Testlevels ist das gelb markierte Ausgangs-Tile am rechten Ende. Es führt in ein zweites, weitgehend leeres Level; dessen Ausgang schließt die Demo ab.
 
 Der Spieler beginnt jeden Versuch mit fünf Münzen. Jeder Fernkampfschuss verbraucht eine Münze; bei leerem Vorrat kann nicht geschossen werden. Die Münze fliegt in Richtung des Cursors, hinterlässt eine kurze allomantische Spur und wird von der Schwerkraft beeinflusst. Während sie aktiv gezogen oder gestoßen wird, ist die Gravitation ausgesetzt. Bei Bodenkontakt bleibt sie sofort liegen; an seitlichen Wänden prallt sie leicht ab. Münzen besitzen eine geringe allomantische Masse und reagieren dadurch deutlich stärker als der Charakter auf Ziehen und Stoßen. Schnelle Bewegungen werden für stabile Kollisionen in kleine Physikschritte aufgeteilt. Eine lose Münze wird durch Ziehen oder Stoßen selbst bewegt. Nur wenn die aktuelle Kraft sie gegen den Boden oder die Decke presst, dient sie als Anker und bewegt stattdessen den Charakter. Dieser Kontakt bleibt auch bei einer ruhenden Münze zuverlässig erhalten. Wird sie zum Spieler gezogen und erreicht ihn, wird sie eingesammelt und dem Vorrat zurückgegeben. Münzen verschwinden nicht mehr zeitbasiert.
+
+Der Spieler besitzt 100 Lebenspunkte und regeneriert automatisch 2 Lebenspunkte pro Sekunde. Landungen bis 420 Pixel pro Sekunde sind sicher; oberhalb dieser Geschwindigkeit steigt der Fallschaden proportional zur Aufprallgeschwindigkeit. Beim Speichern von Gewicht ist der Charakter leichter und erleidet weniger Fallschaden, beim Abrufen von Gewicht ist er schwerer und erleidet mehr. Aktives Weißblech verdoppelt die Lebensregeneration auf 4 Punkte pro Sekunde und reduziert den Fallschaden um 45 Prozent.
 
 ## Weitere metallische Künste
 
@@ -77,6 +79,7 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 - `coins.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
 - `metal.js`: Metallziele, Allomantiekräfte und Verbindungslinien
 - `collisions.js`: Kollisionen zwischen Münzen und Level-Tiles
+- `health.js`: Lebensregeneration und Berechnung des Fallschadens
 - `hero.js`: Figur, Bewegung und Darstellung
 - `inputs.js`: Tastatur- und Mauseingaben
 - `levelCore.js`: gemeinsame Levelvalidierung, Objektmodell und Übergangslogik

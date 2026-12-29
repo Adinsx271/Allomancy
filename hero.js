@@ -1,4 +1,5 @@
-import { TILE_SIZE } from "./gameConfig.js";
+import { GAMEPLAY, TILE_SIZE } from "./gameConfig.js";
+import { calculateFallDamage, calculateRegenerationRate } from "./health.js";
 import { isSolidTile, isSpriteGrounded, moveSpriteWithTileCollisions } from "./level.js";
 
 export class Hero {
@@ -26,6 +27,9 @@ export class Hero {
         this.attackDuration = 0;
         this.attackCooldown = 0;
         this.ledgeClimb = null;
+        this.maxHealth = GAMEPLAY.maximumHealth;
+        this.health = this.maxHealth;
+        this.damageCooldown = 0;
         this.metalArts = {
             ironReserve: 50,
             ironMax: 100,
@@ -46,6 +50,7 @@ export class Hero {
         this.jumpBufferTime = Math.max(0, this.jumpBufferTime - deltaTime);
         this.attackCooldown = Math.max(0, this.attackCooldown - deltaTime);
         this.attackTime = Math.max(0, this.attackTime - deltaTime);
+        this.damageCooldown = Math.max(0, this.damageCooldown - deltaTime);
         if (this.attackTime === 0) this.attackType = null;
     }
 
@@ -123,6 +128,29 @@ export class Hero {
         return this.metalArts.pewterActive ? 1.22 : 1;
     }
 
+    regenerateHealth(deltaTime) {
+        if (this.health <= 0 || this.health >= this.maxHealth) return;
+        const rate = calculateRegenerationRate(this.metalArts.pewterActive);
+        this.health = Math.min(this.maxHealth, this.health + rate * deltaTime);
+    }
+
+    takeDamage(amount, useCooldown = true) {
+        if (amount <= 0 || this.health <= 0 || (useCooldown && this.damageCooldown > 0)) return 0;
+        const appliedDamage = Math.min(this.health, amount);
+        this.health -= appliedDamage;
+        if (useCooldown) this.damageCooldown = 0.45;
+        return appliedDamage;
+    }
+
+    applyFallDamage(impactSpeed) {
+        const damage = calculateFallDamage(
+            impactSpeed,
+            this.getWeightMultiplier(),
+            this.metalArts.pewterActive,
+        );
+        return this.takeDamage(damage, false);
+    }
+
     applyMovementInput(direction, deltaTime) {
         this.isRunning = direction !== 0;
         const speedMultiplier = this.getSpeedMultiplier();
@@ -177,7 +205,12 @@ export class Hero {
             const collisions = moveSpriteWithTileCollisions(this, this.vel[0] * stepTime, this.vel[1] * stepTime, level);
             if (this.tryStartLedgeClimb(collisions, level, stepTime)) break;
             if ((collisions.left && this.vel[0] < 0) || (collisions.right && this.vel[0] > 0)) this.vel[0] = 0;
-            if ((collisions.top && this.vel[1] < 0) || (collisions.bottom && this.vel[1] > 0)) this.vel[1] = 0;
+            if (collisions.bottom && this.vel[1] > 0) {
+                this.applyFallDamage(this.vel[1]);
+                this.vel[1] = 0;
+            } else if (collisions.top && this.vel[1] < 0) {
+                this.vel[1] = 0;
+            }
         }
         if (this.ledgeClimb) {
             this.updateAnimation(deltaTime);

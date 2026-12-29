@@ -8,4 +8,10 @@ export const GAMEPLAY = Object.freeze({
     startingCoins: 5,
     metalRange: 520,
     metalAimTolerance: 30,
+    maximumHealth: 100,
+    healthRegeneration: 2,
+    pewterRegenerationMultiplier: 2,
+    safeFallSpeed: 420,
+    fallDamagePerSpeed: 0.12,
+    pewterFallDamageMultiplier: 0.55,
 });

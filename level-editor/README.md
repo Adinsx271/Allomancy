@@ -1,0 +1,54 @@
+# Allomancy Level-Editor
+
+Der Editor ist in native ES-Module aufgeteilt. Sein Datenmodell verwendet dieselbe Normalisierung und Validierung aus `levelCore.js` wie das Hauptspiel. Dadurch wird ein importiertes Level beim Export nicht mehr durch eine zweite, abweichende Formatimplementierung verarbeitet.
+
+Der Editor ist ein eigenständiges Browserprogramm für das JSON-Levelsystem des Hauptspiels. Er benötigt keine zusätzlichen Bibliotheken und kann über denselben lokalen Webserver unter `/level-editor/` geöffnet werden.
+
+## Arbeitsablauf
+
+1. Ein neues Level anlegen oder in „Projekt“ eine vorhandene Datei aus `../levels/` öffnen.
+2. Geometrie und Objekte auf dem Raster platzieren.
+3. Die Meldungen unter „Validierung“ prüfen.
+4. Das Level exportieren und die JSON-Datei in `../levels/` ablegen.
+5. Das Level zum Projekt hinzufügen, das Startlevel wählen und `manifest.json` exportieren.
+
+Der Editor lädt beim Start das Manifest und die darin aufgeführten Level. Die Projektansicht erlaubt das Hinzufügen und Entfernen von Leveldateien, die Auswahl des Startlevels und den Wechsel zwischen geladenen Leveln. Der Verbindungsgraph zeigt die mit Ausgängen erzeugten Übergänge. Die Projektvalidierung meldet fehlende Dateien und Ziele, ungültige Schalter-Tür-Zuordnungen, Zyklen und vom Start aus unerreichbare Level.
+
+Browser können bestehende Projektdateien nicht ohne zusätzliche Dateisystemberechtigung direkt überschreiben. Deshalb werden Level und Manifest weiterhin als Downloads exportiert und anschließend in `../levels/` abgelegt. Der aktuelle Levelentwurf wird zusätzlich automatisch im lokalen Browserspeicher gesichert.
+
+## Tileset und Varianten
+
+Alle 640 Rasterzellen aus `assets/Tileset.png` sind verfügbar. Sie sind nach ihrem tatsächlichen Bildinhalt in 40 aufklappbare Familien mit jeweils 16 Varianten sortiert, beispielsweise „Gras- und Erdkanten“, „Verliesmauern und Pflaster“, „Steinrahmen und Runen“ oder „Waffen und Werkzeuge“. Jede Vorschau besitzt den Namen ihrer Familie und eine eindeutige Variantennummer. Die Pipette übernimmt neben dem Blocktyp auch die konkrete Tileset-Variante. Beim Start prüft der Editor automatisch, dass jeder Tileset-Index genau einem Untermenü zugeordnet ist und kein Tile fehlt.
+
+Beim Export erhält jede Fläche beziehungsweise jedes Objekt einen `tile`-Index. Der Index bezeichnet die Position im Tileset von links nach rechts und anschließend von oben nach unten. Fehlt `tile` in einer älteren Datei, verwenden Editor und Hauptspiel weiterhin die bisherigen Standardgrafiken.
+
+## Levelübergänge
+
+Jeder Ausgang erscheint in der Objektliste mit einem Feld „Folgelevel“. Dort wird der Dateiname aus `levels/manifest.json` eingetragen, beispielsweise `level-03.json`. Läuft der Editor über den lokalen Webserver, werden die Manifest-Einträge als Vorschläge angezeigt und unbekannte Namen als Validierungsfehler markiert. Mehrere Ausgänge dürfen auf unterschiedliche Level verweisen.
+
+Bleibt das Feld leer, beendet dieser Ausgang das Spiel. Es gibt keinen automatischen Wechsel zum nächsten Manifest-Eintrag; dadurch bleiben Übergänge auch nach einer Neusortierung des Manifests eindeutig.
+
+## Levelobjekte
+
+Feste Flächen bilden ausschließlich die kollidierende Grundgeometrie. Metallblöcke, Ausgänge, Türen, Schalter und Gefahren werden separat unter `objects` gespeichert und besitzen eindeutige IDs. Ein Schalter kann über „Zieltür-ID“ eine Tür im selben Level dauerhaft öffnen. Türen dürfen anfangs geöffnet sein. Gefahren beenden bei Berührung den aktuellen Versuch.
+
+Mit dem Eigenschaften-Werkzeug lässt sich ein Feld dauerhaft auswählen. Der Bereich „Eigenschaften“ zeigt Position, Typ, Tileset-Grafik und Kollisionsverhalten. Dort können der Typ und der Tileset-Index sowie die objektspezifischen Werte wie ID, Folgelevel, Zieltür, Türzustand und Gefahrenschaden geändert werden. Die Änderungen unterstützen Rückgängig und Wiederholen.
+
+## Bedienung
+
+- Linke Maustaste: zeichnen oder Werkzeug anwenden
+- Rechte Maustaste: temporär radieren
+- Mausrad: um den Cursor zoomen
+- Mittlere Maustaste oder Leertaste: Ansicht verschieben
+- `B`: Pinsel
+- `R`: Rechteck
+- `E`: Radierer
+- `I`: Pipette
+- `P`: Eigenschaften eines Feldes anzeigen und bearbeiten
+- `H`: Handwerkzeug
+- `1` bis `7`: festen Block, Metall, Ausgang, Spawnpunkt, Tür, Schalter oder Gefahr wählen
+- `F`: Level in die Ansicht einpassen
+- `Strg+Z` / `Strg+Y`: rückgängig / wiederholen
+- `Strg+S`: JSON exportieren
+
+Import ist über die Schaltfläche oder per Drag-and-drop möglich. Der Export fasst zusammenhängende feste Tiles automatisch zu rechteckigen `areas` zusammen und schreibt alle interaktiven Levelobjekte separat unter `objects`.

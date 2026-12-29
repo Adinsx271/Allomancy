@@ -115,7 +115,8 @@ export function updateLevelObjects(game) {
     const metadata = getLevelMetadata(currentLevel);
     for (const object of metadata.objects) {
         if (object.type === "hazard" && objectTouchesHero(object, game.hero)) {
-            setGameState(game, "gameOver");
+            game.hero.takeDamage(object.damage);
+            if (game.hero.health <= 0) setGameState(game, "gameOver");
             return;
         }
         if (object.type !== "switch" || object.active || !objectTouchesHero(object, game.hero)) continue;

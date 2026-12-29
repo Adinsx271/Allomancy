@@ -27,8 +27,8 @@ export class InputController {
 
     onKeyDown(event) {
         const controlledKeys = [
-            "KeyA", "KeyC", "KeyD", "KeyE", "KeyQ", "KeyR", "KeyS", "KeyW", "Digit1",
-            "Space", "ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight", "Enter", "Escape",
+            "KeyA", "KeyC", "KeyD", "KeyE", "KeyF", "KeyQ", "KeyR", "KeyS", "KeyW", "Digit1",
+            "Space", "ShiftLeft", "ShiftRight", "Enter", "Escape",
         ];
         if (controlledKeys.includes(event.code)) event.preventDefault();
         this.pressedKeys.add(event.code);
@@ -42,9 +42,9 @@ export class InputController {
             resetGame(game);
         } else if (event.code === "KeyW" && game.state === "playing" && game.hero.isGrounded) {
             game.hero.queueJump();
-        } else if (event.code === "Space" && game.state === "playing") {
+        } else if (event.code === "KeyF" && game.state === "playing") {
             game.hero.startAttack("melee");
-        } else if (["ControlLeft", "ControlRight"].includes(event.code) && game.state === "playing") {
+        } else if (event.code === "Space" && game.state === "playing") {
             if (game.coinInventory > 0 && game.hero.startAttack("ranged")) fireCoin(game);
         } else if (event.code === "KeyQ" && game.state === "playing") {
             this.abilityModes.iron = this.abilityModes.iron === "tapping" ? "normal" : "tapping";
