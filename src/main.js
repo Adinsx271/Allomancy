@@ -1,3 +1,5 @@
+import { setupMenus } from "./ui/MainMenu.js";
+import { setupHud } from "./ui/HUD.js";
 import { connectPad } from "./input/Gamepad.js";
 import { createFeedback } from "./rendering/Effects.js";
 import { setupSettings } from "./ui/SettingsMenu.js";
@@ -43,27 +45,22 @@ async function initializeGame() {
     // Audio prüft wie bisher den Zustand vor der Eingabeverarbeitung.
     bindGameAudio(session, audioElement);
     session.input = new InputController(session);
-    if (tutorial) {
+    session.campaign = test === null ? (tutorial ? "tutorial" : "demo") : null;
+    if (session.campaign && !AUTO_START) {
         session.progress = await openCampaign(session);
-        session.progress.restart = () =>
-            !session.progress.record ||
-            session.progress.readOnly ||
-            (window.confirm("Tutorial neu starten und Spielstand löschen?") && session.progress.clear());
+        session.progress.restart = () => {
+            const p = session.progress;
+            if (!p.record || p.readOnly) return true;
+            if (!tutorial && p.record.kind === "complete") return true;
+            if (!window.confirm("Neu starten? Der aktuelle Fortschritt wird zurückgesetzt.")) return false;
+            return tutorial ? p.clear() : true;
+        };
     }
-    session.showTutorial = test === null && !tutorial;
-    window.addEventListener("keydown", (event) => {
-        if (session.state !== "title" || event.repeat) return;
-        if (session.showTutorial && event.code === "KeyT") window.location.assign("?campaign=tutorial");
-        if (
-            tutorial &&
-            !session.progress.readOnly &&
-            event.code === "Delete" &&
-            window.confirm("Tutorial-Spielstand löschen?")
-        )
-            session.progress.clear();
-    });
+    context.imageSmoothingEnabled = false;
     session.feedback = createFeedback(session);
     setupSettings(session, audioElement);
+    setupHud(session);
+    setupMenus(session, test);
     session.pollPad = connectPad(session);
     setGame(session);
 }

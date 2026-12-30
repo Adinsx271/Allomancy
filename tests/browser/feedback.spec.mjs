@@ -41,6 +41,13 @@ test("Standard-Pad, Flanken, Zielen und Trennung", async ({ page }) => {
             ];
         });
     await frame();
+    for (const key of [13, 13, 0]) {
+        await change([key]);
+        await change([]);
+    }
+    await expect(page.locator('[data-action="level-2"]')).toBeDisabled();
+    await change([1]);
+    await change([]);
     await change([9]);
     await change([]);
     await change([13, 5, 3], [1, 0, 1, 0]);

@@ -30,7 +30,27 @@
         <img src="assets/sprites/player/hero-hurt-left.png" id="hero-hurt-left" />
         <img src="assets/sprites/player/hero-hurt-right.png" id="hero-hurt-right" />
         <div class="canvas-container">
-            <button id="options" hidden>Einstellungen · F2</button>
+            <section id="menu" hidden aria-labelledby="menu-title">
+                <div class="panel">
+                    <div class="mark" aria-hidden="true">
+                        <svg viewBox="0 0 76 48" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <circle cx="38" cy="24" r="17" />
+                            <path d="M2 34H25L38 2L51 34H74 M15 26H61 M38 15V46 M29 34L38 25L47 34" />
+                        </svg>
+                    </div>
+                    <h1 id="menu-title"></h1>
+                    <p id="subtitle"></p>
+                    <nav id="actions" aria-label="Spielmenü"></nav>
+                    <button id="options" hidden>Einstellungen <kbd>F2</kbd></button>
+                    <p id="notice" role="status"></p>
+                </div>
+            </section>
+            <header id="meters" hidden></header>
+            <footer id="info" hidden>
+                <div id="level"></div>
+                <div id="hint"></div>
+                <button id="pause" aria-label="Pause">Ⅱ</button>
+            </footer>
             <dialog id="settings" aria-labelledby="heading">
                 <form>
                     <h2 id="heading">Einstellungen</h2>

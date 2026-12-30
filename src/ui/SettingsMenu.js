@@ -54,7 +54,7 @@ export function setupSettings(game, audio) {
     game.updateSummary = (hint = "") => {
         const text = [
             states[game.state],
-            game.progress ? "Tutorial" : "Level",
+            game.campaign === "tutorial" ? "Tutorial" : "Level",
             game.levelIndex + 1,
             "· Leben",
             Math.ceil(game.hero.health),
@@ -114,7 +114,7 @@ export function setupSettings(game, audio) {
     button.onclick = show;
     dialog.querySelector("#defaults").onclick = () => fill(defaults);
     dialog.querySelector("#cancel").onclick = () => dialog.close();
-    dialog.onclose = () => game.canvas.focus();
+    dialog.onclose = () => game.canvas.focus({ preventScroll: true });
     dialog.querySelector("form").onsubmit = (e) => {
         e.preventDefault();
         try {

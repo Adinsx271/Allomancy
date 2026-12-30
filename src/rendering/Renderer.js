@@ -1,5 +1,4 @@
 import { drawPlayer } from "./SpriteRenderer.js";
-import { keyText } from "../ui/SettingsMenu.js";
 import { drawGuard } from "./EnemyRenderer.js";
 import { levelGuards, levelGoals } from "../world/LevelAccess.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../shared/config/config.js";
@@ -8,34 +7,12 @@ import { drawProjectiles } from "./CoinRenderer.js";
 import { drawLevelObjects, drawLevelTiles } from "./TileRenderer.js";
 import { drawMetalLinks } from "./MetalRenderer.js";
 
-import { drawHud } from "../ui/HUD.js";
-import { renderTitleScreen } from "../ui/MainMenu.js";
-
-import { renderMessageOverlay } from "../ui/PauseMenu.js";
-
 import { drawParallax } from "./Parallax.js";
 
 export function renderCurrentState(game) {
-    if (game.state === "title") {
-        renderTitleScreen(game);
-        return;
-    }
+    if (game.state === "title") return;
     renderGame(game);
-    if (game.state === "paused")
-        renderMessageOverlay(game.context, "Pause", keyText(game, "Esc: fortsetzen · R: Neustart"));
-    if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", keyText(game, "R: erneut versuchen"));
-    if (game.state === "complete")
-        game.progress
-            ? renderMessageOverlay(
-                  game.context,
-                  "Tutorial abgeschlossen",
-                  game.progress.warning || keyText(game, "R · Tutorial neu starten"),
-              )
-            : renderMessageOverlay(
-                  game.context,
-                  "Demo abgeschlossen",
-                  keyText(game, `${game.points} Punkte · R: erneut spielen`),
-              );
+    game.updateHud?.();
 }
 
 function renderGame(game) {
@@ -50,7 +27,6 @@ function renderGame(game) {
     drawProjectiles(context, game);
     drawPlayer(game.hero, context, game.heroSprites);
     game.feedback?.draw(context);
-    drawHud(context, game);
 }
 
 function drawGoals(context, game) {

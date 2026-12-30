@@ -79,6 +79,16 @@ test("Die Demo ist über beide Ausgänge spielbar und startet nach dem Abschluss
     expect((await snapshot(page)).burn).toEqual(remainingBurn);
     await page.keyboard.press("r");
     expect(await snapshot(page)).toMatchObject({ level: 0, state: "playing", points: 0 });
+    const slot = () => page.evaluate(() => globalThis.localStorage.getItem("allomancy.tutorial"));
+    const saved = await slot();
+    expect(JSON.parse(JSON.parse(saved).data).kind).toBe("complete");
+    await page.reload();
+    await page.locator('[data-action="levels"]').click();
+    await page.locator('[data-action="level-2"]').click();
+    expect(await snapshot(page)).toMatchObject({ level: 1, state: "playing" });
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-action="save"]')).toHaveCount(0);
+    expect(await slot()).toEqual(saved);
     expect(await page.pageErrors()).toEqual([]);
 });
 

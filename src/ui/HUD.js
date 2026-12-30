@@ -1,8 +1,8 @@
 import { keyText } from "./SettingsMenu.js";
-import { GAMEPLAY, SCREEN_WIDTH } from "../../shared/config/config.js";
+import { GAMEPLAY } from "../../shared/config/config.js";
 import { getMetalMode } from "../abilities/MetalMode.js";
 
-const hints = [
+export const hints = [
     "D laufen · S im Tunnel halten · danach mit W über die Stufe",
     "Auf den Träger über dir zielen · rechts ziehen, links abstoßen",
     "Leertaste wirft eine Münze · links gegen die Münze stoßen · am Boden als Anker nutzen",
@@ -14,27 +14,8 @@ const hints = [
     "Gefahr überspringen · mit Shift und W über den Abgrund · Wache passieren",
     "Q schafft Platz für E · oben zum ersten Schalter · mit S zum zweiten · zum Ausgang",
 ];
-export function drawHud(context, game) {
-    game.updateSummary?.(game.progress ? keyText(game, hints[game.levelIndex]) : "");
+export function targetLabel(game) {
     const mode = getMetalMode(game.hero);
-    const modeLabel = mode === "pull" ? "ZIEHEN" : mode === "push" ? "STOSSEN" : "AUS";
-    const modeColor = mode === "pull" ? "#52b7ff" : mode === "push" ? "#ff6f61" : "#d6d6d6";
-    context.save();
-    context.fillStyle = "rgba(12, 15, 24, 0.78)";
-    context.fillRect(12, 12, 270, 257);
-    context.fillStyle = "white";
-    context.font = "bold 18px system-ui, sans-serif";
-    context.fillText(`LEVEL ${game.levelIndex + 1}/${game.levels.length} · ${game.points} PTS`, 24, 38);
-    context.fillStyle = modeColor;
-    context.fillText(`ALLOMANTIE: ${modeLabel}`, 24, 64);
-    context.fillStyle = "#d7dbe7";
-    context.font = "13px system-ui, sans-serif";
-    context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
-    context.fillText(
-        game.input.abilityModes.multi ? keyText(game, "X · Mehrfach") : keyText(game, "X · Einzelziel"),
-        133,
-        84,
-    );
     const { iron, steel } = game.hero.burn;
     const empty = mode === "pull" ? iron <= 0 : steel <= 0;
     const targetLabel = !game.input.pointerDown
@@ -48,107 +29,87 @@ export function drawHud(context, game) {
             : empty
               ? "Ziel erfasst · Brennvorrat leer"
               : "Ziel erfasst · keine Kraft";
-    context.fillText(targetLabel, 24, 106);
-    const arts = game.hero.metalArts;
-    const ironMode = arts.ironMode === "storing" ? "LEICHT" : arts.ironMode === "tapping" ? "SCHWER" : "NORMAL";
-    const steelMode = arts.steelMode === "storing" ? "SPEICHERN" : arts.steelMode === "tapping" ? "ABRUFEN" : "NORMAL";
-    drawResourceBar(
-        context,
-        24,
-        124,
-        242,
-        game.hero.health,
-        game.hero.maxHealth,
-        "#e45b62",
-        `LEBEN – ${Math.ceil(game.hero.health)}/${game.hero.maxHealth}`,
-    );
-    drawResourceBar(
-        context,
-        24,
-        153,
-        242,
-        arts.ironReserve,
-        arts.ironMax,
-        "#70b9d8",
-        `FERUCHEMIE · EISEN – ${ironMode}`,
-    );
-    drawResourceBar(
-        context,
-        24,
-        182,
-        242,
-        arts.steelReserve,
-        arts.steelMax,
-        "#b9d9e8",
-        `FERUCHEMIE · STAHL – ${steelMode}`,
-    );
-    drawResourceBar(
-        context,
-        24,
-        211,
-        242,
-        arts.pewterReserve,
-        arts.pewterMax,
-        "#b778e6",
-        `WEISSBLECH${arts.pewterActive ? " – AKTIV" : ""}`,
-    );
-    drawResourceBar(context, 24, 240, 116, iron, GAMEPLAY.burnCapacity, "#52b7ff", `ZIEHEN · Eisen ${Math.ceil(iron)}`);
-    drawResourceBar(
-        context,
-        150,
-        240,
-        116,
-        steel,
-        GAMEPLAY.burnCapacity,
-        "#ff6f61",
-        `STOSSEN · Stahl ${Math.ceil(steel)}`,
-    );
-    context.fillStyle = "rgba(12, 15, 24, 0.72)";
-    context.fillRect(SCREEN_WIDTH - 394, 12, 382, 92);
-    context.fillStyle = "#f2f2f2";
-    context.fillText(
-        keyText(game, "A/D Laufen · W Springen · F Nahkampf · Leertaste Münze"),
-        SCREEN_WIDTH - 384,
-        32,
-        365,
-    );
-    context.fillText(
-        keyText(game, "Links Stoßen · Rechts Ziehen · Q/E Gewicht umschalten"),
-        SCREEN_WIDTH - 384,
-        52,
-        365,
-    );
-    context.fillText(keyText(game, "C/Shift Tempo umschalten · 1 Weißblech umschalten"), SCREEN_WIDTH - 384, 72, 365);
-    context.fillText(keyText(game, "Esc Pause · R Neustart · F2 Optionen"), SCREEN_WIDTH - 384, 92, 365);
-    if (game.progress) {
-        context.fillStyle = "#101623";
-        context.fillRect(0, 418, SCREEN_WIDTH, 62);
-        context.textAlign = "center";
-        context.fillStyle = "#ffe08c";
-        context.font = "bold 15px system-ui";
-        context.fillText(
-            game.progress.warning ||
-                "Tutorial · " +
-                    (game.levelIndex + 1) +
-                    "/" +
-                    hints.length +
-                    (game.checkpoint ? " · Checkpoint aktiv" : ""),
-            408,
-            440,
-        );
-        context.fillStyle = "white";
-        context.font = "14px system-ui";
-        context.fillText(keyText(game, hints[game.levelIndex]), 408, 464, 790);
-    }
-    context.restore();
+    return targetLabel;
 }
-
-function drawResourceBar(context, x, y, width, value, maximum, color, label) {
-    context.fillStyle = "#d7dbe7";
-    context.font = "11px system-ui, sans-serif";
-    context.fillText(label, x, y);
-    context.fillStyle = "rgba(255, 255, 255, 0.14)";
-    context.fillRect(x, y + 5, width, 8);
-    context.fillStyle = color;
-    context.fillRect(x, y + 5, width * (value / maximum), 8);
+export function setupHud(game) {
+    const meters = document.querySelector("#meters");
+    const level = document.querySelector("#level"),
+        hint = document.querySelector("#hint");
+    const write = (el, t) => {
+        if (el.textContent !== t) el.textContent = t;
+    };
+    function meter(label, color) {
+        const el = document.createElement("div"),
+            caption = document.createElement("span"),
+            amount = document.createElement("b"),
+            bar = document.createElement("i");
+        el.className = "meter";
+        el.style.setProperty("--metal", color);
+        caption.textContent = label;
+        el.append(caption, amount, bar);
+        meters.append(el);
+        let previous;
+        return (value, max, mode = "") => {
+            const n = Math.ceil(value);
+            write(amount, (mode ? mode + " · " : "") + n);
+            const ratio = Math.round((value / max) * 100);
+            if (previous !== ratio) {
+                bar.style.setProperty("--fill", ratio + "%");
+                previous = ratio;
+            }
+        };
+    }
+    const health = meter("Leben", "#f67f89"),
+        coins = document.createElement("div");
+    coins.className = "coins";
+    coins.title = "Münzen";
+    meters.append(coins);
+    const iron = meter("Eisen · Zug", "#6ecafa"),
+        steel = meter("Stahl · Stoß", "#ff987b"),
+        weight = meter("Gewicht", "#86dbcd"),
+        speed = meter("Tempo", "#ffd38a"),
+        pewter = meter("Weißblech", "#d5a3ff");
+    game.updateHud = () => {
+        const h = game.hero,
+            a = h.metalArts;
+        health(h.health, h.maxHealth);
+        write(coins, "◉ " + game.coinInventory);
+        iron(h.burn.iron, GAMEPLAY.burnCapacity);
+        steel(h.burn.steel, GAMEPLAY.burnCapacity);
+        weight(
+            a.ironReserve,
+            a.ironMax,
+            a.ironMode === "storing" ? "Leicht" : a.ironMode === "tapping" ? "Schwer" : "",
+        );
+        speed(
+            a.steelReserve,
+            a.steelMax,
+            a.steelMode === "storing" ? "Laden" : a.steelMode === "tapping" ? "Schub" : "",
+        );
+        pewter(a.pewterReserve, a.pewterMax, a.pewterActive ? "Aktiv" : "");
+        const tutorial = game.campaign === "tutorial";
+        const mode = getMetalMode(h);
+        const target = targetLabel(game);
+        const message =
+            game.progress?.warning ||
+            (game.input.pointerDown
+                ? (mode === "pull" ? "Ziehen" : "Stoßen") + " · " + target
+                : tutorial
+                  ? keyText(game, hints[game.levelIndex])
+                  : target);
+        write(
+            level,
+            (game.practice ? "Übung" : tutorial ? "Tutorial" : "Level") +
+                " " +
+                (game.levelIndex + 1) +
+                "/" +
+                game.levels.length +
+                (game.checkpoint ? " ⚑" : "") +
+                " · " +
+                keyText(game, game.input.abilityModes.multi ? "X Mehrfach" : "X Einzelziel") +
+                (game.points ? " · " + game.points + " P" : ""),
+        );
+        write(hint, message);
+        game.updateSummary?.(message);
+    };
 }

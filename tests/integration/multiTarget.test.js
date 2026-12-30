@@ -7,7 +7,7 @@ import { fireCoin, updateProjectiles } from "../../src/entities/Coin.js";
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
 import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
 
-import { drawHud } from "../../src/ui/HUD.js";
+import { targetLabel } from "../../src/ui/HUD.js";
 
 import { targetIndicesInCone } from "../../shared/math/angles.js";
 
@@ -31,21 +31,6 @@ function coin(game, x, y = 288) {
 function tick(game) {
     updateMetalTarget(game);
     updateMetalInteraction(game, dt);
-}
-function labels(game) {
-    const text = [];
-    drawHud(
-        {
-            save() {},
-            restore() {},
-            fillRect() {},
-            fillText(label) {
-                text.push(label);
-            },
-        },
-        game,
-    );
-    return text;
 }
 
 test("Kegel umfasst beide Seiten von 0°, aber weder Ursprung noch Ziele jenseits ±30°", () => {
@@ -76,7 +61,7 @@ test("Symmetrische Anker addieren horizontal, vertikale Kräfte heben sich auf",
     assert.equal(hero.vel[1], 0);
     assert.equal(hero.burn.iron, 100 - 0.125 * 1.5);
     assert.equal(hero.burn.steel, 100);
-    assert.ok(labels(game).includes("Aktive Ziele: 2 / 2"));
+    assert.equal(targetLabel(game), "Aktive Ziele: 2 / 2");
     press("KeyR");
     assert.equal(game.input.abilityModes.multi, false);
     assert.equal(game.selectedMetalIndices.size, 0);
@@ -131,7 +116,7 @@ test("Unwirksame Bodenmünze kostet nichts zusätzlich, Einsammeln erhält die z
     assert.equal(first.pinnedThisStep, false);
     assert.equal(other.allomancyActiveThisStep, true);
     assert.equal(hero.burn.steel, 99.875);
-    assert.ok(labels(game).includes("Aktive Ziele: 1 / 2"));
+    assert.equal(targetLabel(game), "Aktive Ziele: 1 / 2");
     updateProjectiles(game, dt);
     assert.deepEqual(game.projectiles, [other]);
     assert.deepEqual([...game.activeMetalIndices], [0]);

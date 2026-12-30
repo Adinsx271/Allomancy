@@ -8,25 +8,10 @@ import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
 
 import { getMetalTargets } from "../../src/abilities/MetalTargeting.js";
 
-import { drawHud } from "../../src/ui/HUD.js";
+import { targetLabel } from "../../src/ui/HUD.js";
 
 import { setupGame } from "../fixtures/gameFixture.js";
 
-function label(game) {
-    let result;
-    drawHud(
-        {
-            save() {},
-            restore() {},
-            fillRect() {},
-            fillText(text, x, y) {
-                if (y === 106) result = text;
-            },
-        },
-        game,
-    );
-    return result;
-}
 async function scene(t) {
     const { game } = await setupGame(t, { objects: [{ type: "metal", x: 9, y: 8 }] });
     function coin(x, y = 291) {
@@ -52,7 +37,7 @@ test("Eingesammeltes Ziel überträgt weder Markierung noch aktive Kraft auf den
     assert.deepEqual(game.projectiles, [next]);
     assert.equal(game.selectedMetalIndex, null);
     assert.equal(game.metalActive, false);
-    assert.match(label(game), /Kein Ziel/);
+    assert.match(targetLabel(game), /Kein Ziel/);
     updateMetalTarget(game);
     assert.equal(getMetalTargets(game)[game.selectedMetalIndex].coin, next);
     assert.equal(game.metalActive, false);
@@ -68,7 +53,7 @@ test("Zwei frühere Münzen verschwinden, die gewählte Münze bleibt aktiv hint
     updateProjectiles(game, dt);
     assert.equal(game.selectedMetalIndex, 1);
     assert.equal(getMetalTargets(game)[1].coin, target);
-    assert.equal(label(game), "Kraft aktiv");
+    assert.equal(targetLabel(game), "Kraft aktiv");
 });
 test("Block bleibt beim Einsammeln aktiv, Wechsel und Zielverlust löschen die Kraftanzeige", async (t) => {
     const { game, coin, aim } = await scene(t);
@@ -97,7 +82,7 @@ test("HUD unterscheidet erfasstes Nahziel von aktiver Kraft ohne Fixierung", asy
     updateMetalInteraction(game, dt);
     assert.equal(target.pinnedThisStep, false);
     assert.equal(game.metalActive, false);
-    assert.equal(label(game), "Ziel erfasst · keine Kraft");
+    assert.equal(targetLabel(game), "Ziel erfasst · keine Kraft");
 });
 
 test("Richtungswechsel am selben Ziel übernimmt keine alte Kraftanzeige", async (t) => {
@@ -119,5 +104,5 @@ test("Leeres Brennmetall lässt die Auswahl bestehen und wird im HUD erklärt", 
     aim(304, 272);
     updateMetalInteraction(game, dt);
     assert.equal(game.selectedMetalIndex, 0);
-    assert.equal(label(game), "Ziel erfasst · Brennvorrat leer");
+    assert.equal(targetLabel(game), "Ziel erfasst · Brennvorrat leer");
 });

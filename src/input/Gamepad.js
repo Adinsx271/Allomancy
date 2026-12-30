@@ -31,7 +31,7 @@ export function connectPad(game) {
             reset();
             return;
         }
-        if (!pad || !document.hasFocus() || document.hidden || document.querySelector("#settings").open) {
+        if (!pad || !document.hasFocus() || document.hidden) {
             reset();
             return;
         }
@@ -40,15 +40,35 @@ export function connectPad(game) {
             id = pad.index;
         }
         const buttons = pad.buttons.map((b) => b.pressed);
-        const [x, , rx, ry] = pad.axes;
+        const [x, y, rx, ry] = pad.axes;
         const aim = Math.hypot(rx, ry) > 0.23;
         if (blocked) {
             blocked = buttons.some(Boolean) || aim || Math.abs(x) > 0.23;
             return;
         }
+        const settings = document.querySelector("#settings").open;
+        buttons[16] = y > 0.6;
+        buttons[17] = y < -0.6;
         const pressed = (i) => buttons[i] && !previous[i];
         if (buttons.some((_, i) => pressed(i))) game.feedback?.unlock();
-        if (pressed(9)) performAction(game, game.state === "title" ? "start" : "pause");
+        if (settings || (game.state !== "playing" && (game.state === "title" || (!pressed(9) && !pressed(8))))) {
+            release();
+            const command =
+                pressed(12) || pressed(17)
+                    ? "prev"
+                    : pressed(13) || pressed(16)
+                      ? "next"
+                      : pressed(0) || pressed(9)
+                        ? "select"
+                        : pressed(1)
+                          ? "back"
+                          : pressed(14)
+                            ? "left"
+                            : pressed(15)
+                              ? "right"
+                              : null;
+            if (command) game.menuInput(command);
+        } else if (pressed(9)) performAction(game, "pause");
         else if (pressed(8)) performAction(game, "restart");
         else if (game.state === "playing") {
             input.padDirection = Math.abs(x) > 0.23 ? Math.sign(x) : 0;

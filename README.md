@@ -159,11 +159,21 @@ Die Bergkulisse stammt von Luis Zuno (`@ansimuz`) und steht laut beiliegender Da
 
 Das lokale Beispielarchiv enthält Hinweise auf ZeroDayArcade und die dort verwendeten Medien. Siehe [Prüfabläufe und Rechteübersicht](docs/testing.md). Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
 
-## Lineares Tutorial und lokaler Fortschritt
+## Hauptmenü, Kampagne und Tutorial
 
-Am Titel startet **Enter** die bisherige Demo. **T** öffnet das separate Tutorial
-(`?campaign=tutorial`). Dort beginnt **Enter** die Reise oder setzt den letzten Stand fort.
-Nach dem letzten Ausgang führt Fortsetzen zur Abschlussanzeige. Es gibt keine Levelauswahl.
+**Enter** startet die bisherige Demo als Kampagne oder setzt den gespeicherten Lauf fort.
+Die Levelauswahl zeigt den ersten und alle bereits erreichten Kampagnenabschnitte.
+Gesperrte Einträge bleiben deaktiviert. Bei leerem Speicher startet Level 1 einen
+regulären Lauf. Wiederholungen enden nach einem Level und verändern den Spielstand nicht.
+
+Über **Tutorials** sind alle zehn Lektionen einzeln als Übung verfügbar.
+Bei leerem Speicher beginnt „Tutorial mit Autosave starten“ den zusammenhängenden Kurs.
+**T** öffnet wie bisher den Tutorialtitel (`?campaign=tutorial`). Fortsetzen öffnet immer
+den gespeicherten Lauf. Ein abgeschlossener Lauf führt zur Abschlussanzeige.
+
+Zum Navigieren die Maus, Pfeiltasten und Enter oder am Controller Steuerkreuz hoch/runter,
+A und B verwenden. Die Ressourcen stehen über dem Spielfeld, Hinweise und Zielmodus darunter.
+**Esc** oder der Pausenknopf öffnet das Pausenmenü.
 
 1. Bewegung mit A/D, S und W
 2. Eisen und Stahl am festen Träger mit rechter und linker Maustaste
@@ -181,16 +191,22 @@ Tastenfolge. Münzen und Brennmetalle sind keine Pflichtressourcen.
 
 ### Speichern und Löschen
 
-Das Tutorial nutzt einen Platz im lokalen Browserspeicher desselben Ursprungs
-(`allomancy.tutorial`, Version 1). Beim Betreten einer Fahne wird die Welt gesichert,
-beim Levelwechsel der Eintritt ins nächste Level mit den übernommenen Vorräten und am Ende
-der abgeschlossene Lauf. Tod lädt die aktive Fahne gemäß der bestehenden Checkpointregel.
-Neuladen und Enter setzen am letzten Autosave fort. **R** startet den gesamten Lauf neu
-und löscht nach Bestätigung den vorhandenen Stand. **Entf** löscht am Tutorialtitel nach
-Bestätigung. Demo, Editor und Testprojekte greifen nicht auf diesen Platz zu.
+Kampagne und Tutorial teilen sich einen lokalen Spielstand pro Browserprofil und Ursprung
+(`allomancy.tutorial`, Version 1). Frühere Einträge ohne Kampagnenkennung gehören zum Tutorial.
+Autosaves sichern den Kontakt mit einer Fahne, den Eintritt ins nächste Level mit den
+übernommenen Vorräten und das Ende des Laufs.
+
+In der Pause sichern **Speichern** und **Speichern & Hauptmenü** die aktuelle Simulation
+einschließlich Position, Bewegung, Gegnern, Münzen und Ressourcen. Der letzte Checkpoint
+bleibt separat für den Todesfall erhalten. Gehaltene Eingaben werden beim Laden losgelassen.
+Bei einem Speicherfehler bleibt das Spiel pausiert. **Hauptmenü ohne Speichern** fragt nach
+und behält den letzten erfolgreichen Stand. **R** startet neu. Beim regulären Tutorial
+löscht der bestätigte Neustart den bisherigen Stand, in der Kampagne bleiben erreichte
+Level freigeschaltet. **Entf** im Hauptmenü löscht den Spielstand nach Bestätigung.
+Übungen, Editor, Testprojekte und der Direktstart über `#play` schreiben keine Spielstände.
 
 Bei Speicherfehlern erscheint ein Hinweis. Ungültige Daten werden bis zur Löschung
-geschützt. Der erste Tutorialtab hält eine exklusive Schreibsperre. Weitere
+geschützt. Der erste reguläre Spieltab hält eine exklusive Schreibsperre. Weitere
 Tabs lesen nur. Nach Schließen des ersten Tabs die Seite neu laden. Ohne Web Locks bleibt der Stand schreibgeschützt. Die Prüfsumme erkennt versehentliche
 Beschädigungen. Bei inkompatiblen Änderungen an Welt oder Regeln die Version anheben.
 Gelöschte Browserdaten gehen verloren, es gibt keine Cloudkopie.

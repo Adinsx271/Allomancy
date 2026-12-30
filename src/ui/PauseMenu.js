@@ -1,13 +1,19 @@
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../shared/config/config.js";
-export function renderMessageOverlay(context, title, subtitle) {
-    context.fillStyle = "rgba(5, 7, 13, 0.72)";
-    context.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    context.textAlign = "center";
-    context.fillStyle = "white";
-    context.font = "bold 46px Georgia, serif";
-    context.fillText(title, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 12);
-    context.fillStyle = "#f7e36d";
-    context.font = "20px system-ui, sans-serif";
-    context.fillText(subtitle, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 38);
-    context.textAlign = "start";
+import { performAction } from "../input/GameActions.js";
+export function pauseActions(game, button, notify, home) {
+    const p = game.progress;
+    button("Fortsetzen", "resume", () => performAction(game, "pause"), "Esc");
+    function save(exit) {
+        if (!p?.save("manual")) return notify(p?.warning || "Speichern nicht möglich.");
+        if (exit) home();
+        else notify("Spielstand gespeichert. Der letzte Checkpoint bleibt aktiv.");
+    }
+    if (p && !p.foreign) {
+        const blocked = !!(p.warning || p.readOnly);
+        button("Speichern", "save", () => save(false), "", blocked);
+        button("Speichern & Hauptmenü", "save-exit", () => save(true), "", blocked);
+    }
+    button("Hauptmenü ohne Speichern", "leave", () => {
+        if (window.confirm("Zum Hauptmenü? Ungespeicherte Änderungen gehen verloren.")) home();
+    });
+    notify(p?.warning || (!p || p.foreign ? "Übung ohne Speicherung · Dein Spielstand bleibt erhalten." : ""));
 }

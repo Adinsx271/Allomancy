@@ -68,14 +68,14 @@ export function updateGame(game, deltaTime) {
     );
     if (reachedGoal) {
         const transition = LevelCore.resolveGoalTransition(reachedGoal, game.manifest);
-        if (transition.kind === "level") {
+        if (!game.practice && transition.kind === "level") {
             enterLevel(game, transition.levelIndex, game.hero);
             game.progress?.save("entry");
             return;
         }
         game.points = Math.max(100, 1500 - Math.floor(game.elapsedTime * 10));
-        setGameState(game, "complete");
         game.progress?.save("complete");
+        setGameState(game, "complete");
     }
 
     updateCamera(game, deltaTime);
