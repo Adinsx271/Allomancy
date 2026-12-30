@@ -980,7 +980,18 @@ function refreshEditor() {
     updateStats();
     updateObjectList();
     updatePropertyInspector();
-    const definition = serializeLevel();
+    let definition;
+    try {
+        definition = serializeLevel();
+    } catch (error) {
+        clearTimeout(saveTimer);
+        elements.saveStatus.textContent = "Ungültiger Entwurf";
+        elements.validationList.textContent = error.message;
+        projectDefinitions.delete(level.fileName);
+        updateProjectUI();
+        render();
+        return;
+    }
     updateValidation(definition);
     syncCurrentProjectDefinition(definition);
     updateProjectUI();
@@ -1226,8 +1237,17 @@ async function importFile(file) {
     }
 }
 
+function validatedExport() {
+    try {
+        return serializeLevel();
+    } catch (error) {
+        showToast(error.message, true);
+        return null;
+    }
+}
 function exportLevel() {
-    const definition = serializeLevel();
+    const definition = validatedExport();
+    if (!definition) return;
     const issue = getSpawnIssue(definition);
     if (issue) return showToast(issue, true);
     const issues = validateLevel(definition);
@@ -1241,7 +1261,8 @@ function exportLevel() {
 }
 
 async function copyLevel() {
-    const definition = serializeLevel();
+    const definition = validatedExport();
+    if (!definition) return;
     const issue = getSpawnIssue(definition);
     if (issue) return showToast(issue, true);
     const json = JSON.stringify(definition, null, 4);

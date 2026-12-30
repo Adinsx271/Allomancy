@@ -21,7 +21,7 @@ test("Editor und Spiel verwenden dasselbe normalisierte Levelformat", () => {
     const editorLevel = parseDefinition(definition, "level-01.json");
     assert.equal(editorLevel.tiles[5][3], TILE.metal);
     assert.equal(editorLevel.goalTargets["7,5"], "level-02.json");
-    assert.deepEqual(serializeLevel(editorLevel), definition);
+    assert.deepEqual(serializeLevel(editorLevel), { formatVersion: 1, ...definition });
 });
 
 test("Geänderte und entfernte Ausgangsziele werden exportiert", () => {
@@ -65,4 +65,16 @@ test("Objektprüfung bleibt eigenständig und behält beim Export die Türverkn�
     assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
     const door = exported.objects.find((item) => item.type === "door");
     assert.equal(exported.objects.find((item) => item.type === "switch").targetDoor, door.id);
+});
+
+test("Ältere Level bleiben lesbar, unbekannte Versionen scheitern vor der Rasteranlage", () => {
+    const original = { width: 5, height: 4, spawn: [2, 2] };
+    const current = serializeLevel(parseDefinition(original));
+    assert.equal(current.formatVersion, 1);
+    assert.deepEqual(serializeLevel(parseDefinition(current)), current);
+    for (const formatVersion of [0, 2, null, "1", 1.5]) {
+        const invalid = { ...original, formatVersion };
+        assert.throws(() => parseDefinition(invalid), /Formatversion/);
+        assert.throws(() => buildRuntimeLevel(invalid, "old.json", TILE_SIZE), /Formatversion/);
+    }
 });

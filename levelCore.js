@@ -38,7 +38,12 @@ export function isValidLevelSize(width, height) {
     return validAxis(width) && validAxis(height) && Number.isSafeInteger(width * height);
 }
 
+export const LEVEL_FORMAT_VERSION = 1;
 function normalizeLevelDefinition(definition, fileName = "level.json") {
+    if (definition?.formatVersion !== undefined && definition.formatVersion !== LEVEL_FORMAT_VERSION)
+        throw new Error(
+            fileName + ": Nicht unterstützte Level-Formatversion. Erwartet wird Version " + LEVEL_FORMAT_VERSION + ".",
+        );
     if (!definition || !isValidLevelSize(definition.width, definition.height)) {
         throw new Error(
             `${fileName}: Ungültige Levelgröße. Breite und Höhe müssen positive, im Raster darstellbare ganze Zahlen sein.`,
@@ -85,6 +90,7 @@ function normalizeLevelDefinition(definition, fileName = "level.json") {
         return normalized;
     });
     return {
+        formatVersion: LEVEL_FORMAT_VERSION,
         name:
             typeof definition.name === "string" && definition.name.trim()
                 ? definition.name.trim()
