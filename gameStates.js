@@ -1,3 +1,4 @@
+import { saveContact, restoreCheckpoint } from "./simulation/worldSnapshot.js";
 import { clearSight } from "./simulation/guardAI.js";
 import { updateGuards } from "./simulation/guards.js";
 import { updateCombat } from "./simulation/combat.js";
@@ -7,10 +8,13 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, GAMEPLAY } from "./gameConfig.j
 import { setGameState } from "./gameRuntime.js";
 import { createInitialCamera } from "./gameSession.js";
 import { Hero } from "./hero.js";
-import { isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "./level.js";
+import { objectTouchesHero, isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "./level.js";
 import { LevelCore } from "./levelCore.js";
 import { snapshotTargets, reconcileTargets, updateMetalInteraction } from "./metal.js";
 
+function onDeath(game) {
+    if (!restoreCheckpoint(game)) setGameState(game, "gameOver");
+}
 export function updateGame(game, deltaTime) {
     game.elapsedTime += deltaTime;
     game.hero.beginStep(deltaTime, game.currentLevel);
@@ -21,7 +25,7 @@ export function updateGame(game, deltaTime) {
     updateMetalInteraction(game, deltaTime);
     game.hero.update(deltaTime, game.currentLevel, game.gravity);
     if (game.hero.health <= 0) {
-        setGameState(game, "gameOver");
+        onDeath(game);
         return;
     }
     const { hero, currentLevel } = game;
@@ -38,14 +42,15 @@ export function updateGame(game, deltaTime) {
     updateGuards(game, deltaTime);
     reconcileTargets(game, previousTargets);
     if (game.hero.health <= 0) {
-        setGameState(game, "gameOver");
+        onDeath(game);
         return;
     }
     updateLevelObjects(game);
+    if (hero.health <= 0) return onDeath(game);
     if (game.state !== "playing") return;
 
     if (game.hero.globalPos[1] > levelHeight(game.currentLevel) * TILE_SIZE + 160) {
-        setGameState(game, "gameOver");
+        onDeath(game);
         return;
     }
     const reachedGoal = goals.find(
@@ -67,6 +72,7 @@ export function updateGame(game, deltaTime) {
 
     updateCamera(game, deltaTime);
     game.hero.adjustRenderPos(game.camera.x, game.camera.y);
+    saveContact(game, objectTouchesHero);
 }
 
 function updateCamera(game, deltaTime) {
@@ -90,6 +96,8 @@ function enterLevel(game, levelIndex, previousHero = null) {
     if (levelIndex < 0 || levelIndex >= game.levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
     game.input.releaseMetalTarget();
     game.input.resetAbilityToggles();
+    game.checkpoint = null;
+    game.checkpointContacts = new Set();
     game.levelIndex = levelIndex;
     resetLevelObjects(game.currentLevel);
     const spawnPosition = levelSpawn(game.currentLevel);

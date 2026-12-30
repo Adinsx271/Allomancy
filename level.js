@@ -8,7 +8,7 @@ import { drawTrainingTarget } from "./trainingTarget.js";
 import { resetTrainingTarget } from "./simulation/combat.js";
 import { drawVial } from "./vial.js";
 import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "./gameConfig.js";
-import { setGameState } from "./gameRuntime.js";
+import { drawCheckpoint } from "./checkpointFlag.js";
 import { LevelCore } from "./levelCore.js";
 
 function drawTile(context, tiles, x, y, tileIndex) {
@@ -44,6 +44,10 @@ export function drawLevelObjects(context, tiles, level, cameraX, cameraY) {
         if (x < -TILE_SIZE || y < -TILE_SIZE || x > SCREEN_WIDTH || y > SCREEN_HEIGHT) continue;
         if (object.type === "training") {
             drawTrainingTarget(context, object.body, cameraX, cameraY);
+            continue;
+        }
+        if (object.type === "checkpoint") {
+            drawCheckpoint(context, x, y, TILE_SIZE, object.active);
             continue;
         }
         if (object.type === "vial") {
@@ -108,7 +112,6 @@ export function updateLevelObjects(game) {
     if (hazard) {
         game.hero.takeDamage(hazard.damage);
         if (game.hero.health <= 0) {
-            setGameState(game, "gameOver");
             return;
         }
     }
@@ -129,7 +132,7 @@ export function updateLevelObjects(game) {
     }
 }
 
-function objectTouchesHero(object, hero) {
+export function objectTouchesHero(object, hero) {
     const left = object.x * TILE_SIZE;
     const top = object.y * TILE_SIZE;
     const heroLeft = hero.globalPos[0] - hero.size[0] / 2;

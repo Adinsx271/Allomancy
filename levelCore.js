@@ -3,7 +3,17 @@ import { EQUIPMENT, guardFields, GUARD, HERO_SIZE, TILE_SIZE } from "./gameConfi
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
 const TILESET_TILE_COUNT = 640;
-const OBJECT_TYPES = Object.freeze(["metal", "goal", "door", "switch", "hazard", "vial", "training", "guard"]);
+const OBJECT_TYPES = Object.freeze([
+    "metal",
+    "goal",
+    "door",
+    "switch",
+    "hazard",
+    "vial",
+    "training",
+    "guard",
+    "checkpoint",
+]);
 const DEFAULT_OBJECT_TILES = Object.freeze({
     metal: 365,
     goal: 428,
@@ -11,6 +21,7 @@ const DEFAULT_OBJECT_TILES = Object.freeze({
     switch: 32,
     hazard: 394,
     vial: 0,
+    checkpoint: 0,
     training: 0,
     guard: 0,
 });

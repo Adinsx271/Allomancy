@@ -1,6 +1,6 @@
 import { getLevelMetadata } from "../levelAccess.js";
 
-// Datenabzug für Regressionstests. Kein Laden, automatisches Speichern oder Respawn.
+// Flüchtiger Zustand einer Karte. Trefferlisten referenzieren stabile Objekt-IDs.
 export function captureWorld(game) {
     const { hero, coinInventory, projectiles } = game;
     const { fileName, objects, guards } = getLevelMetadata(game.currentLevel);
@@ -26,6 +26,8 @@ export function captureWorld(game) {
             state,
             direction,
             timer,
+            flash,
+            lastDamage,
             unarmedSwing,
             weapon,
         }) => ({
@@ -39,6 +41,8 @@ export function captureWorld(game) {
             state,
             direction,
             timer,
+            flash,
+            lastDamage,
             unarmedSwing,
             weapon,
         }),
@@ -50,13 +54,68 @@ export function captureWorld(game) {
             return ids.get(target);
         }),
     }));
+    const { meleeHits, ...player } = hero;
     const { ironReserve, steelReserve, pewterReserve } = hero.metalArts;
     return structuredClone({
         version: 1,
+        player,
+        meleeHits: Array.from(meleeHits, (target) => ids.get(target)),
+        camera: game.camera,
+        elapsedTime: game.elapsedTime,
+        points: game.points,
+        modes: game.input.abilityModes,
         fileName,
         resources: { health: hero.health, coinInventory, burn: hero.burn, ironReserve, steelReserve, pewterReserve },
         world,
         actors,
         coins,
     });
+}
+
+export function saveContact(game, touches) {
+    const { checkpoints } = getLevelMetadata(game.currentLevel);
+    if (!checkpoints.length) return;
+    const contacts = new Set();
+    let entered;
+    for (const flag of checkpoints) {
+        if (!touches(flag, game.hero)) continue;
+        contacts.add(flag.id);
+        if (!game.checkpointContacts?.has(flag.id)) entered = flag;
+    }
+    game.checkpointContacts = contacts;
+    if (!entered) return;
+    const snapshot = captureWorld(game);
+    game.checkpoint = { level: game.currentLevel, id: entered.id, contacts, snapshot };
+    for (const flag of checkpoints) flag.active = flag === entered;
+}
+
+export function restoreCheckpoint(game) {
+    const saved = game.checkpoint;
+    if (!saved || saved.level !== game.currentLevel) return false;
+    // Jeder Versuch bekommt eigene Arrays, Waffen und Trefferlisten.
+    const data = structuredClone(saved.snapshot);
+    const { objects, guards, checkpoints } = getLevelMetadata(game.currentLevel);
+    const byId = new Map(objects.map((o) => [o.id, o]));
+    const targets = new Map(guards.map((g) => [g.stats.id, g]));
+    for (const o of data.world) {
+        const live = byId.get(o.id);
+        if (o.type === "training") {
+            Object.assign(live.body, o.body);
+            targets.set(o.id, live.body);
+        } else if (o.type === "door") live.open = o.open;
+        else live.active = o.active;
+    }
+    for (const { id, ...actor } of data.actors) Object.assign(targets.get(id), actor);
+    const hits = (list) => new Set(list.map((id) => targets.get(id)));
+    game.projectiles = data.coins.map((coin) => ({ ...coin, hits: hits(coin.hits) }));
+    Object.assign(game.hero, data.player, { meleeHits: hits(data.meleeHits) });
+    game.coinInventory = data.resources.coinInventory;
+    game.elapsedTime = data.elapsedTime;
+    game.points = data.points;
+    Object.assign(game.camera, data.camera);
+    Object.assign(game.input.abilityModes, data.modes);
+    game.input.releaseMetalTarget();
+    game.checkpointContacts = new Set(saved.contacts);
+    for (const flag of checkpoints) flag.active = flag.id === saved.id;
+    return true;
 }

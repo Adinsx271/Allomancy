@@ -31,6 +31,7 @@ export function registerLevel(runtime) {
     metadata.training.forEach(resetTrainingTarget);
     metadata.guards = metadata.objects.filter((object) => object.type === "guard").map(createGuard);
     metadata.combatants = [...metadata.training, ...metadata.guards];
+    metadata.checkpoints = metadata.objects.filter((o) => o.type === "checkpoint");
     metadata.vials = metadata.objects.filter((object) => object.type === "vial");
     metadata.hazards = metadata.objects.filter((object) => object.type === "hazard");
     metadata.switches = metadata.objects.filter((object) => object.type === "switch");

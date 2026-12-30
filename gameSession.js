@@ -24,6 +24,7 @@ export async function createGameSession({ directory = "levels", autoStart = fals
         hero,
         points: 0,
         gravity: GAMEPLAY.gravity,
+        checkpoint: null,
         selectedMetalIndices: new Set(),
         activeMetalIndices: new Set(),
         get selectedMetalIndex() {
