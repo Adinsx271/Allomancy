@@ -14,6 +14,12 @@ Anschließend die angezeigte lokale Adresse im Browser öffnen.
 
 Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vorhandene Leveldateien importieren, bearbeiten, validieren und wieder im Format des Hauptspiels exportieren; Details stehen in `level-editor/README.md`.
 
+## Checkpointprobe (0.7)
+
+Unter `/?test=checkpoints` mit **Enter** starten und **D** halten. Die erste Gefahr kostet Gesundheit. Der Schalter öffnet die Tür. Die erste Flagge wechselt bei Berührung von Gold zu Türkis. Hinter ihr eine Münze werfen und in die tödliche Gefahr laufen. Beim Tod kehrt der Zustand vom Eintritt in die Flagge zurück, einschließlich offener Tür und damaligem Münzbestand. Beim zweiten Versuch kurz vor der Gefahr mit **W** springen, die zweite Flagge berühren und rechts an der Wache vorbei zum Ausgang laufen.
+
+Beim Verlassen und erneuten Berühren speichert eine Flagge erneut. Stehenbleiben überschreibt den Zustand nicht. Position, Bewegung, Lebenspunkte, Metallvorräte, Gegner, Waffen, Projektile, Trefferlisten, Schalter, Türen, Phiolen, Zeit und Punkte gehören zum selben Simulationsschritt. Die aktuelle Mausaktion endet beim Tod. Der normale Levelwechsel übernimmt wie bisher die Ressourcen und verwirft die Flagge. Ohne aktive Flagge gilt der bisherige Todesbildschirm. **R** startet vollständig neu. Der Checkpoint überlebt kein Neuladen der Seite.
+
 ## Wachposten (0.6)
 
 Das separate Testprojekt unter `/?test=guards` mit **Enter** starten. Auf der rechten Seite patrouilliert eine Wache mit Holzkeule. Sie dreht an Wänden und Abgründen um und bleibt auf ihrer Plattform. Die beiden Kampagnenlevel sind unverändert.

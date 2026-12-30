@@ -10,8 +10,8 @@ Bei einem lokalen Vergleich unter Node 24.22.3 sank bei 4096 × 512 Zellen mit d
 
 ## Offene Integrationen
 
-- `simulation/worldSnapshot.js` erfasst einen prüfbaren Zustand der aktuellen Karte. Objekt-IDs ersetzen Trefferreferenzen. Getestet sind verbrauchte Phiolen, Türen, Schalter, getragene Waffen, Ressourcen und Münzen. Das Modul ist nicht in die Spielschleife eingebunden. Vor einem Speicherformat sind Aktivierung, Rücksetzpunkt, Umgang mit laufenden Aktionen, Versionsmigration und Wiederherstellung der Referenzen zu klären. Der Abzug ist kein vollständiger Spielstand.
-- `simulation/pathGeometry.js` berechnet nur die umschließende Fläche einer geraden Translation. Bei diagonalen Bahnen ist das eine Vorauswahl. Exakte Kollisionen, Mitnahme, Quetschfälle, Ankerwirkung und Zeitverlauf sind offen.
+- `simulation/worldSnapshot.js` speichert beim Betreten einer Flagge einen konsistenten Zustand im Arbeitsspeicher. Bei Tod werden Trefferlisten über Objekt-IDs an die laufende Karte gebunden. Vor dauerhaften Spielständen in 0.8 müssen Kampagnen- und Kartenrevision, Migration, Eingabeprüfung und das Verhalten bei inkompatiblen Daten festgelegt werden.
+- Bewegliche Plattformen sind zurückgestellt. Die vorhandene Pfadgeometrie ist inaktiv.
 - `InputController` akzeptiert optional eine Belegung pro Sitzung. Menü, Persistenz, Hinweise zu geänderten Tasten, Browser-Sondertasten und Gamepad bleiben offen. Es gibt keine neue Standardbelegung. Bei kurzen Fenstern wird das Bild proportional verkleinert.
 - Vor einer Freigabe über die Demo hinaus in Firefox und WebKit testen, lange Sitzungen und Ressourcenverbrauch messen und Spielbarkeit mit echten Eingabegeräten prüfen.
 

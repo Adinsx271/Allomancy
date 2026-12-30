@@ -43,15 +43,17 @@ async function initializeGame() {
                   path === "levels/manifest.json" ? preview.manifest : preview.files.get(path.slice("levels/".length))
             : undefined,
         directory:
-            test === "gear"
-                ? "levels/gear"
-                : test === "guards"
-                  ? "levels/guards"
-                  : test === "combat"
-                    ? "levels/combat"
-                    : test === "objects"
-                      ? "levels/test"
-                      : "levels",
+            test === "checkpoints"
+                ? "levels/checkpoints"
+                : test === "gear"
+                  ? "levels/gear"
+                  : test === "guards"
+                    ? "levels/guards"
+                    : test === "combat"
+                      ? "levels/combat"
+                      : test === "objects"
+                        ? "levels/test"
+                        : "levels",
         autoStart: AUTO_START,
     });
     Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites });

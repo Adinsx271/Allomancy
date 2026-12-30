@@ -105,3 +105,7 @@ Die **Metallmenge** eines festen Metallblocks ist positiv. Der bisherige Standar
 Der Editor behält die Priorität bereits vorhandener Objekte bei Import und Export bei. Kann eine lokale Sicherung etwa wegen einer unbekannten Formatversion nicht gelesen werden, bleibt sie erhalten. Das automatische Speichern ist dann für diese Sitzung gesperrt. Neue Arbeiten über **Exportieren** separat sichern.
 
 Vor speicherintensiven Rasteroperationen erscheint eine Warnung mit einer Schätzung. Der Editor nutzt dafür verfügbare Browserangaben oder bei fehlenden Angaben eine Warnschwelle von 256 MiB. Abbrechen erhält den aktuellen Entwurf. Die Warnung ist kein Größenlimit und garantiert nicht, dass der Browser genug Speicher hat. Rückgängig-Schritte teilen unveränderte Rasterzeilen. Änderungen vieler Zeilen oder sehr viele Objekte können weiterhin erheblichen Speicher beanspruchen.
+
+## Checkpoints
+
+**Checkpoint** auswählen, eine Flagge auf ein freies Feld setzen und mit **▶ Testen** starten. Die Flagge blockiert keine Bewegung. Der Eintritt speichert die tatsächliche Position und Geschwindigkeit. Für sichere Wiedereinstiege am besten ebenen Boden mit Auslauf wählen. Überlappen mehrere neue Flaggen gleichzeitig die Figur, gilt die letzte in der Objektliste der Leveldatei. Ein tödlicher Kontakt im selben Schritt aktiviert keine Flagge. Der Export enthält nur das Objekt `checkpoint`, keine laufenden Spielwerte. `levels/checkpoints/trial.json` enthält zwei Flaggen, einen Schalter, eine Tür und eine ausgerüstete Wache.

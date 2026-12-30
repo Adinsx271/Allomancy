@@ -13,6 +13,7 @@ export const TILE = Object.freeze({
     vial: 7,
     training: 8,
     guard: 9,
+    checkpoint: 10,
 });
 export const TILESET_COLUMNS = 64;
 export const TILESET_ROWS = 10;
@@ -22,6 +23,7 @@ export const DEFAULT_VISUAL = Object.freeze({
     [TILE.goal]: 44 + TILESET_COLUMNS * 6,
     [TILE.door]: LevelCore.DEFAULT_OBJECT_TILES.door,
     [TILE.switch]: LevelCore.DEFAULT_OBJECT_TILES.switch,
+    [TILE.checkpoint]: LevelCore.DEFAULT_OBJECT_TILES.checkpoint,
     [TILE.guard]: LevelCore.DEFAULT_OBJECT_TILES.guard,
     [TILE.training]: LevelCore.DEFAULT_OBJECT_TILES.training,
     [TILE.vial]: LevelCore.DEFAULT_OBJECT_TILES.vial,
@@ -38,6 +40,7 @@ export const TILE_NAMES = Object.freeze({
     7: "Metallphiole",
     8: "Trainingsziel",
     9: "Wache",
+    10: "Checkpoint",
 });
 export const TILE_COLORS = Object.freeze({
     1: ["#5d687f", "#8490a8"],
@@ -45,6 +48,7 @@ export const TILE_COLORS = Object.freeze({
     3: ["#c29d22", "#ffe47b"],
     4: ["#754a2b", "#d29a68"],
     5: ["#9c7718", "#f6cd58"],
+    10: ["#265456", "#76ffcf"],
     9: ["#732e30", "#f1ac55"],
     8: ["#ba443b", "#ffe6ab"],
     7: ["#137c85", "#61f4db"],

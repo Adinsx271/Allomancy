@@ -686,3 +686,6 @@ dialog h2 {
     aspect-ratio: 17/10;
     border: 0;
 }
+.tile.checkpoint span {
+    background: #ffb440;
+}

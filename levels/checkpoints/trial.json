@@ -1,0 +1,28 @@
+{
+    "formatVersion": 1,
+    "name": "Checkpointprobe",
+    "width": 26,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [{ "type": "solid", "x": 0, "y": 12, "width": 26, "height": 3 }],
+    "objects": [
+        { "id": "damage", "type": "hazard", "x": 4, "y": 11, "damage": 20 },
+        { "id": "lever", "type": "switch", "x": 5, "y": 11, "targetDoor": "gate" },
+        { "id": "gate", "type": "door", "x": 7, "y": 11 },
+        { "id": "flag", "type": "checkpoint", "x": 9, "y": 11 },
+        { "id": "refill", "type": "vial", "x": 11, "y": 11 },
+        { "id": "pit", "type": "hazard", "x": 14, "y": 11, "damage": 100 },
+        { "id": "second", "type": "checkpoint", "x": 17, "y": 11 },
+        {
+            "id": "watch",
+            "type": "guard",
+            "x": 22,
+            "y": 11,
+            "patrolTiles": 0,
+            "sight": 100,
+            "armorMetal": 1,
+            "weaponMetal": 0.5
+        },
+        { "id": "exit", "type": "goal", "x": 24, "y": 11 }
+    ]
+}

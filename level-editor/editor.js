@@ -3,6 +3,7 @@ import { copyRegion, pasteRegion } from "./region.js";
 import { createPlaytest } from "./playtest.js";
 import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
 import { drawBullseye } from "../trainingTarget.js";
+import { drawCheckpoint } from "../checkpointFlag.js";
 import { drawVial } from "../vial.js";
 import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
 import {
@@ -230,6 +231,7 @@ function drawTiles(size) {
                 drawObjectSymbol(x, y, size, tile);
             }
             if (tile === TILE.training) drawBullseye(context, (x + 0.5) * size, (y + 0.5) * size, (size * 15) / 32);
+            if (tile === TILE.checkpoint) drawCheckpoint(context, x * size, y * size, size, false);
             if (tile === TILE.vial) drawVial(context, x * size, y * size, size);
             if (tile === TILE.metal) drawMetalSymbol(x, y, size);
             if (tile === TILE.goal) drawGoalSymbol(x, y, size);
@@ -616,6 +618,7 @@ function getInspectorTypeLabels() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        checkpoint: "Checkpoint",
         training: "Trainingsziel",
         guard: "Wache",
     };
@@ -985,6 +988,7 @@ function updateToolStatus() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        checkpoint: "Checkpoint",
         training: "Trainingsziel",
         guard: "Wache",
     };
@@ -1122,6 +1126,7 @@ function updateObjectList() {
         switch: "Schalter",
         hazard: "Gefahr",
         vial: "Metallphiole",
+        checkpoint: "Checkpoint",
         training: "Trainingsziel",
         guard: "Wache",
     };
