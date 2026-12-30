@@ -21,6 +21,13 @@ function decode(raw, game) {
             throw Error();
         return value;
     });
+    const campaign = record.campaign ?? "tutorial";
+    if (!["tutorial", "demo"].includes(campaign) || record.version !== version) throw Error();
+    if (campaign !== (game.campaign ?? "tutorial")) return { foreign: campaign };
+    validateRecord(record, game);
+    return record;
+}
+function validateRecord(record, game) {
     const { levelIndex, kind, snapshot, id, unlocked } = record;
     const { fileName, checkpoints, objects, guards } = getLevelMetadata(game.levels[levelIndex]);
     // Ein früherer Stand darf keine Treffer oder Objekte auf eine geänderte Karte übertragen.
@@ -33,8 +40,10 @@ function decode(raw, game) {
         snapshot.version !== 1 ||
         !Number.isInteger(levelIndex) ||
         snapshot.fileName !== fileName ||
-        JSON.stringify(unlocked) !== JSON.stringify(game.manifest.levels.slice(0, levelIndex + 1)) ||
-        !["checkpoint", "entry", "complete"].includes(kind) ||
+        !Array.isArray(unlocked) ||
+        unlocked.length <= levelIndex ||
+        JSON.stringify(unlocked) !== JSON.stringify(game.manifest.levels.slice(0, unlocked.length)) ||
+        !["checkpoint", "entry", "complete", "manual"].includes(kind) ||
         (kind === "complete" && levelIndex !== game.levels.length - 1) ||
         (kind === "checkpoint"
             ? !checkpoints.some((flag) => flag.id === id) || !record.contacts.includes(id)
@@ -55,7 +64,10 @@ function decode(raw, game) {
         !Number.isInteger(snapshot.resources.coinInventory)
     )
         throw Error();
-    return record;
+    if (kind === "manual" && record.checkpoint) {
+        if (record.checkpoint.levelIndex !== levelIndex) throw Error();
+        validateRecord({ ...record.checkpoint, version, unlocked, kind: "checkpoint" }, game);
+    }
 }
 export function openProgress(game, storage = () => window.localStorage) {
     let raw = null;
@@ -63,17 +75,27 @@ export function openProgress(game, storage = () => window.localStorage) {
         record: null,
         warning: "",
         save(kind) {
-            if (progress.warning) return;
+            if (progress.warning || progress.foreign) return false;
             try {
                 const state =
                     kind === "checkpoint"
                         ? game.checkpoint
-                        : { levelIndex: game.levelIndex, id: null, contacts: [], snapshot: captureWorld(game) };
+                        : {
+                              levelIndex: game.levelIndex,
+                              id: null,
+                              contacts: kind === "manual" ? [...game.checkpointContacts] : [],
+                              snapshot: captureWorld(game),
+                          };
                 const data = JSON.stringify({
                     ...state,
+                    campaign: game.campaign ?? "tutorial",
+                    checkpoint: kind === "manual" ? game.checkpoint : undefined,
                     kind,
                     version,
-                    unlocked: game.manifest.levels.slice(0, game.levelIndex + 1),
+                    unlocked: game.manifest.levels.slice(
+                        0,
+                        Math.max(game.levelIndex + 1, progress.record?.unlocked.length ?? 0),
+                    ),
                 });
                 const next = JSON.stringify({ data, check: checksum(data) });
                 const record = decode(next, game);
@@ -84,6 +106,7 @@ export function openProgress(game, storage = () => window.localStorage) {
                 storage().setItem(SLOT, next);
                 raw = next;
                 progress.record = record;
+                return true;
             } catch {
                 progress.warning = "Speichern fehlgeschlagen · letzter Stand bleibt erhalten";
             }
@@ -97,6 +120,7 @@ export function openProgress(game, storage = () => window.localStorage) {
                 storage().removeItem(SLOT);
                 raw = null;
                 progress.record = null;
+                progress.foreign = null;
                 progress.warning = "";
                 return true;
             } catch {
@@ -107,7 +131,11 @@ export function openProgress(game, storage = () => window.localStorage) {
     };
     try {
         raw = storage().getItem(SLOT);
-        if (raw !== null) progress.record = decode(raw, game);
+        if (raw !== null) {
+            const record = decode(raw, game);
+            if (record.foreign) progress.foreign = record.foreign;
+            else progress.record = record;
+        }
     } catch {
         progress.warning =
             raw === null ? "Speicher gesperrt · ohne Autosave" : "Ungültiger Spielstand · Entf zum Löschen";
@@ -116,7 +144,7 @@ export function openProgress(game, storage = () => window.localStorage) {
 }
 
 // Nur der Tab mit exklusivem Web Lock darf den synchronen Speicher verändern.
-export async function openTutorial(game) {
+export async function openCampaign(game) {
     let owner;
     let release;
     const held = new Promise((resolve) => {

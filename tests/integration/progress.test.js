@@ -94,3 +94,53 @@ test("Gleicher Dateiname mit geändertem Weltobjekt wird abgewiesen", async (t) 
     const after = await setupGame(t, { objects: [{ type: "door", id: "new", x: 10, y: 9 }] });
     assert.ok(openProgress(after.game, () => storage).warning);
 });
+
+test("Manueller Stand setzt die Bewegung fort, Tod lädt weiterhin den früheren Checkpoint", async (t) => {
+    const storage = memory();
+    const options = { objects: [flag, { type: "guard", id: "g", x: 12, y: 9, weaponMetal: 0.5 }] };
+    const { game, step } = await setupGame(t, options);
+    game.progress = openProgress(game, () => storage);
+    step();
+    const atFlag = game.hero.globalPos.slice();
+    game.hero.globalPos = [222, 180];
+    game.hero.vel = [115, -123];
+    game.hero.burn.steel = 18;
+    game.input.abilityModes.multi = true;
+    game.checkpointContacts.clear();
+    const guard = getLevelMetadata(game.currentLevel).guards[0];
+    Object.assign(guard.weapon, { held: false, vx: 42, globalPos: [230, 200] });
+    fireCoin(game);
+    game.projectiles[0].hits.add(guard);
+    assert.ok(game.progress.save("manual"));
+    const next = await setupGame(t, options);
+    const g = next.game;
+    g.progress = openProgress(g, () => storage);
+    startGame(g);
+    assert.deepEqual(g.hero.globalPos, [222, 180]);
+    assert.deepEqual(g.hero.vel, [115, -123]);
+    assert.equal(g.hero.burn.steel, 18);
+    assert.ok(g.input.abilityModes.multi);
+    const restored = getLevelMetadata(g.currentLevel);
+    assert.equal(restored.guards[0].weapon.vx, 42);
+    assert.ok(g.projectiles[0].hits.has(restored.guards[0]));
+    assert.equal(g.projectiles[0].velocityX, game.projectiles[0].velocityX);
+    assert.equal(restored.checkpoints[0].active, true);
+    assert.equal(g.checkpointContacts.size, 0);
+    g.hero.health = 0;
+    next.step();
+    assert.deepEqual(g.hero.globalPos, atFlag);
+    assert.equal(g.coinInventory, 5);
+});
+
+test("Getrennter Kampagnenstart lässt den bestehenden Speicherplatz unangetastet", async (t) => {
+    const storage = memory();
+    const { game } = await setupGame(t);
+    const progress = openProgress(game, () => storage);
+    progress.save("entry");
+    const data = storage.getItem(SLOT);
+    game.campaign = "demo";
+    const other = openProgress(game, () => storage);
+    assert.equal(other.foreign, "tutorial");
+    assert.equal(other.save("manual"), false);
+    assert.equal(storage.getItem(SLOT), data);
+});

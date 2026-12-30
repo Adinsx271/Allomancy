@@ -124,6 +124,6 @@ export function restoreWorld(game, saved) {
     Object.assign(game.input.abilityModes, data.modes);
     game.input.releaseMetalTarget();
     game.checkpointContacts = new Set(saved.contacts);
-    for (const flag of checkpoints) flag.active = flag.id === saved.id;
+    for (const flag of checkpoints) flag.active = flag.id === (saved.checkpoint?.id ?? saved.id);
     return true;
 }

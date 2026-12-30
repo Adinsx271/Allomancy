@@ -1,7 +1,7 @@
 import { connectPad } from "./input/Gamepad.js";
 import { createFeedback } from "./rendering/Effects.js";
 import { setupSettings } from "./ui/SettingsMenu.js";
-import { openTutorial } from "./persistence/SaveGame.js";
+import { openCampaign } from "./persistence/SaveGame.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../shared/config/config.js";
 import { setGame } from "./core/GameState.js";
 import { createGameSession } from "./core/GameSession.js";
@@ -44,7 +44,7 @@ async function initializeGame() {
     bindGameAudio(session, audioElement);
     session.input = new InputController(session);
     if (tutorial) {
-        session.progress = await openTutorial(session);
+        session.progress = await openCampaign(session);
         session.progress.restart = () =>
             !session.progress.record ||
             session.progress.readOnly ||

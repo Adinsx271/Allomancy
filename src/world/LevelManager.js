@@ -11,7 +11,11 @@ export function startGame(game) {
     if (record) {
         enterLevel(game, record.levelIndex);
         if (restoreWorld(game, record)) {
-            if (record.kind === "checkpoint") game.checkpoint = record;
+            if (record.kind === "checkpoint") {
+                const { id, levelIndex, contacts, snapshot } = record;
+                game.checkpoint = { id, levelIndex, contacts, snapshot };
+            }
+            if (record.kind === "manual") game.checkpoint = record.checkpoint ?? null;
             setGameState(game, record.kind === "complete" ? "complete" : "playing");
             return;
         }
