@@ -1,5 +1,5 @@
 import { GUARD, TILE_SIZE } from "../gameConfig.js";
-import { isSolidTile } from "../levelAccess.js";
+import { hasSolidTerrain, isSolidTile } from "../levelAccess.js";
 
 // Rasterdurchlauf entlang der Sichtlinie. Auch geschlossene Türen blockieren.
 export function clearSight(level, x, y, endX, endY) {
@@ -20,6 +20,24 @@ export function clearSight(level, x, y, endX, endY) {
         if (isSolidTile(level, col, row)) return false;
     }
     return true;
+}
+
+// Nur das gerade Bodenstück bis zur eigenen Waffe prüfen, inklusive Kopffreiheit.
+function retrievalDirection(g, level) {
+    const w = g.weapon;
+    if (!w || w.held || w.lost || !w.available) return 0;
+    const [x, feet] = w.globalPos;
+    if (feet !== g.globalPos[1] || g.stats.pickupRange < Math.abs(feet - 5 - g.y)) return 0;
+    const row = feet / TILE_SIZE;
+    const first = Math.floor(Math.min(g.x, x) / TILE_SIZE);
+    const last = Math.floor(Math.max(g.x, x) / TILE_SIZE);
+    for (let col = first; col <= last; col++) {
+        if (!hasSolidTerrain(level, col, row)) return 0;
+        for (let r = Math.floor((feet - g.size[1]) / TILE_SIZE); r < row; r++) {
+            if (isSolidTile(level, col, r)) return 0;
+        }
+    }
+    return Math.sign(x - g.x);
 }
 
 // Die KI liefert eine gewünschte Laufgeschwindigkeit. Nur der Angriff am Ende
@@ -47,6 +65,14 @@ export function decideGuard(g, hero, level, dt) {
         return 0;
     }
     if (g.state === "recovery" && g.timer > 1e-9) return 0;
+    if (!sees || distance > g.stats.reach) {
+        const direction = retrievalDirection(g, level);
+        if (direction) {
+            g.state = "retrieve";
+            g.direction = direction;
+            return direction * Math.min(GUARD.run, Math.abs(g.weapon.globalPos[0] - g.x) / dt);
+        }
+    }
     if (sees) {
         g.direction = Math.sign(dx) || g.direction;
         if (distance <= g.stats.reach) {

@@ -190,3 +190,42 @@ test("Zwei Wachen nehmen ausschließlich ihre eigene Waffe auf", async (t) => {
     assert.equal(a.weapon.held, true);
     assert.equal(b.weapon.held, false);
 });
+async function dropped(t, areas = []) {
+    const f = await scene(t, { weaponMetal: 0.5 }, 8, areas);
+    f.act();
+    Object.assign(f.g.weapon, { globalPos: [420, 320], vx: 0, vy: 0, forced: false });
+    return f;
+}
+test("Wache holt die eigene Waffe auf geradem Boden und verfolgt wieder", async (t) => {
+    const { game, g } = await dropped(t);
+    updateGuards(game, dt);
+    assert.equal(g.state, "retrieve");
+    assert.ok(g.vx > 0);
+    for (let i = 0; i < 80; i++) updateGuards(game, dt);
+    assert.ok(g.weapon.held);
+    assert.equal(g.state, "chase");
+    assert.ok(g.vx < 0);
+});
+test("Nahkampf unterbricht Rückholung, Lücke oder niedrige Decke verhindern sie", async (t) => {
+    for (const obstacle of ["player", "gap", "ceiling", "wall"]) {
+        const { game, g, hero } = await dropped(
+            t,
+            obstacle === "ceiling" || obstacle === "wall"
+                ? [{ type: "solid", x: 10, y: 8, width: 1, height: obstacle === "wall" ? 2 : 1 }]
+                : [],
+        );
+        if (obstacle === "gap") game.currentLevel[10][10] = 0;
+        if (obstacle === "player") {
+            updateGuards(game, dt);
+            hero.globalPos[0] = g.x - 40;
+        }
+        updateGuards(game, dt);
+        if (obstacle === "player") {
+            assert.equal(g.state, "windup");
+            assert.ok(g.unarmedSwing);
+        } else {
+            assert.equal(g.state, "chase");
+            assert.ok(g.vx < 0);
+        }
+    }
+});

@@ -59,6 +59,7 @@ export function updateWeapon(g, game, dt) {
     const hit = moveSpriteWithTileCollisions(w, w.vx * dt, w.vy * dt, level);
     if (hit.left || hit.right) w.vx = 0;
     if (hit.top || hit.bottom) w.vy = 0;
+    w.available = hit.bottom && !w.forced;
     if (hit.bottom) w.vx *= Math.exp(-10 * dt);
     const [x, y] = w.globalPos;
     if (y > levelHeight(level) * TILE_SIZE + 160) w.lost = true;
