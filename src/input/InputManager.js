@@ -1,3 +1,5 @@
+import { bindPointer } from "./Pointer.js";
+import { bindKeyboard } from "./Keyboard.js";
 import { applyHeldActions, beginMetalAction, endMetalAction, performAction, updateMetalTarget } from "./GameActions.js";
 import { resolveKeys } from "./bindings.js";
 
@@ -5,7 +7,7 @@ export class InputController {
     constructor(game, events = window, overrides = {}) {
         this.setKeys(overrides);
         this.game = game;
-        const { canvas } = game;
+
         this.pressedKeys = new Set();
         this.pointerDown = false;
         this.metalButton = null;
@@ -16,14 +18,9 @@ export class InputController {
             pewter: false,
             multi: false,
         };
-        events.addEventListener("keydown", (event) => this.onKeyDown(event));
-        events.addEventListener("keyup", (event) => this.onKeyUp(event));
+        bindKeyboard(this, events);
         events.addEventListener("blur", () => this.reset());
-        events.addEventListener("pointerup", (event) => this.onPointerUp(event));
-        events.addEventListener("pointercancel", () => this.releaseMetalTarget());
-        canvas.addEventListener("pointerdown", (event) => this.onPointerDown(event));
-        canvas.addEventListener("pointermove", (event) => this.onPointerMove(event));
-        canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+        bindPointer(this, events);
     }
 
     setKeys(overrides) {

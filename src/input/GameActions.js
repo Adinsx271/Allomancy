@@ -4,7 +4,7 @@ import { setGameState } from "../core/GameState.js";
 import { findClosestTargetInCone, targetIndicesInCone } from "../../shared/math/angles.js";
 import { getMetalMode } from "../abilities/MetalMode.js";
 
-import { getMetalTargets } from "../abilities/MetalTargeting.js";
+import { targetsInRange } from "../abilities/MetalTargeting.js";
 
 import { resetGame, startGame } from "../world/LevelManager.js";
 
@@ -92,17 +92,7 @@ export function updateMetalTarget(game) {
         game.selectedMetalIndex = null;
         return;
     }
-    const targets = getMetalTargets(game);
-    const heroCenter = [game.hero.globalPos[0], game.hero.globalPos[1] - game.hero.size[1] / 2];
-    const positions = [],
-        indicesInRange = [];
-    for (let i = 0; i < targets.length; i++) {
-        const position = targets[i].position;
-        if (Math.hypot(position[0] - heroCenter[0], position[1] - heroCenter[1]) <= game.metalRange) {
-            positions.push(position);
-            indicesInRange.push(i);
-        }
-    }
+    const { heroCenter, positions, indicesInRange } = targetsInRange(game);
     if (game.input.abilityModes.multi) {
         const indices = targetIndicesInCone(heroCenter, cursor, positions, game.metalAimTolerance);
         game.selectedMetalIndices = new Set(indices.map((i) => indicesInRange[i]));

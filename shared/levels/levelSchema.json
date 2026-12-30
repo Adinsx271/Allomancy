@@ -1,0 +1,48 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Allomancy – Levelstruktur (Version 1 und Altformat)",
+    "description": "Strukturprüfung. Kartengrenzen, Ressourcenbedarf, Spawn, Objektbeziehungen und Profile werden in JavaScript geprüft.",
+    "type": "object",
+    "required": ["width", "height", "spawn"],
+    "$defs": {
+        "size": { "type": "integer", "minimum": 1 },
+        "coordinate": { "type": "integer", "minimum": 0 },
+        "tile": { "type": "integer", "minimum": 0, "maximum": 639 }
+    },
+    "properties": {
+        "formatVersion": { "const": 1 },
+        "width": { "$ref": "#/$defs/size" },
+        "height": { "$ref": "#/$defs/size" },
+        "spawn": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } },
+        "areas": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["type", "x", "y", "width", "height"],
+                "properties": {
+                    "type": { "const": "solid" },
+                    "x": { "$ref": "#/$defs/coordinate" },
+                    "y": { "$ref": "#/$defs/coordinate" },
+                    "width": { "$ref": "#/$defs/size" },
+                    "height": { "$ref": "#/$defs/size" },
+                    "tile": { "$ref": "#/$defs/tile" }
+                }
+            }
+        },
+        "objects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["type", "x", "y"],
+                "properties": {
+                    "type": {
+                        "enum": ["metal", "goal", "door", "switch", "hazard", "vial", "training", "guard", "checkpoint"]
+                    },
+                    "x": { "$ref": "#/$defs/coordinate" },
+                    "y": { "$ref": "#/$defs/coordinate" },
+                    "tile": { "$ref": "#/$defs/tile" }
+                }
+            }
+        }
+    }
+}

@@ -1,5 +1,5 @@
-import { levelWidth, levelHeight, hasSolidTerrain, visualTileAt, levelObjects } from "../world/LevelAccess.js";
-import { drawTrainingTarget } from "../../shared/rendering/trainingTarget.js";
+import { levelWidth, levelHeight, hasSolidTerrain, visualTileAt, visibleObjects } from "../world/LevelAccess.js";
+import { drawTrainingTarget } from "./TrainingTarget.js";
 import { drawVial } from "../../shared/rendering/vial.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE } from "../../shared/config/config.js";
 import { drawCheckpoint } from "../../shared/rendering/checkpointFlag.js";
@@ -29,7 +29,7 @@ export function drawLevelTiles(context, tiles, level, cameraX, cameraY) {
 }
 
 export function drawLevelObjects(context, tiles, level, cameraX, cameraY) {
-    for (const object of levelObjects(level)) {
+    for (const object of visibleObjects(level, cameraX, cameraY, cameraX + SCREEN_WIDTH, cameraY + SCREEN_HEIGHT)) {
         if (object.type === "guard" || (object.type === "door" && object.open)) continue;
         const x = object.x * TILE_SIZE - cameraX;
         const y = object.y * TILE_SIZE - cameraY;

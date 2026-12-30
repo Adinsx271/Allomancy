@@ -1,3 +1,5 @@
+import { createSpatialIndex } from "./SpatialIndex.js";
+import { TILE_SIZE } from "../../shared/config/config.js";
 import { createGuard } from "../entities/Enemy.js";
 import { resetTrainingTarget } from "../combat/CombatSystem.js";
 
@@ -17,6 +19,8 @@ export function registerLevel(runtime) {
         type: "block",
         object,
     }));
+    metadata.objectIndex = createSpatialIndex(metadata.objects, (o) => [o.x * TILE_SIZE, o.y * TILE_SIZE]);
+    metadata.anchorIndex = createSpatialIndex(metadata.metalTargets, (t) => t.position);
     metadata.goals = metadata.objects.filter((object) => object.type === "goal");
     metadata.blockingObjects = new Map(
         metadata.objects
@@ -73,4 +77,10 @@ export function isSolidTile(level, column, row) {
     if (row < 0 || row >= levelHeight(level)) return false;
     if (hasSolidTerrain(level, column, row)) return true;
     return LevelCore.isBlockingObject(getLevelMetadata(level).blockingObjects.get(row * levelWidth(level) + column));
+}
+
+export function visibleObjects(level, left, top, right, bottom) {
+    const { objects, objectIndex } = getLevelMetadata(level);
+    const indices = objectIndex(left - TILE_SIZE, top - TILE_SIZE, right, bottom);
+    return indices ? indices.map((i) => objects[i]) : objects;
 }

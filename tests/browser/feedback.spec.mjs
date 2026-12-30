@@ -62,6 +62,7 @@ test("Standard-Pad, Flanken, Zielen und Trennung", async ({ page }) => {
     expect(await page.pageErrors()).toEqual([]);
 });
 test("Funken und Effektstummschaltung", async ({ page }) => {
+    await page.clock.install();
     await page.addInitScript(() => {
         globalThis.bursts = 0;
         const start = globalThis.AudioBufferSourceNode.prototype.start;
@@ -72,12 +73,14 @@ test("Funken und Effektstummschaltung", async ({ page }) => {
     });
     await page.goto("/");
     await expect(page.locator("#options")).toBeVisible();
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");
     const count = () =>
         page.evaluate(async () => (await import("/src/core/GameState.js")).game.feedback.particles.length);
     expect(await count()).toBeGreaterThan(0);
     expect(await page.evaluate(() => globalThis.bursts)).toBeGreaterThan(0);
+    await page.clock.resume();
     await page.keyboard.press("F2");
     await page.locator("#sparks").uncheck();
     await page.locator("#effects").press("Home");
