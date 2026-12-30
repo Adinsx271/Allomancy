@@ -18,6 +18,13 @@ test("Tasten, Konflikte, Ton und Pause über das Menü", async ({ page }) => {
     await page.keyboard.press("b");
     expect(await state()).toBe("playing");
     await page.keyboard.press("F2");
+    await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+    await page.locator("#music").press("End");
+    await page.locator("#effects").press("Home");
+    await page.getByText("Übernehmen").click();
+    await expect(page.locator("audio")).toHaveJSProperty("volume", 1);
+    expect(await page.evaluate(async () => (await import("/gameRuntime.js")).game.effectVolume)).toBe(0);
+    await page.keyboard.press("F2");
     expect(await state()).toBe("paused");
     await page.keyboard.press("Escape");
     expect(await state()).toBe("paused");

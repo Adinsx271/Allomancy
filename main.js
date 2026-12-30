@@ -68,13 +68,19 @@ async function initializeGame() {
         session.progress = await openTutorial(session);
         session.progress.restart = () =>
             !session.progress.record ||
+            session.progress.readOnly ||
             (window.confirm("Tutorial neu starten und Spielstand löschen?") && session.progress.clear());
     }
     session.showTutorial = test === null && !tutorial;
     window.addEventListener("keydown", (event) => {
         if (session.state !== "title" || event.repeat) return;
         if (session.showTutorial && event.code === "KeyT") window.location.assign("?campaign=tutorial");
-        if (tutorial && event.code === "Delete" && window.confirm("Tutorial-Spielstand löschen?"))
+        if (
+            tutorial &&
+            !session.progress.readOnly &&
+            event.code === "Delete" &&
+            window.confirm("Tutorial-Spielstand löschen?")
+        )
             session.progress.clear();
     });
     setupSettings(session, audioElement);
