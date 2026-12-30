@@ -1,3 +1,4 @@
+import { keyText } from "./settings.js";
 import { drawGuard } from "./guardRenderer.js";
 import { levelGuards, levelGoals } from "./levelAccess.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
@@ -12,16 +13,21 @@ export function renderCurrentState(game) {
         return;
     }
     renderGame(game);
-    if (game.state === "paused") renderMessageOverlay(game.context, "Pause", "Esc: fortsetzen · R: Neustart");
-    if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", "R: erneut versuchen");
+    if (game.state === "paused")
+        renderMessageOverlay(game.context, "Pause", keyText(game, "Esc: fortsetzen · R: Neustart"));
+    if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", keyText(game, "R: erneut versuchen"));
     if (game.state === "complete")
         game.progress
             ? renderMessageOverlay(
                   game.context,
                   "Tutorial abgeschlossen",
-                  game.progress.warning || "R · Tutorial neu starten",
+                  game.progress.warning || keyText(game, "R · Tutorial neu starten"),
               )
-            : renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
+            : renderMessageOverlay(
+                  game.context,
+                  "Demo abgeschlossen",
+                  keyText(game, `${game.points} Punkte · R: erneut spielen`),
+              );
 }
 
 function renderGame(game) {

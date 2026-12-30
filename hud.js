@@ -1,3 +1,4 @@
+import { keyText } from "./settings.js";
 import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { getMetalMode } from "./metal.js";
 
@@ -14,6 +15,7 @@ const hints = [
     "Q schafft Platz für E · oben zum ersten Schalter · mit S zum zweiten · zum Ausgang",
 ];
 export function drawHud(context, game) {
+    game.updateSummary?.(game.progress ? keyText(game, hints[game.levelIndex]) : "");
     const mode = getMetalMode(game.hero);
     const modeLabel = mode === "pull" ? "ZIEHEN" : mode === "push" ? "STOSSEN" : "AUS";
     const modeColor = mode === "pull" ? "#52b7ff" : mode === "push" ? "#ff6f61" : "#d6d6d6";
@@ -28,7 +30,11 @@ export function drawHud(context, game) {
     context.fillStyle = "#d7dbe7";
     context.font = "13px system-ui, sans-serif";
     context.fillText(`MÜNZEN: ${game.coinInventory}`, 24, 84);
-    context.fillText(game.input.abilityModes.multi ? "X · Mehrfach" : "X · Einzelziel", 133, 84);
+    context.fillText(
+        game.input.abilityModes.multi ? keyText(game, "X · Mehrfach") : keyText(game, "X · Einzelziel"),
+        133,
+        84,
+    );
     const { iron, steel } = game.hero.burn;
     const empty = mode === "pull" ? iron <= 0 : steel <= 0;
     const targetLabel = !game.input.pointerDown
@@ -100,10 +106,20 @@ export function drawHud(context, game) {
     context.fillStyle = "rgba(12, 15, 24, 0.72)";
     context.fillRect(SCREEN_WIDTH - 394, 12, 382, 92);
     context.fillStyle = "#f2f2f2";
-    context.fillText("A/D Laufen · W Springen · F Nahkampf · Leertaste Münze", SCREEN_WIDTH - 384, 32);
-    context.fillText("Links Stoßen · Rechts Ziehen · Q/E Gewicht umschalten", SCREEN_WIDTH - 384, 52);
-    context.fillText("C/Shift Tempo umschalten · 1 Weißblech umschalten", SCREEN_WIDTH - 384, 72);
-    context.fillText("Esc Pause · R Neustart", SCREEN_WIDTH - 384, 92);
+    context.fillText(
+        keyText(game, "A/D Laufen · W Springen · F Nahkampf · Leertaste Münze"),
+        SCREEN_WIDTH - 384,
+        32,
+        365,
+    );
+    context.fillText(
+        keyText(game, "Links Stoßen · Rechts Ziehen · Q/E Gewicht umschalten"),
+        SCREEN_WIDTH - 384,
+        52,
+        365,
+    );
+    context.fillText(keyText(game, "C/Shift Tempo umschalten · 1 Weißblech umschalten"), SCREEN_WIDTH - 384, 72, 365);
+    context.fillText(keyText(game, "Esc Pause · R Neustart · F2 Optionen"), SCREEN_WIDTH - 384, 92, 365);
     if (game.progress) {
         context.fillStyle = "#101623";
         context.fillRect(0, 418, SCREEN_WIDTH, 62);
@@ -122,7 +138,7 @@ export function drawHud(context, game) {
         );
         context.fillStyle = "white";
         context.font = "14px system-ui";
-        context.fillText(hints[game.levelIndex], 408, 464, 790);
+        context.fillText(keyText(game, hints[game.levelIndex]), 408, 464, 790);
     }
     context.restore();
 }
@@ -154,21 +170,25 @@ export function renderTitleScreen(game) {
     context.font = "bold 24px system-ui, sans-serif";
     context.fillText(
         game.progress?.record
-            ? "ENTER · Tutorial " +
+            ? keyText(game, "ENTER · Tutorial ") +
                   (game.progress.record.kind === "complete"
                       ? "abgeschlossen"
                       : "fortsetzen · " + (game.progress.record.levelIndex + 1))
             : game.progress
-              ? "ENTER · Tutorial starten"
-              : "ENTER zum Starten",
+              ? keyText(game, "ENTER · Tutorial starten")
+              : keyText(game, "ENTER zum Starten"),
         SCREEN_WIDTH / 2,
         292,
     );
     context.fillStyle = "#d7dbe7";
     context.font = "16px system-ui, sans-serif";
-    context.fillText("F: Nahkampf · Leertaste: Münze · Links: Stoßen · Rechts: Ziehen", SCREEN_WIDTH / 2, 334);
+    context.fillText(
+        keyText(game, "F: Nahkampf · Leertaste: Münze · Links: Stoßen · Rechts: Ziehen"),
+        SCREEN_WIDTH / 2,
+        334,
+    );
     context.font = "14px system-ui, sans-serif";
-    context.fillText("Q/E: Gewicht · C/Shift: Tempo · 1: Weißblech", SCREEN_WIDTH / 2, 365);
+    context.fillText(keyText(game, "Q/E: Gewicht · C/Shift: Tempo · 1: Weißblech"), SCREEN_WIDTH / 2, 365);
     if (game.showTutorial) context.fillText("T · Separate Tutorialkampagne", 408, 407);
     if (game.progress)
         context.fillText(game.progress.warning || "Lokaler Autosave · Entf löscht den Tutorial-Spielstand", 408, 407);

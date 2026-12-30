@@ -32,10 +32,7 @@ export function resolveKeys(overrides = {}) {
 
 export class InputController {
     constructor(game, events = window, overrides = {}) {
-        this.keys = resolveKeys(overrides);
-        this.keyActions = new Map(
-            Object.entries(this.keys).map(([action, code]) => [code, action === "tapSpeedAlt" ? "tapSpeed" : action]),
-        );
+        this.setKeys(overrides);
         this.game = game;
         const { canvas } = game;
         this.pressedKeys = new Set();
@@ -58,6 +55,12 @@ export class InputController {
         canvas.addEventListener("contextmenu", (event) => event.preventDefault());
     }
 
+    setKeys(overrides) {
+        this.keys = resolveKeys(overrides);
+        this.keyActions = new Map(
+            Object.entries(this.keys).map(([action, code]) => [code, action === "tapSpeedAlt" ? "tapSpeed" : action]),
+        );
+    }
     onKeyDown(event) {
         const action = this.keyActions.get(event.code);
         if (!action) return;

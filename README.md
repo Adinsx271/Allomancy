@@ -225,7 +225,20 @@ und löscht nach Bestätigung den vorhandenen Stand. **Entf** löscht am Tutoria
 Bestätigung. Demo, Editor und Testprojekte greifen nicht auf diesen Platz zu.
 
 Bei Speicherfehlern erscheint ein Hinweis. Ungültige Daten werden bis zur Löschung
-geschützt. Bei einem erkannten Konflikt zwischen Tabs bitte neu laden. Gleichzeitige
-Schreibzugriffe sind nicht transaktional abgesichert. Die Prüfsumme erkennt versehentliche
+geschützt. Der erste Tutorialtab hält eine exklusive Schreibsperre. Weitere
+Tabs lesen nur. Nach Schließen des ersten Tabs die Seite neu laden. Ohne Web Locks bleibt der Stand schreibgeschützt. Die Prüfsumme erkennt versehentliche
 Beschädigungen. Bei inkompatiblen Änderungen an Welt oder Regeln die Version anheben.
 Gelöschte Browserdaten gehen verloren, es gibt keine Cloudkopie.
+
+## Einstellungen
+
+Am Titel oder in der Pause **Einstellungen** wählen. **F2** öffnet das Menü auch
+im Spiel und pausiert dabei. Mit Tab zwischen Feldern wechseln, mit den Pfeiltasten
+auswählen und mit **Übernehmen** speichern. **Standard** lädt die Vorgaben ins Formular.
+**Schließen** oder Escape verwirft offene Änderungen. Anschließend mit der Pausentaste fortsetzen.
+
+Die Belegung nutzt physische Tastencodes. T, Entf und F2 bleiben für die Menüs reserviert.
+Doppelte Tasten werden abgewiesen. Musik startet wie bisher bei 1 Prozent. Der Effektpegel
+wird separat gespeichert, zurzeit sind keine Effektdateien vorhanden. Die Einstellungen
+liegen unabhängig vom Spielstand unter `allomancy.settings.v1`.
+Im Hochformat ergänzt eine lesbare Statuszeile den unveränderten Kameraausschnitt.

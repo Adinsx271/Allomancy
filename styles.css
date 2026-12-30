@@ -26,3 +26,70 @@ canvas {
     outline: none;
     image-rendering: pixelated;
 }
+.canvas-container {
+    position: relative;
+}
+#options {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+}
+dialog,
+button,
+select {
+    background: #101623;
+    color: #f3e7c3;
+    border: 1px solid #baa779;
+    border-radius: 6px;
+    font: 1rem system-ui;
+    padding: 0.4rem;
+}
+dialog {
+    width: min(32rem, 89vw);
+    max-height: 85dvh;
+    padding: 1rem;
+}
+dialog::backdrop {
+    background: #080c16bb;
+}
+dialog label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 0.35rem 0;
+}
+dialog fieldset {
+    margin: 1rem 0;
+    border: 1px solid #798497;
+}
+dialog output {
+    display: block;
+    color: #ffab99;
+    margin: 0.5rem;
+}
+:focus-visible {
+    outline: 3px solid #79dfff;
+}
+#summary {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+@media (max-aspect-ratio: 1/1) and (min-height: 540px) {
+    #summary {
+        clip-path: none;
+        top: 100%;
+        left: 0;
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        max-height: 20vh;
+        overflow: auto;
+        background: #101623;
+        padding: 0.65rem;
+        font: 1rem/1.4 system-ui;
+    }
+}

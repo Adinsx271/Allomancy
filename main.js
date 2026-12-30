@@ -1,5 +1,6 @@
 "use strict";
 
+import { setupSettings } from "./settings.js";
 import { openTutorial } from "./progress.js";
 import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { renderCurrentState } from "./gameRenderer.js";
@@ -76,6 +77,7 @@ async function initializeGame() {
         if (tutorial && event.code === "Delete" && window.confirm("Tutorial-Spielstand löschen?"))
             session.progress.clear();
     });
+    setupSettings(session, audioElement);
     setGame(session);
 }
 

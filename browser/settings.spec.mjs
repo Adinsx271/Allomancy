@@ -1,0 +1,27 @@
+import { test, expect } from "@playwright/test";
+test("Tasten, Konflikte, Ton und Pause über das Menü", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#options").click();
+    const start = page.getByLabel("Start", { exact: true });
+    await start.selectOption("KeyW");
+    await page.getByText("Übernehmen").click();
+    await expect(page.locator("output")).toContainText("Doppelte");
+    await start.selectOption("KeyB");
+    await page.locator("#music").press("Home");
+    await page.getByText("Übernehmen").click();
+    await page.reload();
+    await expect(page.locator("#options")).toBeVisible();
+    await expect(page.locator("audio")).toHaveJSProperty("volume", 0);
+    const state = () => page.evaluate(async () => (await import("/gameRuntime.js")).game.state);
+    await page.keyboard.press("Enter");
+    expect(await state()).toBe("title");
+    await page.keyboard.press("b");
+    expect(await state()).toBe("playing");
+    await page.keyboard.press("F2");
+    expect(await state()).toBe("paused");
+    await page.keyboard.press("Escape");
+    expect(await state()).toBe("paused");
+    await page.keyboard.press("Escape");
+    expect(await state()).toBe("playing");
+    expect(await page.pageErrors()).toEqual([]);
+});
