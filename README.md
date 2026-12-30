@@ -1,6 +1,6 @@
 # Allomancy
 
-Allomancy ist ein früher Prototyp eines seitlich scrollenden 2D-Plattformspiels im Browser. Die geplante Kernmechanik ist das Ziehen und Stoßen an Metallobjekten.
+Allomancy ist ein früher Prototyp eines seitlich scrollenden 2D-Plattformspiels im Browser. Die Kernmechanik ist das Ziehen und Stoßen an Metallobjekten.
 
 ## Start
 
@@ -121,21 +121,9 @@ Allomantisches Weißblech erhöht Laufbeschleunigung, Höchstgeschwindigkeit, Sp
 
 Feruchemischer Stahl speichert körperliche Geschwindigkeit. Ist der Speichermodus mit `C` eingeschaltet, bewegt sich der Charakter langsamer und füllt seinen Speicher. Mit `Shift` wird der Abrufmodus für schnellere Bewegung, höhere Sprünge und beschleunigte Animationen ein- oder ausgeschaltet. Bei Eisen ruft `Q` Gewicht ab und `E` speichert es; die beiden Zustände schließen sich gegenseitig aus. Erreicht ein Eisen- oder Stahlspeicher sein Maximum, wird der jeweilige Speichermodus automatisch ausgeschaltet.
 
-## Code-Struktur
-
-Die Anwendung verwendet native ES-Module. `src/core/GameSession.js` erstellt den Spielzustand pro Sitzung. `src/core/Game.js` steuert den Spielfluss und `shared/config/config.js` bündelt Konstanten. `src/entities/Coin.js` verwaltet Lebenszyklus und Darstellung der Münzen, `src/abilities/MetalPushPull.js` übernimmt Metallziele und Kräfte, und `src/physics/Collision.js` enthält die Münz-Tile-Kollisionen. Levelaufbau, Eingaben und Charakterlogik bleiben in ihren jeweiligen Dateien.
-
 ## Entwicklung
 
-### Architekturphase 0.3
-
-[Modulgrenzen, Umbaufolge und Abnahmekriterien](docs/architecture.md) beschreiben den aktuellen Stand und die geplanten Folgearbeiten.
-
-### Prüfstand für 0.2.0
-
-Die automatisierten Prüfungen decken Bewegung, Kollisionen, Ducken und Schlittern, Metallkräfte, Gefahren, Türen sowie die Übernahme von Gesundheit, Metallreserven und Münzen beim Levelwechsel ab. Ein Neustart beginnt mit den Startressourcen. Die Browsertests spielen die Demo und die Objektprüfung über Tastatur und Maus. In der Demo lösen verstärkte Sprünge mit anschließendem Gewichtsabruf tödlichen Fallschaden aus. Der separate Absturztest verwendet eine temporäre offene Kante.
-
-Für die Wiederholungsprüfung nach der Installation `npm run test:browser -- --repeat-each=2 --workers=1` ausführen. Die Tests verwenden Chromium und steuern bei zeitkritischen Abläufen die Browseruhr. Änderungen an Plattformpositionen oder Sprungwerten können eine Anpassung der Laufwege erfordern.
+Die [Architektur](docs/architecture.md) beschreibt den Laufzeitpfad, das gemeinsame Levelmodell und die Grenzen der Optimierungen. Für Änderungen an den Spielregeln siehe [Spielablauf](docs/game-design.md), [Fähigkeiten](docs/abilities.md) und [Physik](docs/physics.md).
 
 ### Installation und Tests
 
@@ -154,39 +142,16 @@ Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle R
 
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
 
-Ein Ausgang wechselt nur dann in ein anderes Level, wenn sein `targetLevel` explizit auf eine Datei aus dem Manifest zeigt. Ein Ausgang ohne `targetLevel` beendet das Spiel. Schalter verweisen mit `targetDoor` auf die eindeutige ID einer Tür im selben Level. `shared/levels/levelModel.js` enthält die gemeinsam von Spiel, Editor und Tests verwendete Normalisierung, Validierung und Übergangslogik; `src/world/World.js` baut daraus die Laufzeitgeometrie und die getrennten Levelobjekte auf.
-
-Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem Boden. Die linken und rechten Levelgrenzen sind für Spieler und Physikobjekte undurchlässig.
+Ein Ausgang wechselt nur dann in ein anderes Level, wenn sein `targetLevel` explizit auf eine Datei aus dem Manifest zeigt. Ein Ausgang ohne `targetLevel` beendet das Spiel. Schalter verweisen mit `targetDoor` auf die eindeutige ID einer Tür im selben Level. Details stehen im [Levelformat](docs/level-format.md).
 
 ## Projektstruktur
 
-- `src/main.js`: Browserinitialisierung, Anbindung der Sitzung und Hauptschleife
-- `shared/config/config.js`: zentrale Bildschirm-, Physik- und Gameplay-Konfiguration
-- `src/core/GameSession.js`: Sitzungsaufbau, Levelprojekt und Startkamera
-- `src/core/GameState.js`: aktive Browsersitzung und Benachrichtigung bei Zustandswechseln
-- `src/core/Game.js`: Simulationsschritt, Kamera und Levelwechsel
-- `src/rendering/Renderer.js`, `src/ui/HUD.js`: Szenenaufbau, Titel, Anzeigen und Einblendungen
-- `src/audio/AudioManager.js`: Anbindung der bestehenden Tonspur an Nutzereingaben und Spielzustände
-- `src/input/GameActions.js`: sofortige und gehaltene Spielaktionen sowie Metallzielauswahl
-- `src/entities/Coin.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
-- `src/abilities/MetalPushPull.js`: Metallziele, Allomantiekräfte und Verbindungslinien
-- `src/physics/Collision.js`: Kollisionen zwischen Münzen und Level-Tiles
-- `src/components/Health.js`: Lebensregeneration und Berechnung des Fallschadens
-- `src/entities/Player.js` und `simulation/`: Figur, Bewegung, Reserven, Schaden und Darstellung
-- `src/input/InputManager.js`: Tastatur- und Mauseingaben
-- `shared/levels/levelModel.js`: gemeinsame Levelvalidierung, Objektmodell und Übergangslogik
-- `src/world/World.js`: Laufzeitaufbau, Darstellung und Kollision der Levelgeometrie und -objekte
-- `src/world/LevelAccess.js`: Rasterzugriff und Indizes der Laufzeitobjekte
-- `levels/manifest.json`: Leveldateien und explizites Startlevel
-- `levels/level-*.json`: Geometrie, Objekte, Metadaten und Spawnpunkte der einzelnen Level
-- `level-editor/editor.js`: Oberfläche und Interaktionssteuerung des Editors
-- `level-editor/model/editor-model.js`: Import, Export und internes Editormodell
-- `level-editor/project/editor-project.js`: Laden zusammengehöriger Levelprojekte
-- `level-editor/storage/editor-storage.js`: Downloads und lokale Entwürfe
-- `level-editor/model/tileset-catalog.js`: eindeutige Tileset-Gruppen und Namen
-- `level-editor/rendering/project-graph.js`: Darstellung der Levelverbindungen
-- `shared/math/angles.js`: testbare Winkel- und Umrechnungsfunktionen
-- `tests/`: Tests für Mathematik, Leveldaten, Übergänge, Kollisionen und Metallkräfte
+- `src/main.js` startet das Spiel. Unter `src/` liegen die Laufzeitmodule für Simulation, Eingabe, Darstellung, Menüs, Ton und Speicherung.
+- `shared/` enthält Konfiguration, Mathematik, gemeinsame Zeichensymbole und Leveldaten für Spiel und Editor.
+- `level-editor/` enthält den [Editor](level-editor/README.md) mit eigenem Einstieg.
+- `levels/` enthält Demo, Tutorial und separate Testprojekte. `assets/` enthält Medien und Lizenzdateien.
+- `tests/` trennt Unit-, Integrations- und Browsertests sowie Testdaten. `tools/` enthält die Mess- und Prüfskripte.
+- `docs/` enthält die [Roadmap](docs/roadmap.md), [Prüfabläufe](docs/testing.md) und die [persönliche Abnahme](docs/acceptance.md).
 
 ## Assets und Herkunft
 

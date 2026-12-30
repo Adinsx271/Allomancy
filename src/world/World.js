@@ -1,5 +1,4 @@
 import {
-    isSolidTile,
     levelGuards,
     levelObjects,
     levelVials,
