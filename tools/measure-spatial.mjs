@@ -1,3 +1,5 @@
+import console from "node:console";
+import { performance } from "node:perf_hooks";
 import assert from "node:assert/strict";
 import { createSpatialIndex } from "../src/world/SpatialIndex.js";
 const objects = Array.from({ length: 50000 }, (_, i) => ({ x: i * 32, y: 0 }));
