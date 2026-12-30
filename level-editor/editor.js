@@ -1,4 +1,4 @@
-import { GUARD, GUARD_SETTINGS } from "../gameConfig.js";
+import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
 import { drawBullseye } from "../trainingTarget.js";
 import { drawVial } from "../vial.js";
 import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
@@ -604,6 +604,14 @@ function createInspectorPreview(tileIndex) {
 
 function guardSettings(data) {
     const labels = {
+        bodyMass: "Körpermasse",
+        armorMetal: "Metall der Rüstung",
+        armorMass: "Rüstungsmasse",
+        weaponMetal: "Metall der Waffe",
+        weaponMass: "Waffenmasse",
+        grip: "Haltekraft",
+        pickupRange: "Aufnahme (px)",
+        unarmedDamage: "Faustschaden",
         health: "Lebenspunkte",
         sight: "Sicht (px)",
         pursuit: "Verfolgung (px)",
@@ -617,13 +625,32 @@ function guardSettings(data) {
     const heading = document.createElement("summary");
     heading.textContent = "Wachenwerte";
     details.append(heading);
-    for (const key of GUARD_SETTINGS) {
-        const integer = ["health", "damage", "patrolTiles"].includes(key);
+    for (const [key, label] of [
+        ["armorMetal", "Metallrüstung"],
+        ["weaponMetal", "Metallwaffe"],
+    ]) {
+        details.append(
+            createObjectCheckbox(label, data[key] !== undefined, (enabled) => {
+                if (enabled) {
+                    if (key === "weaponMetal" && (data.damage ?? GUARD.damage) <= 1)
+                        return showToast("Waffenschaden muss mindestens 2 betragen.", true);
+                    data[key] = EQUIPMENT[key];
+                    if (key === "weaponMetal")
+                        data.unarmedDamage = Math.min(
+                            data.unarmedDamage ?? EQUIPMENT.unarmedDamage,
+                            (data.damage ?? GUARD.damage) - 1,
+                        );
+                } else delete data[key];
+            }),
+        );
+    }
+    for (const key of guardFields(data)) {
+        const integer = ["health", "damage", "unarmedDamage", "patrolTiles"].includes(key);
         const min = key === "patrolTiles" ? 0 : integer ? 1 : 0.01;
         details.append(
             createObjectField(
                 labels[key],
-                data[key] ?? GUARD[key],
+                data[key] ?? EQUIPMENT[key] ?? GUARD[key],
                 (value) => {
                     const next = Number(value);
                     if (!value || !Number.isFinite(next) || next < min || (integer && !Number.isSafeInteger(next))) {
@@ -631,6 +658,11 @@ function guardSettings(data) {
                         return;
                     }
                     const settings = { ...GUARD, ...data, [key]: next };
+                    if (
+                        settings.weaponMetal !== undefined &&
+                        (settings.unarmedDamage ?? EQUIPMENT.unarmedDamage) >= settings.damage
+                    )
+                        return showToast("Faustschaden muss geringer sein.", true);
                     if (settings.reach > settings.sight || settings.sight > settings.pursuit) {
                         showToast(
                             "Reichweite ≤ Sicht ≤ Verfolgung. Bitte die Werte in passender Reihenfolge ändern.",

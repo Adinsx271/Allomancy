@@ -1,4 +1,4 @@
-import { GUARD_SETTINGS, GUARD, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
+import { EQUIPMENT, guardFields, GUARD, HERO_SIZE, TILE_SIZE } from "./gameConfig.js";
 
 const TILE_EMPTY = 0;
 const TILE_SOLID = 1;
@@ -152,9 +152,9 @@ function normalizeObject(object, definition, fileName, index) {
         normalized.targetDoor = object.targetDoor.trim();
     }
     if (object.type === "guard") {
-        for (const key of GUARD_SETTINGS) {
-            const value = object[key] ?? GUARD[key];
-            const integer = ["patrolTiles", "health", "damage"].includes(key);
+        for (const key of guardFields(object)) {
+            const value = object[key] === undefined ? (EQUIPMENT[key] ?? GUARD[key]) : object[key];
+            const integer = ["patrolTiles", "health", "damage", "unarmedDamage"].includes(key);
             if (
                 !Number.isFinite(value) ||
                 value < 0 ||
@@ -164,6 +164,8 @@ function normalizeObject(object, definition, fileName, index) {
                 throw new Error(fileName + ": Ungültiger Wachenwert " + key);
             normalized[key] = value;
         }
+        if (normalized.unarmedDamage >= normalized.damage)
+            throw new Error(fileName + ": Faustschaden muss geringer sein.");
         if (normalized.sight > normalized.pursuit || normalized.reach > normalized.sight)
             throw new Error(fileName + ": Angriff ≤ Sicht ≤ Verfolgung erforderlich.");
     }

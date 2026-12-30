@@ -1,0 +1,15 @@
+{
+    "name": "Metallwachen",
+    "width": 26,
+    "height": 15,
+    "spawn": [4.5, 12],
+    "areas": [
+        { "type": "solid", "x": 0, "y": 12, "width": 26, "height": 3 },
+        { "type": "solid", "x": 18, "y": 9, "width": 4, "height": 1 }
+    ],
+    "objects": [
+        { "id": "armor", "type": "guard", "armorMetal": 1, "x": 11, "y": 11, "patrolTiles": 3 },
+        { "id": "blade", "type": "guard", "weaponMetal": 0.5, "x": 17, "y": 11, "patrolTiles": 0 },
+        { "id": "exit", "type": "goal", "x": 23, "y": 11 }
+    ]
+}

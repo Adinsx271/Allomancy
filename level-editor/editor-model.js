@@ -1,6 +1,6 @@
 import { LevelCore, isValidLevelSize } from "../levelCore.js";
 
-import { GUARD_SETTINGS, TILE_SIZE } from "../gameConfig.js";
+import { guardFields, TILE_SIZE } from "../gameConfig.js";
 export { TILE_SIZE };
 export const TILE = Object.freeze({
     empty: 0,
@@ -144,7 +144,7 @@ export function serializeLevel(level) {
             } else if (type === "switch" && data.targetDoor) object.targetDoor = data.targetDoor;
             else if (type === "door" && data.open) object.open = true;
             else if (type === "hazard") object.damage = data.damage ?? 1;
-            if (type === "guard") for (const key of GUARD_SETTINGS) object[key] = data[key];
+            if (type === "guard") for (const key of guardFields(data)) object[key] = data[key];
             objects.push(object);
         }
     }
@@ -178,7 +178,8 @@ export function parseDefinition(definition, fileName = "level.json") {
         parsed.tiles[object.y][object.x] = value;
         parsed.visuals[object.y][object.x] = object.tile;
         parsed.objectData[key] = { type: object.type, id: object.id };
-        if (object.type === "guard") for (const field of GUARD_SETTINGS) parsed.objectData[key][field] = object[field];
+        if (object.type === "guard")
+            for (const field of guardFields(object)) parsed.objectData[key][field] = object[field];
         if (object.type === "goal") parsed.goalTargets[key] = object.targetLevel ?? "";
         else if (object.type === "switch") parsed.objectData[key].targetDoor = object.targetDoor ?? "";
         else if (object.type === "door") parsed.objectData[key].open = object.open;

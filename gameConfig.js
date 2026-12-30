@@ -46,3 +46,22 @@ export const GUARD_SETTINGS = Object.freeze([
     "recovery",
     "patrolTiles",
 ]);
+
+export const EQUIPMENT = Object.freeze({
+    bodyMass: 60,
+    armorMetal: 1,
+    armorMass: 30,
+    weaponMetal: 0.5,
+    weaponMass: 5,
+    grip: 30000,
+    pickupRange: 36,
+    unarmedDamage: 5,
+});
+export function guardFields(data) {
+    const fields = [...GUARD_SETTINGS];
+    if (data.armorMetal !== undefined || data.weaponMetal !== undefined) fields.push("bodyMass");
+    if (data.armorMetal !== undefined) fields.push("armorMetal", "armorMass");
+    if (data.weaponMetal !== undefined)
+        fields.push("weaponMetal", "weaponMass", "grip", "pickupRange", "unarmedDamage");
+    return fields;
+}
