@@ -76,7 +76,12 @@ export class InputController {
 
     update(deltaTime) {
         const direction = Number(this.pressedKeys.has(this.keys.right)) - Number(this.pressedKeys.has(this.keys.left));
-        applyHeldActions(this.game, direction, this.pressedKeys.has(this.keys.crouch), deltaTime);
+        applyHeldActions(
+            this.game,
+            direction || this.padDirection || 0,
+            this.pressedKeys.has(this.keys.crouch) || !!this.padCrouch,
+            deltaTime,
+        );
     }
 
     onPointerDown(event) {
@@ -129,6 +134,13 @@ export class InputController {
 
     getCursorWorldPosition() {
         const { game } = this;
+        if (this.padAim) {
+            const hero = this.game.hero;
+            return [
+                hero.globalPos[0] + this.padAim[0] * 400,
+                hero.globalPos[1] - hero.size[1] / 2 + this.padAim[1] * 400,
+            ];
+        }
         if (!this.pointerCanvasPosition) return null;
         return [this.pointerCanvasPosition[0] + game.camera.x, this.pointerCanvasPosition[1] + game.camera.y];
     }

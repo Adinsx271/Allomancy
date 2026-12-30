@@ -239,6 +239,33 @@ auswählen und mit **Übernehmen** speichern. **Standard** lädt die Vorgaben in
 
 Die Belegung nutzt physische Tastencodes. T, Entf und F2 bleiben für die Menüs reserviert.
 Doppelte Tasten werden abgewiesen. Musik startet wie bisher bei 1 Prozent. Der Effektpegel
-wird separat gespeichert, zurzeit sind keine Effektdateien vorhanden. Die Einstellungen
+wird separat gespeichert. Die Einstellungen
 liegen unabhängig vom Spielstand unter `allomancy.settings.v1`.
 Im Hochformat ergänzt eine lesbare Statuszeile den unveränderten Kameraausschnitt.
+
+## Effekte und Standard-Gamepad
+
+Kurze gefilterte Rauschimpulse begleiten Münzwurf und Aufheben, das Einsetzen wirksamer
+Metallkräfte, Treffer und Checkpoints. Unter F2 schaltet der Effektpegel bei null diese
+Geräusche stumm. Funken sind unabhängig abschaltbar. Blockiert der Browser die Tonausgabe,
+einmal klicken oder eine Taste drücken. Die Kamera bleibt ruhig.
+
+Ein Standard-Gamepad über HTTPS oder localhost verbinden, eine Taste drücken und loslassen.
+Das erste erkannte Standardgerät wird nach Rückkehr in Neutralstellung aktiv.
+
+| Eingabe                    | Funktion                                 |
+| -------------------------- | ---------------------------------------- |
+| Linker Stick horizontal    | Laufen                                   |
+| Rechter Stick              | Zielrichtung für Münzen und Metallkräfte |
+| LB / RB                    | Ziehen / Stoßen                          |
+| A / B halten               | Springen (A drücken) / Ducken (B halten) |
+| X / Y                      | Nahkampf / Münzwurf                      |
+| LT / RT                    | Gewicht abrufen / speichern              |
+| Steuerkreuz links / rechts | Tempo speichern / abrufen                |
+| Steuerkreuz oben / unten   | Weißblech / Mehrfachziel umschalten      |
+| Start / Zurück             | Start oder Pause / Neustart              |
+
+Die Bezeichnungen entsprechen der Xbox-Anordnung. Die Sticks haben eine Totzone von 23 Prozent.
+Mausbewegung auf dem Spielfeld übernimmt das Zielen. Nach einem Wechsel die Sticks und
+Tasten kurz loslassen. Einstellungen, Tutorialauswahl und Löschbestätigung bleiben über
+Tastatur und Maus bedienbar.

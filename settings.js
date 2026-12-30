@@ -30,18 +30,18 @@ const codes = [
     ]),
 ];
 const slot = "allomancy.settings.v1";
-const defaults = { music: 1, effects: 100, keys: DEFAULT_KEYS };
+const defaults = { music: 1, effects: 100, sparks: true, keys: DEFAULT_KEYS };
 const label = (c) =>
     ({ Space: "Leertaste", Escape: "Esc", ShiftLeft: "Shift links", ShiftRight: "Shift rechts" })[c] ||
     c.replace(/^(Key|Digit)/, "");
-function validate({ music, effects, keys }) {
+function validate({ music, effects, sparks = true, keys }) {
     if (
         ![music, effects].every((n) => Number.isInteger(n) && n >= 0 && n <= 100) ||
         !keys ||
         !Object.values(keys).every((c) => codes.includes(c))
     )
         throw Error("Ungültige Einstellungen");
-    return { music, effects, keys: resolveKeys(keys) };
+    return { music, effects, sparks: sparks === true, keys: resolveKeys(keys) };
 }
 const mappings = new WeakMap();
 export function keyText(game, text) {
@@ -101,6 +101,7 @@ export function setupSettings(game, audio) {
         row.append(select);
         fields.append(row);
     }
+    const sparks = dialog.querySelector("#sparks");
     const music = dialog.querySelector("#music"),
         effects = dialog.querySelector("#effects");
     let current = defaults;
@@ -114,9 +115,12 @@ export function setupSettings(game, audio) {
         game.input.setKeys(value.keys);
         audio.volume = value.music / 100;
         game.effectVolume = value.effects / 100;
+        game.sparks = value.sparks;
+        game.feedback?.volume();
     }
     apply(current);
     function fill(value) {
+        sparks.checked = value.sparks;
         music.value = value.music;
         effects.value = value.effects;
         for (const [action, select] of Object.entries(controls)) select.value = value.keys[action];
@@ -135,7 +139,7 @@ export function setupSettings(game, audio) {
         e.preventDefault();
         try {
             const keys = Object.fromEntries(Object.entries(controls).map(([k, s]) => [k, s.value]));
-            apply(validate({ music: +music.value, effects: +effects.value, keys }));
+            apply(validate({ sparks: sparks.checked, music: +music.value, effects: +effects.value, keys }));
         } catch (err) {
             error.textContent = err.message;
             return;
@@ -168,6 +172,7 @@ export function setupSettings(game, audio) {
         game.updateSummary();
         button.hidden = state === "playing";
         previous?.(state);
+        game.feedback?.volume();
     };
     button.hidden = game.state === "playing";
 }

@@ -41,6 +41,7 @@ function renderGame(game) {
     drawMetalLinks(context, game);
     drawProjectiles(context, game);
     game.hero.draw(context, game.heroSprites);
+    game.feedback?.draw(context);
     drawHud(context, game);
 }
 

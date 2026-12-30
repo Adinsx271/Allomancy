@@ -1,5 +1,7 @@
 "use strict";
 
+import { connectPad } from "./gamepad.js";
+import { createFeedback } from "./feedback.js";
 import { setupSettings } from "./settings.js";
 import { openTutorial } from "./progress.js";
 import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
@@ -83,13 +85,16 @@ async function initializeGame() {
         )
             session.progress.clear();
     });
+    session.feedback = createFeedback(session);
     setupSettings(session, audioElement);
+    session.pollPad = connectPad(session);
     setGame(session);
 }
 
 let previousTime = performance.now();
 let accumulatedTime = 0;
 function animationLoop(currentTime) {
+    game.pollPad();
     const frameTime = Math.min((currentTime - previousTime) / 1000, MAX_FRAME_TIME);
     previousTime = currentTime;
     accumulatedTime += frameTime;

@@ -10,9 +10,9 @@ Bei einem lokalen Vergleich unter Node 24.22.3 sank bei 4096 × 512 Zellen mit d
 
 ## Offene Integrationen
 
-- `simulation/worldSnapshot.js` speichert beim Betreten einer Flagge einen konsistenten Zustand im Arbeitsspeicher. Bei Tod werden Trefferlisten über Objekt-IDs an die laufende Karte gebunden. Vor dauerhaften Spielständen in 0.8 müssen Kampagnen- und Kartenrevision, Migration, Eingabeprüfung und das Verhalten bei inkompatiblen Daten festgelegt werden.
+- Tutorialstände verwenden Schema 1 und Web Locks. Vor inkompatiblen Änderungen an Karten oder Ressourcen Migration und Versionswechsel prüfen.
 - Bewegliche Plattformen sind zurückgestellt. Die vorhandene Pfadgeometrie ist inaktiv.
-- `InputController` akzeptiert optional eine Belegung pro Sitzung. Menü, Persistenz, Hinweise zu geänderten Tasten, Browser-Sondertasten und Gamepad bleiben offen. Es gibt keine neue Standardbelegung. Bei kurzen Fenstern wird das Bild proportional verkleinert.
+- Tastaturprofile, Menü und Standard-Gamepad mit den Browserprüfungen abdecken. An echten Geräten insbesondere Totzone, Verbindungswechsel, Autoplay und Lautstärke prüfen. Die synthetischen Effekte verwenden keine zusätzlichen Mediendateien. Die Lizenzfragen der bestehenden Assets bleiben offen.
 - Vor einer Freigabe über die Demo hinaus in Firefox und WebKit testen, lange Sitzungen und Ressourcenverbrauch messen und Spielbarkeit mit echten Eingabegeräten prüfen.
 
 ## Medien und Nutzungsrechte

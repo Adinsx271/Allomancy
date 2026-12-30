@@ -12,6 +12,7 @@ export const COIN_PHYSICS = Object.freeze({
 export function fireCoin(game) {
     if (game.coinInventory <= 0) return false;
     game.coinInventory -= 1;
+    game.feedback?.emit("coin", game.hero.globalPos[0], game.hero.globalPos[1] - 32);
     const cursor = game.input.getCursorWorldPosition();
     const heroCenterY = game.hero.globalPos[1] - game.hero.size[1] * 0.58;
     let directionX = game.hero.looksRight ? 1 : -1;
@@ -73,6 +74,7 @@ export function updateProjectiles(game, deltaTime, previousTargets = snapshotTar
         coin.rotation += 18 * deltaTime;
         if (coin.age > 0.25 && coinTouchesHero(coin, game.hero)) {
             game.coinInventory += 1;
+            game.feedback?.emit("coin", coin.x, coin.y);
             return false;
         }
         return true;

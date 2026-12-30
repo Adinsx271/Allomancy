@@ -13,6 +13,7 @@ import { LevelCore } from "./levelCore.js";
 import { snapshotTargets, reconcileTargets, updateMetalInteraction } from "./metal.js";
 
 function onDeath(game) {
+    game.feedback?.reset();
     if (!restoreCheckpoint(game)) setGameState(game, "gameOver");
 }
 export function updateGame(game, deltaTime) {
@@ -46,6 +47,7 @@ export function updateGame(game, deltaTime) {
         return;
     }
     updateLevelObjects(game);
+    game.feedback?.step(deltaTime);
     if (hero.health <= 0) return onDeath(game);
     if (game.state !== "playing") return;
 
@@ -76,7 +78,10 @@ export function updateGame(game, deltaTime) {
     game.hero.adjustRenderPos(game.camera.x, game.camera.y);
     const previous = game.checkpoint;
     if (game.state === "playing") saveContact(game, objectTouchesHero);
-    if (game.checkpoint !== previous) game.progress?.save("checkpoint");
+    if (game.checkpoint !== previous) {
+        game.feedback?.emit("flag", hero.globalPos[0], hero.globalPos[1] - 32);
+        game.progress?.save("checkpoint");
+    }
 }
 
 function updateCamera(game, deltaTime) {
@@ -109,6 +114,7 @@ function enterLevel(game, levelIndex, previousHero = null) {
     if (levelIndex < 0 || levelIndex >= game.levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
     game.input.releaseMetalTarget();
     game.input.resetAbilityToggles();
+    game.feedback?.reset();
     game.checkpoint = null;
     game.checkpointContacts = new Set();
     game.levelIndex = levelIndex;
