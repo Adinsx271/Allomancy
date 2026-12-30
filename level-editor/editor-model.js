@@ -129,6 +129,7 @@ export function validateVisualTile(value, fallback) {
 
 export function serializeLevel(level) {
     const objects = [];
+    const ordered = [];
     for (let y = 0; y < level.height; y++) {
         for (let x = 0; x < level.width; x++) {
             const value = level.tiles[y][x];
@@ -146,9 +147,16 @@ export function serializeLevel(level) {
             else if (type === "hazard") object.damage = data.damage ?? 1;
             if (type === "metal" && data.metalAmount !== undefined) object.metalAmount = data.metalAmount;
             if (type === "guard") for (const key of guardFields(data)) object[key] = data[key];
+            if (data.sourceIndex !== undefined) ordered.push({ index: data.sourceIndex, slot: objects.length, object });
             objects.push(object);
         }
     }
+    // Gleichstände bei Gefahren, Ausgängen und Metallzielen hängen von der Reihenfolge ab.
+    // Neue Objekte behalten ihren Rasterplatz, importierte ihre relative Priorität.
+    const sorted = ordered.slice().sort((a, b) => a.index - b.index);
+    ordered.forEach(({ slot }, i) => {
+        objects[slot] = sorted[i].object;
+    });
     const definition = {
         name: level.name.trim() || "Unbenanntes Level",
         width: level.width,
@@ -173,12 +181,12 @@ export function parseDefinition(definition, fileName = "level.json") {
             }
         }
     }
-    for (const object of normalized.objects) {
+    for (const [sourceIndex, object] of normalized.objects.entries()) {
         const value = TILE[object.type];
         const key = coordinateKey(object.x, object.y);
         parsed.tiles[object.y][object.x] = value;
         parsed.visuals[object.y][object.x] = object.tile;
-        parsed.objectData[key] = { type: object.type, id: object.id };
+        parsed.objectData[key] = { type: object.type, id: object.id, sourceIndex };
         if (object.type === "metal" && object.metalAmount !== undefined)
             parsed.objectData[key].metalAmount = object.metalAmount;
         if (object.type === "guard")

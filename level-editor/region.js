@@ -64,6 +64,15 @@ export function pasteRegion(level, region, { x, y }) {
             reserved.add(data.id);
             if (data.targetDoor) reserved.add(data.targetDoor);
         }
+    let nextIndex = 0;
+    for (const data of Object.values(level.objectData))
+        if (data.sourceIndex !== undefined) nextIndex = Math.max(nextIndex, data.sourceIndex + 1);
+    const order = new Map();
+    for (const { data } of cells
+        .filter((c) => c.data?.sourceIndex !== undefined)
+        .sort((a, b) => a.data.sourceIndex - b.data.sourceIndex)) {
+        order.set(data.id, nextIndex++);
+    }
     const ids = new Map();
     for (const { data } of cells)
         if (data) {
@@ -82,6 +91,7 @@ export function pasteRegion(level, region, { x, y }) {
         if (goal !== undefined) draft.goalTargets[key] = goal;
         if (data) {
             const clone = { ...structuredClone(data), id: ids.get(data.id) };
+            if (clone.sourceIndex !== undefined) clone.sourceIndex = order.get(data.id);
             if (clone.type === "switch" && ids.has(clone.targetDoor)) clone.targetDoor = ids.get(clone.targetDoor);
             draft.objectData[key] = clone;
         }

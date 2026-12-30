@@ -58,3 +58,24 @@ test("Umbenennen aktualisiert externe Verweise und lehnt Kollisionen vor jeder Ã
     assert.throws(() => renameObject(draft, "5,7", "watch"), /vergeben/);
     assert.equal(draft.objectData["5,7"].id, "neue-tuer");
 });
+test("ObjektprioritÃ¤t bleibt auch bei umgekehrter Rasterfolge und Bereichskopien erhalten", () => {
+    const draft = parseDefinition({
+        width: 20,
+        height: 8,
+        spawn: [1, 6],
+        objects: [
+            { type: "hazard", id: "first", damage: 2, x: 6, y: 5 },
+            { type: "hazard", id: "second", damage: 5, x: 5, y: 5 },
+            { type: "metal", id: "top", x: 3, y: 2, metalAmount: 0.7 },
+        ],
+    });
+    const region = copyRegion(draft, { x: 3, y: 2, width: 4, height: 4 });
+    const result = serializeLevel(pasteRegion(draft, region, { x: 10, y: 2 }));
+    assert.deepEqual(
+        result.objects.map((o) => o.id),
+        ["first", "second", "top", "first-1", "second-1", "top-1"],
+    );
+    assert.equal(result.objects[5].metalAmount, 0.7);
+    assert.ok(result.objects.every((o) => !("sourceIndex" in o)));
+    assert.deepEqual(serializeLevel(parseDefinition(result)), result);
+});

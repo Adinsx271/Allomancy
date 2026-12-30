@@ -45,9 +45,8 @@ function readLevelFile(name) {
 for (const name of readLevelFile("manifest.json").levels) {
     test(`Editor-Export erh채lt die Spieldaten von ${name}`, () => {
         const definition = readLevelFile(name);
-        // Der Editor fasst Fl채chen neu zusammen und sortiert Objekte zeilenweise.
+        // Fl채chen d체rfen neu zusammengefasst werden. Die Objektpriorit채t bleibt erhalten.
         const expected = buildRuntimeLevel(definition, name, TILE_SIZE);
-        expected.metadata.objects.sort((a, b) => a.y - b.y || a.x - b.x);
         const exported = serializeLevel(parseDefinition(definition, name));
         assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
     });
@@ -61,7 +60,6 @@ test("Objektpr체fung bleibt eigenst채ndig und beh채lt beim Export die T체rverkn�
     const original = readLevelFile("test/" + name);
     const exported = serializeLevel(parseDefinition(original, name));
     const expected = buildRuntimeLevel(original, name, TILE_SIZE);
-    expected.metadata.objects.sort((a, b) => a.y - b.y || a.x - b.x);
     assert.deepEqual(buildRuntimeLevel(exported, name, TILE_SIZE), expected);
     const door = exported.objects.find((item) => item.type === "door");
     assert.equal(exported.objects.find((item) => item.type === "switch").targetDoor, door.id);
