@@ -77,13 +77,13 @@ export function createObjectList(editor, actions) {
                         ),
                     );
                 }
-                const actions = document.createElement("span");
-                actions.className = "object-actions";
+                const buttons = document.createElement("span");
+                buttons.className = "object-actions";
                 const locate = document.createElement("button");
                 locate.type = "button";
                 locate.textContent = "Zeigen";
                 locate.addEventListener("click", () => centerOn(object.x, object.y));
-                actions.append(locate);
+                buttons.append(locate);
                 if (object.type !== "spawn") {
                     const remove = document.createElement("button");
                     remove.type = "button";
@@ -97,9 +97,9 @@ export function createObjectList(editor, actions) {
                         delete editor.level.objectData[coordinateKey(object.x, object.y)];
                         actions.refreshEditor();
                     });
-                    actions.append(remove);
+                    buttons.append(remove);
                 }
-                entry.append(content, actions);
+                entry.append(content, buttons);
                 return entry;
             }),
         );

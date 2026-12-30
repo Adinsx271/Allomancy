@@ -66,8 +66,8 @@ export function createObjectInspector(editor, actions) {
             if (objectData) appendObjectProperties(fragment, objectData, type, x, y);
         }
 
-        const actions = document.createElement("div");
-        actions.className = "inspector-actions";
+        const buttons = document.createElement("div");
+        buttons.className = "inspector-actions";
         const clearSelection = document.createElement("button");
         clearSelection.type = "button";
         clearSelection.textContent = "Auswahl aufheben";
@@ -86,8 +86,8 @@ export function createObjectInspector(editor, actions) {
             actions.setTile(x, y, TILE.empty);
             actions.refreshEditor();
         });
-        actions.append(clearSelection, remove);
-        fragment.append(actions);
+        buttons.append(clearSelection, remove);
+        fragment.append(buttons);
         editor.elements.propertyInspector.replaceChildren(fragment);
     }
     function getInspectorTypeLabels() {
