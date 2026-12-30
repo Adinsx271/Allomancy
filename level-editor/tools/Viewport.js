@@ -15,6 +15,7 @@ export function createViewport(editor, actions) {
         }
         const value = TILE[editor.activeTile];
         for (let y = rect.y; y < rect.y + rect.height; y++) {
+            actions.rememberRow(y);
             for (let x = rect.x; x < rect.x + rect.width; x++) {
                 const key = coordinateKey(x, y);
                 if (editor.level.tiles[y][x] === TILE.goal && value !== TILE.goal)

@@ -68,7 +68,8 @@ export function createCanvasTools(editor, actions) {
                             rasterBytes({ width: editor.level.width, height: editor.region.height }),
                     );
                     const draft = pasteRegion(editor.level, editor.region, editor.pointerTile);
-                    actions.pushHistory();
+                    actions.beginRasterEdit();
+                    for (let i = 0; i < editor.region.height; i++) actions.rememberRow(editor.pointerTile.y + i);
                     editor.level = draft;
                     actions.refreshEditor();
                 } catch (error) {
@@ -77,7 +78,7 @@ export function createCanvasTools(editor, actions) {
             } else actions.showToast("Zuerst einen Bereich kopieren.", true);
             return;
         }
-        actions.pushHistory();
+        actions.beginRasterEdit();
         if (editor.activeTool === "rectangle" && !temporaryErase) {
             editor.gesture = { type: "rectangle", start: editor.pointerTile, current: editor.pointerTile };
         } else {
@@ -136,6 +137,7 @@ export function createCanvasTools(editor, actions) {
         const key = `${x},${y}`;
         if (editor.gesture?.last === key) return;
         if (editor.gesture) editor.gesture.last = key;
+        actions.rememberRow(y);
         if (erase) {
             editor.level.tiles[y][x] = TILE.empty;
             editor.level.visuals[y][x] = null;
