@@ -192,16 +192,17 @@ export function parseDefinition(definition, fileName = "level.json") {
 }
 
 function compressSolidTiles(level) {
-    const visited = createTileGrid(level.width, level.height).map((row) => row.map(Boolean));
+    // Zeilenweise Verarbeitung: pro Spalte genügt das exklusive Ende des letzten Rechtecks.
+    const coveredUntil = new Uint32Array(level.width);
     const areas = [];
     for (let y = 0; y < level.height; y++) {
         for (let x = 0; x < level.width; x++) {
-            if (visited[y][x] || level.tiles[y][x] !== TILE.solid) continue;
+            if (coveredUntil[x] > y || level.tiles[y][x] !== TILE.solid) continue;
             let width = 1;
             const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[TILE.solid];
             while (
                 x + width < level.width &&
-                !visited[y][x + width] &&
+                coveredUntil[x + width] <= y &&
                 level.tiles[y][x + width] === TILE.solid &&
                 (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile
             )
@@ -209,22 +210,22 @@ function compressSolidTiles(level) {
             let height = 1;
             while (
                 y + height < level.height &&
-                rowIsSolidAndUnvisited(level, x, y + height, width, visited, visualTile)
+                rowIsSolidAndUnvisited(level, x, y + height, width, coveredUntil, visualTile)
             )
                 height++;
-            for (let areaY = y; areaY < y + height; areaY++) {
-                for (let areaX = x; areaX < x + width; areaX++) visited[areaY][areaX] = true;
-            }
+            coveredUntil.fill(y + height, x, x + width);
+
             areas.push({ type: "solid", x, y, width, height, tile: visualTile });
+            x += width - 1;
         }
     }
     return areas;
 }
 
-function rowIsSolidAndUnvisited(level, x, y, width, visited, visualTile) {
+function rowIsSolidAndUnvisited(level, x, y, width, coveredUntil, visualTile) {
     for (let column = x; column < x + width; column++) {
         if (
-            visited[y][column] ||
+            coveredUntil[column] > y ||
             level.tiles[y][column] !== TILE.solid ||
             (level.visuals[y][column] ?? DEFAULT_VISUAL[TILE.solid]) !== visualTile
         )

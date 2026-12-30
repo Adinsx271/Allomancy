@@ -78,3 +78,25 @@ test("Ältere Level bleiben lesbar, unbekannte Versionen scheitern vor der Raste
         assert.throws(() => buildRuntimeLevel(invalid, "old.json", TILE_SIZE), /Formatversion/);
     }
 });
+
+test("Spaltenkompression überdeckt jede feste Zelle exakt einmal und erhält Grafikwechsel", () => {
+    let seed = 1234;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
+    for (let n = 0; n < 35; n++) {
+        const draft = parseDefinition({ width: 3 + (random() % 63), height: 3 + (random() % 31), spawn: [1, 2] });
+        for (let y = 0; y < draft.height; y++)
+            for (let x = 0; x < draft.width; x++) {
+                if (random() % 5 === 0) continue;
+                draft.tiles[y][x] = TILE.solid;
+                draft.visuals[y][x] = Math.floor(random() / 1073741824);
+            }
+        const exported = serializeLevel(draft);
+        const roundTrip = parseDefinition(exported);
+        assert.deepEqual(roundTrip.tiles, draft.tiles);
+        assert.deepEqual(roundTrip.visuals, draft.visuals);
+        assert.equal(
+            exported.areas.reduce((sum, a) => sum + a.width * a.height, 0),
+            draft.tiles.flat().filter((t) => t === TILE.solid).length,
+        );
+    }
+});
