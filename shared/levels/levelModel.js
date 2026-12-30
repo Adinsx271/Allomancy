@@ -1,3 +1,4 @@
+import { createTerrainChunks } from "./terrainChunks.js";
 import {
     TILE_EMPTY,
     TILE_SOLID,
@@ -14,6 +15,30 @@ function buildRuntimeLevel(definition, fileName, tileSize) {
     const normalized = normalizeLevelDefinition(definition, fileName);
     const issue = getSpawnIssue(normalized);
     if (issue) throw new Error(`${fileName}: ${issue}`);
+    // Kleine Karten behalten den direkten Zeilenzugriff. Der Schwellwert wählt nur die Speicherform.
+    const { tiles, visualTiles } =
+        normalized.width * normalized.height > 65536
+            ? { tiles: createTerrainChunks(normalized) }
+            : buildRows(normalized);
+    const objects = normalized.objects.map((object) => ({
+        ...object,
+        position: [(object.x + 0.5) * tileSize, (object.y + 0.5) * tileSize],
+        active: false,
+        open: object.type === "door" ? object.open : undefined,
+    }));
+    return {
+        tiles,
+        metadata: {
+            fileName,
+            name: normalized.name,
+            spawnPosition: [normalized.spawn[0] * tileSize, normalized.spawn[1] * tileSize],
+            visualTiles,
+            objects,
+        },
+    };
+}
+
+function buildRows(normalized) {
     // Nur der Aufbau schreibt Terrain. Bei der ersten Fläche bekommt die Zeile eigene Rasterdaten.
     const empty = Object.freeze(Array(normalized.width).fill(TILE_EMPTY));
     const blank = Object.freeze(Array(normalized.width).fill(null));
@@ -31,22 +56,7 @@ function buildRuntimeLevel(definition, fileName, tileSize) {
             }
         }
     }
-    const objects = normalized.objects.map((object) => ({
-        ...object,
-        position: [(object.x + 0.5) * tileSize, (object.y + 0.5) * tileSize],
-        active: false,
-        open: object.type === "door" ? object.open : undefined,
-    }));
-    return {
-        tiles,
-        metadata: {
-            fileName,
-            name: normalized.name,
-            spawnPosition: [normalized.spawn[0] * tileSize, normalized.spawn[1] * tileSize],
-            visualTiles,
-            objects,
-        },
-    };
+    return { tiles, visualTiles };
 }
 
 function validateProject(manifestInput, definitionsByFile) {

@@ -53,8 +53,8 @@ export function getLevelMetadata(level) {
     return metadata;
 }
 
-export const levelWidth = (level) => level[0].length;
-export const levelHeight = (level) => level.length;
+export const levelWidth = (level) => level.width ?? level[0].length;
+export const levelHeight = (level) => level.height ?? level.length;
 export const levelObjects = (level) => getLevelMetadata(level).objects;
 export const levelGuards = (level) => getLevelMetadata(level).guards;
 export const combatTargets = (level) => getLevelMetadata(level).combatants;
@@ -68,9 +68,12 @@ export const fixedMetalTargets = (level) => getLevelMetadata(level).metalTargets
 export const levelSpawn = (level) => getLevelMetadata(level).spawnPosition;
 
 // Aufrufer begrenzen die Koordinaten auf das Raster.
-export const hasSolidTerrain = (level, column, row) => level[row][column] === LevelCore.TILE_SOLID;
-export const visualTileAt = (level, column, row) =>
-    getLevelMetadata(level).visualTiles[row][column] ?? LevelCore.DEFAULT_SOLID_TILE;
+export const hasSolidTerrain = (level, column, row) =>
+    level.tileAt ? level.tileAt(column, row) >= 0 : level[row][column] === LevelCore.TILE_SOLID;
+export const visualTileAt = (level, column, row) => {
+    const tile = level.tileAt ? level.tileAt(column, row) : getLevelMetadata(level).visualTiles[row][column];
+    return tile === null || tile === undefined || tile < 0 ? LevelCore.DEFAULT_SOLID_TILE : tile;
+};
 
 export function isSolidTile(level, column, row) {
     if (column < 0 || column >= levelWidth(level)) return true;
