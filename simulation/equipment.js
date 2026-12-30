@@ -33,7 +33,7 @@ export function applyEquipmentForce(target, fx, fy, time) {
             if (g.state === "windup") g.unarmedSwing = true;
             item.globalPos = [position[0], position[1] + 5];
             item.vx = g.vx;
-            item.vy = 0;
+            item.vy = g.vy;
         }
         if (!item.held) {
             item.forced = true;
@@ -44,6 +44,7 @@ export function applyEquipmentForce(target, fx, fy, time) {
     }
     const mass = target.carriedMass;
     g.metalVelocity += (fx * time) / mass;
+    g.vy += (fy * time) / mass;
 }
 
 export function updateWeapon(g, game, dt) {

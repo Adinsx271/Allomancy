@@ -159,6 +159,37 @@ test("Editor kombiniert beide Ausrüstungen auf derselben Wache", async ({ page 
     const pending = page.waitForEvent("download");
     await page.locator("#export-level").click();
     const file = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
-    expect(file.objects[0]).toMatchObject({ type: "guard", armorMetal: 1, weaponMetal: 0.5 });
+    expect(file.objects[0]).toMatchObject({ type: "guard", armorMetal: 1.5, weaponMetal: 0.5 });
     expect(serializeLevel(parseDefinition(file)).objects).toEqual(file.objects);
+});
+
+test("Metallwachen: Eisen hebt die Rüstung im Sprung an, Loslassen führt zur Landung", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/?test=gear");
+    await expect.poll(() => page.evaluate(async () => (await import("/gameRuntime.js")).game?.state)).toBe("title");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    await until(page, (s) => s.phase === "windup");
+    const box = await page.locator("#main_screen").boundingBox();
+    const position = () =>
+        page.evaluate(async () => {
+            const { game } = await import("/gameRuntime.js");
+            const [g] = (await import("/levelAccess.js")).levelGuards(game.currentLevel);
+            return {
+                x: (g.x - game.camera.x) / game.canvas.width,
+                y: (g.y - game.camera.y) / game.canvas.height,
+                height: g.feet - g.globalPos[1],
+            };
+        });
+    await page.keyboard.down("w");
+    for (let i = 0; i < 3; i++) await page.clock.fastForward(100);
+    const p = await position();
+    await page.mouse.move(box.x + p.x * box.width, box.y + p.y * box.height);
+    await page.mouse.down({ button: "right" });
+    await page.clock.fastForward(100);
+    expect((await position()).height).toBeGreaterThan(0);
+    await page.mouse.up({ button: "right" });
+    await page.keyboard.up("w");
+    for (let i = 0; i < 6; i++) await page.clock.fastForward(100);
+    expect((await position()).height).toBe(0);
 });

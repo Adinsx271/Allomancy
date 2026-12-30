@@ -229,3 +229,42 @@ test("Nahkampf unterbricht Rückholung, Lücke oder niedrige Decke verhindern si
         }
     }
 });
+test("Eisen hebt gegen Schwerkraft an, Gegenimpuls stimmt, danach Landung ohne KI-Sprung", async (t) => {
+    const { game, g, hero, act } = await scene(t, { armorMetal: 1.5 });
+    hero.globalPos = [g.x, g.y - 90];
+    hero.metalArts.ironMode = "tapping";
+    beginMetalAction(game, "pull");
+    for (let i = 0; i < 12; i++) {
+        const before = g.vy,
+            player = hero.vel[1];
+        act();
+        assert.ok(Math.abs((g.vy - before) * 90 + (hero.vel[1] - player) * 60 * 1.9) < 1e-7);
+        updateGuards(game, dt);
+    }
+    assert.ok(g.globalPos[1] < g.feet - 5);
+    assert.ok(g.vy < 0);
+    for (let i = 0; i < 90; i++) updateGuards(game, dt);
+    assert.equal(g.globalPos[1], g.feet);
+    assert.equal(g.vy, 0);
+});
+test("Boden und Decke stoppen nur die einwärts gerichtete Kraft", async (t) => {
+    const { game, g, hero, act } = await scene(t, { armorMetal: 2 }, 8, [
+        { type: "solid", x: 8, y: 7, width: 1, height: 1 },
+    ]);
+    hero.globalPos = [g.x, g.y - 90];
+    act();
+    updateGuards(game, dt);
+    assert.equal(g.vy, 0);
+    assert.equal(g.globalPos[1], 320);
+    beginMetalAction(game, "pull");
+    for (let i = 0; i < 30; i++) {
+        act();
+        updateGuards(game, dt);
+    }
+    assert.equal(g.globalPos[1], 256 + 52);
+    assert.equal(g.vy, 0);
+    beginMetalAction(game, "push");
+    act();
+    updateGuards(game, dt);
+    assert.ok(g.vy > 0);
+});
