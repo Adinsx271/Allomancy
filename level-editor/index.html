@@ -17,6 +17,7 @@
                 <button id="new-level" type="button">Neu</button>
                 <button id="import-level" type="button">Importieren</button>
                 <button id="copy-level" type="button">JSON kopieren</button>
+                <button id="playtest" type="button">▶ Testen</button>
                 <button id="export-level" class="primary" type="button">Exportieren</button>
                 <input id="file-input" type="file" accept="application/json,.json" hidden />
             </nav>
@@ -214,6 +215,9 @@
             </form>
         </dialog>
 
+        <dialog id="playtest-dialog" aria-labelledby="playtest-name">
+            <form method="dialog"><strong id="playtest-name"></strong><button>Zurück zum Editor</button></form>
+        </dialog>
         <div id="toast" role="status" aria-live="polite"></div>
     </body>
 </html>

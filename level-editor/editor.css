@@ -664,3 +664,25 @@ dialog h2 {
         display: none;
     }
 }
+
+#playtest-dialog {
+    width: min(848px, 96vw, calc((100vh - 110px) * 1.7 + 32px));
+    padding: 14px;
+}
+#playtest-dialog form {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+#playtest-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+#playtest-dialog iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 17/10;
+    border: 0;
+}

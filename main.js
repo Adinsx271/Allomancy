@@ -35,7 +35,13 @@ const audioElement = document.getElementById("theAudio");
 
 async function initializeGame() {
     const test = new URLSearchParams(window.location.search).get("test");
+    const preview = test === "editor" ? window.frameElement?.playtest : null;
+    if (test === "editor" && !preview) throw new Error("Bitte den Spieltest im Editor starten.");
     const session = await createGameSession({
+        readJson: preview
+            ? (path) =>
+                  path === "levels/manifest.json" ? preview.manifest : preview.files.get(path.slice("levels/".length))
+            : undefined,
         directory:
             test === "gear"
                 ? "levels/gear"

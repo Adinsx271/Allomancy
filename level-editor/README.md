@@ -4,6 +4,12 @@ Der Editor ist in native ES-Module aufgeteilt. Sein Datenmodell verwendet diesel
 
 Der Editor ist ein eigenständiges Browserprogramm für das JSON-Levelsystem des Hauptspiels. Er benötigt keine zusätzlichen Bibliotheken und kann über denselben lokalen Webserver unter `/level-editor/` geöffnet werden.
 
+## Entwurf direkt spielen
+
+Mit **▶ Testen** startet das aktuell geöffnete Level direkt im Editor. Ein Export ist dafür nicht nötig. Mit **Esc** pausiert das Spiel. **Zurück zum Editor** beendet die Testsitzung und behält den Entwurf. Jeder neue Test startet mit frischen Spielwerten.
+
+Der Test übernimmt eine Kopie des Entwurfs und aller über Ausgänge erreichbaren Projektlevel. Das eingestellte Startlevel bleibt unverändert. Bei fehlenden Folgeleveln, blockiertem Spawn oder ungültigen Türverweisen erscheint eine Fehlermeldung. Ein Entwurf ohne Ausgang lässt sich zum Ausprobieren starten. Unverbundene Dateien blockieren den Test nicht. Große Karten benötigen zusätzlich Speicher für die Spielraster.
+
 ## Arbeitsablauf
 
 1. Ein neues Level anlegen oder in „Projekt“ eine vorhandene Datei aus `../levels/` öffnen.

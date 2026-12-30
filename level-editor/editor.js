@@ -1,3 +1,4 @@
+import { createPlaytest } from "./playtest.js";
 import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
 import { drawBullseye } from "../trainingTarget.js";
 import { drawVial } from "../vial.js";
@@ -1438,7 +1439,27 @@ function clearLevel() {
     refreshEditor();
 }
 
+const testDialog = document.getElementById("playtest-dialog");
+testDialog.addEventListener("cancel", (event) => event.preventDefault());
+testDialog.addEventListener("close", () => testDialog.querySelector("iframe")?.remove());
+function startPlaytest() {
+    try {
+        const snapshot = createPlaytest(level, project, projectDefinitions);
+        const frame = document.createElement("iframe");
+        frame.title = "Spieltest";
+        frame.playtest = snapshot;
+        frame.src = "../?test=editor#play";
+        frame.addEventListener("load", () => frame.contentWindow?.focus());
+        document.getElementById("playtest-name").textContent = level.name;
+        testDialog.append(frame);
+        testDialog.showModal();
+    } catch (error) {
+        showToast("Spieltest: " + error.message, true);
+    }
+}
+
 function onKeyDown(event) {
+    if (testDialog.open) return;
     const editingField = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
     if (event.code === "Space" && !editingField) {
         spaceHeld = true;
@@ -1509,6 +1530,7 @@ function bindEvents() {
         if (event.submitter?.id === "confirm-new") createNewLevel(event);
     });
     document.getElementById("import-level").addEventListener("click", () => elements.fileInput.click());
+    document.getElementById("playtest").addEventListener("click", startPlaytest);
     document.getElementById("export-level").addEventListener("click", exportLevel);
     document.getElementById("copy-level").addEventListener("click", copyLevel);
     document.getElementById("export-manifest").addEventListener("click", exportManifest);
