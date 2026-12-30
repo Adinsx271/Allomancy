@@ -89,3 +89,11 @@ Zum Testen `levels/guards/watch.json` importieren und die exportierte Datei loka
 - Körpermasse `bodyMass` startet bei 60. Die Rüstung ergänzt `armorMass` 30 und `armorMetal` 1.
 - Die Waffe ergänzt `weaponMass` 5 und `weaponMetal` 0,5. Die Haltekraft `grip` beginnt bei 30 000 Simulationseinheiten, die Aufnahmereichweite `pickupRange` bei 36 px.
 - `unarmedDamage` startet bei 5 und muss eine positive ganze Zahl unter dem bewaffneten Schaden sein. Alle Ausrüstungswerte sind positiv. Die Standardwerte stehen in `EQUIPMENT` in `gameConfig.js`.
+
+## Bereiche und Dateiversion
+
+Mit **C** oder **Kopieren** ein Rechteck aufziehen. Danach markiert die Maus die linke obere Ecke der Kopie. Klicken fügt alle Zellen inklusive leerer Felder ein. **V** wählt den letzten Bereich erneut, **Esc** beendet das Werkzeug. Die Kopie bleibt nur während der Editorsitzung verfügbar. Der Spawn bleibt unverändert. **Strg+Z** macht das Einfügen in einem Schritt rückgängig.
+
+Kopierte Objekte erhalten neue IDs. Ein mitkopierter Schalter verweist auf seine mitkopierte Tür. Externe Türverweise bleiben bei passender ID erhalten. Fehlende Türen, blockierte Spawnpunkte, ungültige Wachenpositionen oder ein Überstand verhindern die gesamte Änderung.
+
+Exporte und lokale Entwürfe enthalten `formatVersion: 1`. Frühere Level ohne Versionsfeld bleiben lesbar. Unbekannte Versionen werden vor dem Rasteraufbau abgewiesen.

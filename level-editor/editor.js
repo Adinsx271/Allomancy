@@ -1,3 +1,4 @@
+import { copyRegion, pasteRegion } from "./region.js";
 import { createPlaytest } from "./playtest.js";
 import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
 import { drawBullseye } from "../trainingTarget.js";
@@ -71,6 +72,7 @@ let level = createBlankLevel("Neues Level", 48, 24, true);
 let activeTool = "brush";
 let activeTile = "solid";
 let selectedVisualTile = DEFAULT_VISUAL[TILE.solid];
+let region = null;
 let pointerTile = null;
 let inspectedTile = null;
 let gesture = null;
@@ -163,6 +165,12 @@ function render() {
     drawLevelBackground(size);
     drawTiles(size);
     if (gesture?.type === "rectangle" && gesture.current) drawRectanglePreview(size);
+    if (activeTool === "paste" && region && pointerTile) {
+        const { x, y } = pointerTile;
+        const fits = isInside(x, y) && isInside(x + region.width - 1, y + region.height - 1);
+        context.fillStyle = fits ? "#42ebae44" : "#fe575766";
+        context.fillRect(x * size, y * size, region.width * size, region.height * size);
+    }
     drawSpawn(size);
     drawGrid(size);
     drawLevelOutline(size);
@@ -371,6 +379,25 @@ function onPointerDown(event) {
         if (!temporaryErase) inspectTile(pointerTile.x, pointerTile.y);
         return;
     }
+    if (activeTool === "copy" || activeTool === "paste") {
+        if (temporaryErase) {
+            setTool("brush");
+            return;
+        }
+        if (activeTool === "copy")
+            gesture = { type: "rectangle", copy: true, start: pointerTile, current: pointerTile };
+        else if (region) {
+            try {
+                const draft = pasteRegion(level, region, pointerTile);
+                pushHistory();
+                level = draft;
+                refreshEditor();
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        } else showToast("Zuerst einen Bereich kopieren.", true);
+        return;
+    }
     pushHistory();
     if (activeTool === "rectangle" && !temporaryErase) {
         gesture = { type: "rectangle", start: pointerTile, current: pointerTile };
@@ -404,7 +431,22 @@ function onPointerMove(event) {
     render();
 }
 
-function onPointerUp() {
+function onPointerUp(event) {
+    if (gesture?.copy) {
+        const rect = normalizedRectangle(gesture.start, gesture.current);
+        gesture = null;
+        if (event.type !== "pointercancel") {
+            try {
+                region = copyRegion(level, rect);
+                setTool("paste");
+                showToast(rect.width + " × " + rect.height + " kopiert. Zum Einfügen klicken.");
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        }
+        render();
+        return;
+    }
     if (gesture?.type === "rectangle") commitRectangle();
     const changed = gesture && gesture.type !== "pan";
     gesture = null;
@@ -795,7 +837,7 @@ function setTool(tool) {
     activeTool = tool;
     elements.canvas.dataset.tool = tool;
     document
-        .querySelectorAll("[data-tool]")
+        .querySelectorAll("button[data-tool]")
         .forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
     updateToolStatus();
 }
@@ -896,6 +938,8 @@ function updateToolStatus() {
     const toolNames = {
         brush: "Pinsel",
         rectangle: "Rechteck",
+        copy: "Bereich kopieren",
+        paste: "Einfügen",
         erase: "Radierer",
         picker: "Pipette",
         inspect: "Eigenschaften",
@@ -1502,7 +1546,22 @@ function onKeyDown(event) {
         exportLevel();
         return;
     }
-    const tools = { KeyB: "brush", KeyR: "rectangle", KeyE: "erase", KeyI: "picker", KeyP: "inspect", KeyH: "pan" };
+    if (event.code === "Escape" && ["copy", "paste"].includes(activeTool)) {
+        gesture = null;
+        setTool("brush");
+        render();
+        return;
+    }
+    const tools = {
+        KeyC: "copy",
+        KeyV: "paste",
+        KeyB: "brush",
+        KeyR: "rectangle",
+        KeyE: "erase",
+        KeyI: "picker",
+        KeyP: "inspect",
+        KeyH: "pan",
+    };
     const tiles = {
         Digit1: "solid",
         Digit2: "metal",
@@ -1515,7 +1574,7 @@ function onKeyDown(event) {
         Digit9: "training",
         Digit0: "guard",
     };
-    if (tools[event.code]) setTool(tools[event.code]);
+    if (tools[event.code] && !event.ctrlKey && !event.metaKey) setTool(tools[event.code]);
     if (tiles[event.code]) setTileType(tiles[event.code]);
     if (event.code === "KeyF") fitView();
 }
@@ -1535,7 +1594,7 @@ function bindEvents() {
     elements.canvas.addEventListener("wheel", onWheel, { passive: false });
     elements.canvas.addEventListener("contextmenu", (event) => event.preventDefault());
     document
-        .querySelectorAll("[data-tool]")
+        .querySelectorAll("button[data-tool]")
         .forEach((button) => button.addEventListener("click", () => setTool(button.dataset.tool)));
     document
         .querySelectorAll("[data-tile]")
