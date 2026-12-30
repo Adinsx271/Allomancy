@@ -14,10 +14,17 @@ function buildRuntimeLevel(definition, fileName, tileSize) {
     const normalized = normalizeLevelDefinition(definition, fileName);
     const issue = getSpawnIssue(normalized);
     if (issue) throw new Error(`${fileName}: ${issue}`);
-    const tiles = Array.from({ length: normalized.height }, () => Array(normalized.width).fill(TILE_EMPTY));
-    const visualTiles = Array.from({ length: normalized.height }, () => Array(normalized.width).fill(null));
+    // Nur der Aufbau schreibt Terrain. Bei der ersten Fläche bekommt die Zeile eigene Rasterdaten.
+    const empty = Object.freeze(Array(normalized.width).fill(TILE_EMPTY));
+    const blank = Object.freeze(Array(normalized.width).fill(null));
+    const tiles = Array(normalized.height).fill(empty);
+    const visualTiles = Array(normalized.height).fill(blank);
     for (const area of normalized.areas) {
         for (let row = area.y; row < area.y + area.height; row++) {
+            if (tiles[row] === empty) {
+                tiles[row] = Array(normalized.width).fill(TILE_EMPTY);
+                visualTiles[row] = Array(normalized.width).fill(null);
+            }
             for (let column = area.x; column < area.x + area.width; column++) {
                 tiles[row][column] = TILE_SOLID;
                 visualTiles[row][column] = area.tile;
