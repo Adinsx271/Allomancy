@@ -33,3 +33,15 @@ test("Spieltest meldet unbekannte und fehlende Folgelevel sowie ungültige Schal
     files.set("b.json", { ...level(), objects: [{ type: "switch", x: 3, y: 4, targetDoor: "missing" }] });
     assert.throws(() => createPlaytest(draft, project, files), /unbekannte Tür/);
 });
+
+test("Verknüpfte Altdateien ohne Objektliste werden vor der Zielsuche normalisiert", () => {
+    const draft = parseDefinition(level("b.json"), "a.json");
+    const project = { levels: ["b.json"] };
+    const b = { width: 8, height: 6, spawn: [3, 3] };
+    const files = new Map([["b.json", b]]);
+    const result = createPlaytest(draft, project, files);
+    assert.deepEqual(result.files.get("b.json").objects, []);
+    assert.equal(b.objects, undefined);
+    b.formatVersion = 99;
+    assert.throws(() => createPlaytest(draft, project, files), /b.json.*Formatversion/);
+});

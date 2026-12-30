@@ -10,8 +10,8 @@ export function createPlaytest(level, project, definitions) {
         for (const object of definition.objects) {
             const target = LevelCore.getTargetLevel(object);
             if (!target || files.has(target) || !known.has(target)) continue;
-            if (!definitions.has(target)) throw new Error("Leveldatei fehlt: " + target);
-            files.set(target, definitions.get(target));
+            if (!definitions.get(target)) throw new Error("Leveldatei fehlt: " + target);
+            files.set(target, LevelCore.normalizeLevelDefinition(definitions.get(target), target));
         }
     }
     if (files.has("manifest.json")) throw new Error("manifest.json ist für die Projektdatei reserviert.");

@@ -27,7 +27,7 @@ import {
 } from "./editor-model.js";
 import { TILESET_GROUPS, getVisualTileName, groupContainsTile, validateTilesetGroups } from "./tileset-catalog.js";
 import { drawConnectionGraph } from "./project-graph.js";
-import { downloadJson, loadDraft, removeDraft, saveDraft } from "./editor-storage.js";
+import { downloadJson, loadDraft, saveDraft } from "./editor-storage.js";
 import { loadProject } from "./editor-project.js";
 const STORAGE_KEY = "allomancy-level-editor-v1";
 const HISTORY_LIMIT = 100;
@@ -80,6 +80,9 @@ let gesture = null;
 let spaceHeld = false;
 let toastTimer = null;
 let saveTimer = null;
+let protectDraft = false;
+let edited = false;
+let projectEdited = false;
 const history = { undo: [], redo: [] };
 const view = { x: 42, y: 42, zoom: 1 };
 const knownLevelFiles = new Set();
@@ -117,6 +120,7 @@ function restore(state) {
 }
 
 function pushHistory() {
+    edited = true;
     history.undo.push(snapshot());
     if (history.undo.length > HISTORY_LIMIT) history.undo.shift();
     history.redo.length = 0;
@@ -1343,6 +1347,10 @@ async function copyLevel() {
     }
 }
 function scheduleSave() {
+    if (protectDraft) {
+        elements.saveStatus.textContent = "Entwurf geschützt · bitte exportieren";
+        return;
+    }
     elements.saveStatus.textContent = "Ungespeicherte Änderung";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
@@ -1369,7 +1377,8 @@ function loadAutosave() {
         showToast("Lokalen Entwurf wiederhergestellt");
         return true;
     } catch {
-        removeDraft(STORAGE_KEY);
+        protectDraft = true;
+        showToast("Lokaler Entwurf nicht lesbar. Automatisches Speichern deaktiviert.", true);
         return false;
     }
 }
@@ -1377,12 +1386,13 @@ function loadAutosave() {
 async function loadLevelSuggestions(loadStartLevel) {
     try {
         const loaded = await loadProject("../levels");
+        if (projectEdited) return;
         project = loaded.project;
         projectDefinitions.clear();
         loaded.definitions.forEach((definition, fileName) => {
             if (definition) projectDefinitions.set(fileName, definition);
         });
-        if (loadStartLevel && projectDefinitions.has(project.startLevel)) {
+        if (loadStartLevel && !edited && !testDialog.open && projectDefinitions.has(project.startLevel)) {
             level = parseDefinition(projectDefinitions.get(project.startLevel), project.startLevel);
             level.fileName = project.startLevel;
             inspectedTile = null;
@@ -1431,6 +1441,7 @@ function syncCurrentProjectDefinition(definition = serializeLevel()) {
 }
 
 function addCurrentLevelToProject() {
+    projectEdited = true;
     const fileName = normalizeLevelFileName(elements.currentFile.value);
     level.fileName = fileName;
     if (!project.levels.includes(fileName)) project.levels.push(fileName);
@@ -1447,6 +1458,7 @@ function removeCurrentLevelFromProject() {
         showToast("Das Projekt benötigt mindestens ein Level", true);
         return;
     }
+    projectEdited = true;
     project.levels = project.levels.filter((candidate) => candidate !== fileName);
     projectDefinitions.delete(fileName);
     if (project.startLevel === fileName) project.startLevel = project.levels[0];
@@ -1459,8 +1471,15 @@ function loadProjectLevel(fileName) {
         showToast(`${fileName} ist noch nicht geladen`, true);
         return;
     }
+    let next;
+    try {
+        next = parseDefinition(definition, fileName);
+    } catch (error) {
+        showToast(error.message, true);
+        return;
+    }
     pushHistory();
-    level = parseDefinition(definition, fileName);
+    level = next;
     level.fileName = fileName;
     inspectedTile = null;
     syncForm();
@@ -1642,6 +1661,7 @@ function bindEvents() {
     document.getElementById("add-project-level").addEventListener("click", addCurrentLevelToProject);
     document.getElementById("remove-project-level").addEventListener("click", removeCurrentLevelFromProject);
     elements.startLevel.addEventListener("change", () => {
+        projectEdited = true;
         project.startLevel = elements.startLevel.value;
         updateProjectUI();
     });

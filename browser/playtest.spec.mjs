@@ -102,3 +102,56 @@ test("Metallmenge und umbenannte Tür gelangen ins Testspiel", async ({ page }) 
         )
         .toEqual([0.7, "neu", true]);
 });
+
+test("Unbekannter Entwurf bleibt auch nach späteren Änderungen erhalten", async ({ page }) => {
+    const key = "allomancy-level-editor-v1";
+    const raw = JSON.stringify({ definition: { formatVersion: 99, name: "Zukunft" } });
+    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, raw]);
+    await page.goto("/level-editor/");
+    await expect(page.locator("#level-name")).toHaveValue("Testlevel");
+    await page.locator("#level-name").fill("Änderung");
+    await page.locator("#level-name").press("Tab");
+    await expect(page.locator("#save-status")).toContainText("geschützt");
+    await page.keyboard.press("Control+z");
+    await expect(page.locator("#level-name")).toHaveValue("Testlevel");
+    expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(raw);
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test("Verzögerte Projektantwort respektiert Import und Mehrleveltest ohne Rückschreiben", async ({ page }) => {
+    let resume;
+    const pending = new Promise((resolve) => {
+        resume = resolve;
+    });
+    await page.route("**/levels/manifest.json", async (route) => {
+        await pending;
+        await route.continue();
+    });
+    await page.goto("/level-editor/");
+    const data = {
+        name: "Rennschutz",
+        width: 12,
+        height: 10,
+        spawn: [2.5, 8],
+        areas: [{ type: "solid", x: 0, y: 8, width: 12, height: 2 }],
+        objects: [{ type: "goal", x: 2, y: 7, targetLevel: "level-02.json" }],
+    };
+    await page
+        .locator("#file-input")
+        .setInputFiles({ name: "test.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+    const name = page.locator("#level-name");
+    await expect(name).toHaveValue(data.name);
+    await page.locator("#playtest").click();
+    await expect(page.locator("#toast")).toContainText("unbekanntes Level");
+    await expect(page.locator("#playtest-dialog iframe")).toHaveCount(0);
+    resume();
+    await expect(page.locator("#project-level-list")).toContainText("level-02.json");
+    await expect(name).toHaveValue(data.name);
+    await page.locator("#playtest").click();
+    const canvas = page.frameLocator("#playtest-dialog iframe").locator("#main_screen");
+    await expect.poll(() => canvas.evaluate(async () => (await import("/gameRuntime.js")).game?.levelIndex)).toBe(1);
+    await page.getByRole("button", { name: "Zurück zum Editor" }).click();
+    await expect(name).toHaveValue(data.name);
+    await expect(page.locator("#playtest-dialog iframe")).toHaveCount(0);
+    expect(await page.pageErrors()).toEqual([]);
+});
