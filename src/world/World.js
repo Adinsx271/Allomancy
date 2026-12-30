@@ -1,11 +1,4 @@
-import {
-    levelGuards,
-    levelObjects,
-    levelVials,
-    levelHazards,
-    levelSwitches,
-    doorById,
-} from "./LevelAccess.js";
+import { levelGuards, levelObjects, levelVials, levelHazards, levelSwitches, doorById } from "./LevelAccess.js";
 import { resetGuard } from "../entities/Enemy.js";
 import { resetTrainingTarget } from "../combat/CombatSystem.js";
 
