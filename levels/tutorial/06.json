@@ -1,0 +1,51 @@
+{
+    "formatVersion": 1,
+    "name": "Glühende Asche",
+    "width": 26,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 26,
+            "height": 3
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "hazard",
+            "id": "hazard10",
+            "x": 10,
+            "y": 11,
+            "damage": 18
+        },
+        {
+            "type": "hazard",
+            "id": "hazard18",
+            "x": 18,
+            "y": 11,
+            "damage": 18
+        },
+        {
+            "type": "checkpoint",
+            "id": "checkpoint15",
+            "x": 15,
+            "y": 11
+        },
+        {
+            "type": "goal",
+            "id": "goal24",
+            "x": 24,
+            "y": 11,
+            "targetLevel": "07.json"
+        }
+    ]
+}

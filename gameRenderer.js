@@ -15,7 +15,13 @@ export function renderCurrentState(game) {
     if (game.state === "paused") renderMessageOverlay(game.context, "Pause", "Esc: fortsetzen · R: Neustart");
     if (game.state === "gameOver") renderMessageOverlay(game.context, "Gefallen", "R: erneut versuchen");
     if (game.state === "complete")
-        renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
+        game.progress
+            ? renderMessageOverlay(
+                  game.context,
+                  "Tutorial abgeschlossen",
+                  game.progress.warning || "R · Tutorial neu starten",
+              )
+            : renderMessageOverlay(game.context, "Demo abgeschlossen", `${game.points} Punkte · R: erneut spielen`);
 }
 
 function renderGame(game) {

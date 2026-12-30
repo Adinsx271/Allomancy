@@ -1,5 +1,6 @@
 "use strict";
 
+import { openProgress } from "./progress.js";
 import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { renderCurrentState } from "./gameRenderer.js";
 import { updateGame } from "./gameStates.js";
@@ -35,6 +36,7 @@ const audioElement = document.getElementById("theAudio");
 
 async function initializeGame() {
     const test = new URLSearchParams(window.location.search).get("test");
+    const tutorial = test === null && new URLSearchParams(window.location.search).get("campaign") === "tutorial";
     const preview = test === "editor" ? window.frameElement?.playtest : null;
     if (test === "editor" && !preview) throw new Error("Bitte den Spieltest im Editor starten.");
     const session = await createGameSession({
@@ -42,24 +44,38 @@ async function initializeGame() {
             ? (path) =>
                   path === "levels/manifest.json" ? preview.manifest : preview.files.get(path.slice("levels/".length))
             : undefined,
-        directory:
-            test === "checkpoints"
-                ? "levels/checkpoints"
-                : test === "gear"
-                  ? "levels/gear"
-                  : test === "guards"
-                    ? "levels/guards"
-                    : test === "combat"
-                      ? "levels/combat"
-                      : test === "objects"
-                        ? "levels/test"
-                        : "levels",
-        autoStart: AUTO_START,
+        directory: tutorial
+            ? "levels/tutorial"
+            : test === "checkpoints"
+              ? "levels/checkpoints"
+              : test === "gear"
+                ? "levels/gear"
+                : test === "guards"
+                  ? "levels/guards"
+                  : test === "combat"
+                    ? "levels/combat"
+                    : test === "objects"
+                      ? "levels/test"
+                      : "levels",
+        autoStart: AUTO_START && !tutorial,
     });
     Object.assign(session, { canvas, context, tiles, titleScreen, layers, heroSprites });
     // Audio prüft wie bisher den Zustand vor der Eingabeverarbeitung.
     bindGameAudio(session, audioElement);
     session.input = new InputController(session);
+    if (tutorial) {
+        session.progress = openProgress(session);
+        session.progress.restart = () =>
+            !session.progress.record ||
+            (window.confirm("Tutorial neu starten und Spielstand löschen?") && session.progress.clear());
+    }
+    session.showTutorial = test === null && !tutorial;
+    window.addEventListener("keydown", (event) => {
+        if (session.state !== "title" || event.repeat) return;
+        if (session.showTutorial && event.code === "KeyT") window.location.assign("?campaign=tutorial");
+        if (tutorial && event.code === "Delete" && window.confirm("Tutorial-Spielstand löschen?"))
+            session.progress.clear();
+    });
     setGame(session);
 }
 

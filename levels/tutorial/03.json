@@ -1,0 +1,49 @@
+{
+    "formatVersion": 1,
+    "name": "Der Münzhof",
+    "width": 26,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 26,
+            "height": 3
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "training",
+            "id": "training12",
+            "x": 12,
+            "y": 11
+        },
+        {
+            "type": "vial",
+            "id": "vial6",
+            "x": 6,
+            "y": 11
+        },
+        {
+            "type": "metal",
+            "id": "metal18",
+            "x": 18,
+            "y": 8
+        },
+        {
+            "type": "goal",
+            "id": "goal24",
+            "x": 24,
+            "y": 11,
+            "targetLevel": "04.json"
+        }
+    ]
+}

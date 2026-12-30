@@ -1,0 +1,38 @@
+{
+    "formatVersion": 1,
+    "name": "Der weite Graben",
+    "width": 30,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 3
+        },
+        {
+            "type": "solid",
+            "x": 19,
+            "y": 12,
+            "width": 11,
+            "height": 3
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "goal",
+            "id": "goal28",
+            "x": 28,
+            "y": 11,
+            "targetLevel": "06.json"
+        }
+    ]
+}

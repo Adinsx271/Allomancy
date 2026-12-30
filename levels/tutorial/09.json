@@ -1,0 +1,72 @@
+{
+    "formatVersion": 1,
+    "name": "Über den Dächern",
+    "width": 44,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 18,
+            "height": 3
+        },
+        {
+            "type": "solid",
+            "x": 24,
+            "y": 12,
+            "width": 20,
+            "height": 3
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "hazard",
+            "id": "hazard8",
+            "x": 8,
+            "y": 11,
+            "damage": 20
+        },
+        {
+            "type": "checkpoint",
+            "id": "checkpoint13",
+            "x": 13,
+            "y": 11
+        },
+        {
+            "type": "checkpoint",
+            "id": "checkpoint27",
+            "x": 27,
+            "y": 11
+        },
+        {
+            "type": "guard",
+            "id": "guard35",
+            "x": 35,
+            "y": 11,
+            "sight": 180,
+            "armorMetal": 1,
+            "weaponMetal": 0.5
+        },
+        {
+            "type": "vial",
+            "id": "vial29",
+            "x": 29,
+            "y": 11
+        },
+        {
+            "type": "goal",
+            "id": "goal42",
+            "x": 42,
+            "y": 11,
+            "targetLevel": "10.json"
+        }
+    ]
+}

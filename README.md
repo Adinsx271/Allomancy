@@ -193,3 +193,39 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 Die Bergkulisse stammt von Luis Zuno (`@ansimuz`) und steht laut beiliegender Datei unter CC0; siehe `assets/parallax_mountain_pack/license.txt`.
 
 Das lokale Beispielarchiv enthält Hinweise auf ZeroDayArcade und die dort verwendeten Medien. Siehe [Prüfabläufe und Rechteübersicht](QA.md). Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
+
+## Lineares Tutorial und lokaler Fortschritt
+
+Am Titel startet **Enter** die bisherige Demo. **T** öffnet das separate Tutorial
+(`?campaign=tutorial`). Dort beginnt **Enter** die Reise oder setzt den letzten Stand fort.
+Nach dem letzten Ausgang führt Fortsetzen zur Abschlussanzeige. Es gibt keine Levelauswahl.
+
+1. Bewegung mit A/D, S und W
+2. Eisen und Stahl am festen Träger mit rechter und linker Maustaste
+3. Münzwurf mit Leertaste und Stoß gegen eine abgestützte Münze
+4. Gewicht mit E speichern, bei vollem Speicher mit Q Gewicht abrufen
+5. Tempo mit C speichern, mit Shift abrufen und mit Anlauf springen
+6. Gefahren überspringen und Fahnen berühren
+7. Wache bekämpfen oder umgehen
+8. Schalter auf einer Anhöhe und Tor kombinieren
+9. Gefahren, Graben und ausgerüstete Wache überwinden
+10. Beide Tore nacheinander öffnen und den Ausgang erreichen
+
+Die Hinweise beschreiben mögliche Lösungen. Der Ausgang überprüft keine vorgeschriebene
+Tastenfolge. Münzen und Brennmetalle sind keine Pflichtressourcen.
+
+### Speichern und Löschen
+
+Das Tutorial nutzt einen Platz im lokalen Browserspeicher desselben Ursprungs
+(`allomancy.tutorial`, Version 1). Beim Betreten einer Fahne wird die Welt gesichert,
+beim Levelwechsel der Eintritt ins nächste Level mit den übernommenen Vorräten und am Ende
+der abgeschlossene Lauf. Tod lädt die aktive Fahne gemäß der bestehenden Checkpointregel.
+Neuladen und Enter setzen am letzten Autosave fort. **R** startet den gesamten Lauf neu
+und löscht nach Bestätigung den vorhandenen Stand. **Entf** löscht am Tutorialtitel nach
+Bestätigung. Demo, Editor und Testprojekte greifen nicht auf diesen Platz zu.
+
+Bei Speicherfehlern erscheint ein Hinweis. Ungültige Daten werden bis zur Löschung
+geschützt. Bei einem erkannten Konflikt zwischen Tabs bitte neu laden. Gleichzeitige
+Schreibzugriffe sind nicht transaktional abgesichert. Die Prüfsumme erkennt versehentliche
+Beschädigungen. Bei inkompatiblen Änderungen an Welt oder Regeln die Version anheben.
+Gelöschte Browserdaten gehen verloren, es gibt keine Cloudkopie.

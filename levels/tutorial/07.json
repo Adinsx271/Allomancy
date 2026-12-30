@@ -1,0 +1,45 @@
+{
+    "formatVersion": 1,
+    "name": "Die Torwache",
+    "width": 26,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 26,
+            "height": 3
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "guard",
+            "id": "guard16",
+            "x": 16,
+            "y": 11,
+            "patrolTiles": 2,
+            "sight": 220
+        },
+        {
+            "type": "vial",
+            "id": "vial21",
+            "x": 21,
+            "y": 11
+        },
+        {
+            "type": "goal",
+            "id": "goal24",
+            "x": 24,
+            "y": 11,
+            "targetLevel": "08.json"
+        }
+    ]
+}

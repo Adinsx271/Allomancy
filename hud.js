@@ -1,6 +1,18 @@
 import { GAMEPLAY, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { getMetalMode } from "./metal.js";
 
+const hints = [
+    "D laufen · S im Tunnel halten · danach mit W über die Stufe",
+    "Auf den Träger über dir zielen · rechts ziehen, links abstoßen",
+    "Leertaste wirft eine Münze · links gegen die Münze stoßen · am Boden als Anker nutzen",
+    "E speichert Gewicht · leichter mit W hochspringen · bei vollem Speicher zuerst Q nutzen",
+    "C lädt Tempo · Shift schaltet Schub ein · mit Anlauf kurz vor der Kante W drücken",
+    "Mit W über beide Gefahren springen · die Fahne sichert deinen Zustand",
+    "F trifft im Nahkampf · mit 1 Weißblech einschalten oder der Wache ausweichen",
+    "Mit E und W oder Eisen zum Schalter über der Stufe · durch das offene Tor",
+    "Gefahr überspringen · mit Shift und W über den Abgrund · Wache passieren",
+    "Q schafft Platz für E · oben zum ersten Schalter · mit S zum zweiten · zum Ausgang",
+];
 export function drawHud(context, game) {
     const mode = getMetalMode(game.hero);
     const modeLabel = mode === "pull" ? "ZIEHEN" : mode === "push" ? "STOSSEN" : "AUS";
@@ -92,6 +104,26 @@ export function drawHud(context, game) {
     context.fillText("Links Stoßen · Rechts Ziehen · Q/E Gewicht umschalten", SCREEN_WIDTH - 384, 52);
     context.fillText("C/Shift Tempo umschalten · 1 Weißblech umschalten", SCREEN_WIDTH - 384, 72);
     context.fillText("Esc Pause · R Neustart", SCREEN_WIDTH - 384, 92);
+    if (game.progress) {
+        context.fillStyle = "#101623";
+        context.fillRect(0, 418, SCREEN_WIDTH, 62);
+        context.textAlign = "center";
+        context.fillStyle = "#ffe08c";
+        context.font = "bold 15px system-ui";
+        context.fillText(
+            game.progress.warning ||
+                "Tutorial · " +
+                    (game.levelIndex + 1) +
+                    "/" +
+                    hints.length +
+                    (game.checkpoint ? " · Checkpoint aktiv" : ""),
+            408,
+            440,
+        );
+        context.fillStyle = "white";
+        context.font = "14px system-ui";
+        context.fillText(hints[game.levelIndex], 408, 464, 790);
+    }
     context.restore();
 }
 
@@ -120,12 +152,26 @@ export function renderTitleScreen(game) {
     context.fillText("Nutze Metall, um den leuchtenden Ausgang zu erreichen.", SCREEN_WIDTH / 2, 220);
     context.fillStyle = "#f7e36d";
     context.font = "bold 24px system-ui, sans-serif";
-    context.fillText("ENTER zum Starten", SCREEN_WIDTH / 2, 292);
+    context.fillText(
+        game.progress?.record
+            ? "ENTER · Tutorial " +
+                  (game.progress.record.kind === "complete"
+                      ? "abgeschlossen"
+                      : "fortsetzen · " + (game.progress.record.levelIndex + 1))
+            : game.progress
+              ? "ENTER · Tutorial starten"
+              : "ENTER zum Starten",
+        SCREEN_WIDTH / 2,
+        292,
+    );
     context.fillStyle = "#d7dbe7";
     context.font = "16px system-ui, sans-serif";
     context.fillText("F: Nahkampf · Leertaste: Münze · Links: Stoßen · Rechts: Ziehen", SCREEN_WIDTH / 2, 334);
     context.font = "14px system-ui, sans-serif";
     context.fillText("Q/E: Gewicht · C/Shift: Tempo · 1: Weißblech", SCREEN_WIDTH / 2, 365);
+    if (game.showTutorial) context.fillText("T · Separate Tutorialkampagne", 408, 407);
+    if (game.progress)
+        context.fillText(game.progress.warning || "Lokaler Autosave · Entf löscht den Tutorial-Spielstand", 408, 407);
     context.textAlign = "start";
 }
 

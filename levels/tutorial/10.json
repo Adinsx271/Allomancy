@@ -1,0 +1,103 @@
+{
+    "formatVersion": 1,
+    "name": "Das letzte Tor",
+    "width": 39,
+    "height": 15,
+    "spawn": [2.5, 12],
+    "areas": [
+        {
+            "type": "solid",
+            "x": 0,
+            "y": 12,
+            "width": 39,
+            "height": 3
+        },
+        {
+            "type": "solid",
+            "x": 9,
+            "y": 10,
+            "width": 4,
+            "height": 2
+        },
+        {
+            "type": "solid",
+            "x": 17,
+            "y": 0,
+            "width": 1,
+            "height": 10
+        },
+        {
+            "type": "solid",
+            "x": 22,
+            "y": 8,
+            "width": 4,
+            "height": 2
+        },
+        {
+            "type": "solid",
+            "x": 32,
+            "y": 0,
+            "width": 1,
+            "height": 10
+        }
+    ],
+    "objects": [
+        {
+            "type": "checkpoint",
+            "id": "checkpoint4",
+            "x": 4,
+            "y": 11
+        },
+        {
+            "type": "door",
+            "id": "door17",
+            "x": 17,
+            "y": 11
+        },
+        {
+            "type": "switch",
+            "id": "switch10",
+            "x": 10,
+            "y": 9,
+            "targetDoor": "door17"
+        },
+        {
+            "type": "metal",
+            "id": "metal12",
+            "x": 12,
+            "y": 6
+        },
+        {
+            "type": "checkpoint",
+            "id": "checkpoint20",
+            "x": 20,
+            "y": 11
+        },
+        {
+            "type": "door",
+            "id": "door32",
+            "x": 32,
+            "y": 11
+        },
+        {
+            "type": "switch",
+            "id": "switch24",
+            "x": 24,
+            "y": 11,
+            "targetDoor": "door32"
+        },
+        {
+            "type": "hazard",
+            "id": "hazard29",
+            "x": 29,
+            "y": 11,
+            "damage": 15
+        },
+        {
+            "type": "goal",
+            "id": "goal37",
+            "x": 37,
+            "y": 11
+        }
+    ]
+}
