@@ -1,5 +1,6 @@
 import { checkAllocation, rasterBytes } from "../model/grid-memory.js";
-import { getSpawnIssue } from "../../shared/levels/levelModel.js";
+import { getSpawnIssue } from "../../shared/levels/levelValidation.js";
+
 import {
     slugify,
     normalizeLevelFileName,

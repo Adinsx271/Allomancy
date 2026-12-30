@@ -2,10 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setupGame } from "../fixtures/gameFixture.js";
 import { fireCoin, updateProjectiles } from "../../src/entities/Coin.js";
+
 import { trainingTargets } from "../../src/world/LevelAccess.js";
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
 import { applyAllomancyToCoin, updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+
 import { coinDamage, resolveCoinHits } from "../../src/combat/CombatSystem.js";
+
 import { FIXED_TIME_STEP as dt } from "../../shared/config/config.js";
 
 async function scene(t) {

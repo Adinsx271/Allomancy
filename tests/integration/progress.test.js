@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setupGame } from "../fixtures/gameFixture.js";
-import { startGame } from "../../src/core/Game.js";
+import { startGame } from "../../src/world/LevelManager.js";
+
 import { getLevelMetadata } from "../../src/world/LevelAccess.js";
 import { openProgress, SLOT } from "../../src/persistence/SaveGame.js";
 import { fireCoin } from "../../src/entities/Coin.js";

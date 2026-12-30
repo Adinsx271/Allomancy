@@ -1,4 +1,6 @@
-import { LevelCore, isValidLevelSize } from "../../shared/levels/levelModel.js";
+import { LevelCore } from "../../shared/levels/levelModel.js";
+
+import { isValidLevelSize } from "../../shared/levels/levelValidation.js";
 
 import { guardFields, TILE_SIZE } from "../../shared/config/config.js";
 export { TILE_SIZE };

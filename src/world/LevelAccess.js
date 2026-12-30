@@ -1,5 +1,6 @@
 import { createGuard } from "../entities/Enemy.js";
 import { resetTrainingTarget } from "../combat/CombatSystem.js";
+
 import { LevelCore } from "../../shared/levels/levelModel.js";
 
 const levelMetadata = new WeakMap();

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../../src/world/World.js";
+import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../../src/physics/TileCollision.js";
+
 import { doorById } from "../../src/world/LevelAccess.js";
 import { takeDamage } from "../../src/combat/DamageSystem.js";
 import { setupGame } from "../fixtures/gameFixture.js";

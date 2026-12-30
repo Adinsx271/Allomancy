@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGameSession } from "../../src/core/GameSession.js";
 import { getLevelMetadata } from "../../src/world/World.js";
-import { getMetalTargets } from "../../src/abilities/MetalPushPull.js";
+
+import { getMetalTargets } from "../../src/abilities/MetalTargeting.js";
+
 import { setupGame } from "../fixtures/gameFixture.js";
 import { TILE_SIZE } from "../../shared/config/config.js";
 

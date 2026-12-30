@@ -1,7 +1,8 @@
 import { updateWeapon } from "../entities/Equipment.js";
 import { GAMEPLAY, TILE_SIZE } from "../../shared/config/config.js";
 import { levelHeight, levelGuards, isSolidTile } from "../world/LevelAccess.js";
-import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../world/World.js";
+import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../physics/TileCollision.js";
+
 import { decideGuard } from "./EnemyAI.js";
 
 export function updateGuards(game, dt) {

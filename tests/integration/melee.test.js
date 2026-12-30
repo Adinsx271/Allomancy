@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setupGame } from "../fixtures/gameFixture.js";
 import { trainingTargets } from "../../src/world/LevelAccess.js";
-import { attackPhase, COMBAT, meleeArc, touchesArc } from "../../src/combat/CombatSystem.js";
+import { meleeArc, touchesArc } from "../../src/combat/Hitbox.js";
+
+import { attackPhase, COMBAT } from "../../src/combat/Attacks.js";
 
 test("Ein aktiver Schlag trifft beide Scheiben je einmal, die hintere bleibt unverletzt", async (t) => {
     const { game, hero, step, press } = await setupGame(t, {

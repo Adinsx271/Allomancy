@@ -1,9 +1,13 @@
-import { COMBAT, meleeArc, attackPhase } from "../combat/CombatSystem.js";
+import { meleeArc } from "../combat/Hitbox.js";
+
+import { COMBAT, attackPhase } from "../combat/Attacks.js";
+
 import { updateCrouch, applyMovementInput, advanceHero } from "../components/Movement.js";
 import { regenerateHealth, takeDamage, applyFallDamage } from "../combat/DamageSystem.js";
 import { updateMetalArts } from "../abilities/AbilityController.js";
 import { GAMEPLAY, HERO_SIZE, TILE_SIZE } from "../../shared/config/config.js";
-import { isSolidTile, isSpriteGrounded } from "../world/World.js";
+import { isSolidTile } from "../world/World.js";
+import { isSpriteGrounded } from "../physics/TileCollision.js";
 
 export class Hero {
     constructor(x, y) {

@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { FIXED_TIME_STEP, GAMEPLAY, TILE_SIZE } from "../../shared/config/config.js";
 import { Hero } from "../../src/entities/Player.js";
 import { fireCoin } from "../../src/entities/Coin.js";
+
 import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+
 import { setupGame } from "../fixtures/gameFixture.js";
 
 function aim(game, button, x, y) {

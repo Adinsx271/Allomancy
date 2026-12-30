@@ -4,15 +4,14 @@ import { setupGame } from "../fixtures/gameFixture.js";
 import { levelGuards } from "../../src/world/LevelAccess.js";
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
 import { FIXED_TIME_STEP as dt } from "../../shared/config/config.js";
-import {
-    getMetalTargets,
-    updateMetalInteraction,
-    reconcileTargets,
-    snapshotTargets,
-} from "../../src/abilities/MetalPushPull.js";
+import { updateMetalInteraction, reconcileTargets, snapshotTargets } from "../../src/abilities/MetalPushPull.js";
+
+import { getMetalTargets } from "../../src/abilities/MetalTargeting.js";
+
 import { updateGuards } from "../../src/ai/GuardSystem.js";
 import { updateWeapon } from "../../src/entities/Equipment.js";
 import { fireCoin } from "../../src/entities/Coin.js";
+
 import { parseDefinition, serializeLevel } from "../../level-editor/model/editor-model.js";
 import { readFileSync } from "node:fs";
 const both = { armorMetal: 1, weaponMetal: 0.5 };

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseDefinition, serializeLevel } from "../../level-editor/model/editor-model.js";
 import { createPlaytest } from "../../level-editor/project/playtest.js";
 import { LevelCore } from "../../shared/levels/levelModel.js";
+
 import { TILE_SIZE } from "../../shared/config/config.js";
 
 const root = fileURLToPath(new URL("../../levels/", import.meta.url));

@@ -1,5 +1,6 @@
 import { HERO_SIZE, TILE_SIZE } from "../../shared/config/config.js";
-import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../world/World.js";
+import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../physics/TileCollision.js";
+
 const CROUCH_HEIGHT = Math.round(HERO_SIZE[1] * 0.6);
 const CROUCH_SPEED_FACTOR = 0.5;
 const SLIDE_FRICTION_FACTOR = 0.25;

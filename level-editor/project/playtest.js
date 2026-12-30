@@ -1,4 +1,5 @@
 import { LevelCore } from "../../shared/levels/levelModel.js";
+
 import { serializeLevel } from "../model/editor-model.js";
 
 // Nur erreichbare Dateien übernehmen. Unfertige, unabhängige Entwürfe dürfen den Test nicht blockieren.

@@ -1,5 +1,8 @@
 import { checkAllocation, rasterBytes } from "../model/grid-memory.js";
-import { LevelCore, isValidLevelSize } from "../../shared/levels/levelModel.js";
+import { LevelCore } from "../../shared/levels/levelModel.js";
+
+import { isValidLevelSize } from "../../shared/levels/levelValidation.js";
+
 import { createBlankLevel, slugify, normalizeLevelFileName } from "../model/editor-model.js";
 import { drawConnectionGraph } from "../rendering/project-graph.js";
 import { downloadJson } from "../storage/editor-storage.js";

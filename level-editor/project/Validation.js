@@ -1,4 +1,5 @@
-import { getSpawnIssue } from "../../shared/levels/levelModel.js";
+import { getSpawnIssue } from "../../shared/levels/levelValidation.js";
+
 import { TILE } from "../model/editor-model.js";
 export function createValidation(editor, actions) {
     function validateLevel(definition, analysis = actions.analyzeLevel()) {

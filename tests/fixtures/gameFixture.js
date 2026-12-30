@@ -1,6 +1,8 @@
 import { FIXED_TIME_STEP } from "../../shared/config/config.js";
 import { createGameSession } from "../../src/core/GameSession.js";
-import { startGame, updateGame } from "../../src/core/Game.js";
+import { updateGame } from "../../src/core/Game.js";
+import { startGame } from "../../src/world/LevelManager.js";
+
 import { InputController } from "../../src/input/InputManager.js";
 
 // Nur die Browserumgebung ersetzen. Levelaufbau, Eingaben und Simulation laufen wie im Spiel.

@@ -1,7 +1,7 @@
 import { levelHeight, levelSpawn } from "../world/LevelAccess.js";
 import { GAMEPLAY, SCREEN_HEIGHT, TILE_SIZE } from "../../shared/config/config.js";
 import { Hero } from "../entities/Player.js";
-import { loadLevelProject } from "../world/World.js";
+import { loadLevelProject } from "../world/LevelLoader.js";
 
 export async function createGameSession({ directory = "levels", autoStart = false, readJson } = {}) {
     const { manifest, levels } = await loadLevelProject(directory, readJson);

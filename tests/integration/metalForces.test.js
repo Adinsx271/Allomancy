@@ -4,11 +4,13 @@ import assert from "node:assert/strict";
 import { FIXED_TIME_STEP as dt, GAMEPLAY } from "../../shared/config/config.js";
 import { Hero } from "../../src/entities/Player.js";
 import { fireCoin, updateProjectiles } from "../../src/entities/Coin.js";
+
 import {
     applyAllomancyToCoin,
     isCoinAnchoredForForce,
     updateMetalInteraction,
 } from "../../src/abilities/MetalPushPull.js";
+
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
 import { setupGame } from "../fixtures/gameFixture.js";
 

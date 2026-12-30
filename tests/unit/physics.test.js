@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { moveCoinWithTileCollisions } from "../../src/physics/Collision.js";
 import { METAL_FORCE, isCoinAnchoredForForce, applyAllomancyToCoin } from "../../src/abilities/MetalPushPull.js";
+
 import { COIN_PHYSICS, coinTouchesHero } from "../../src/entities/Coin.js";
 
 function hero(x = 100, centerY = 100) {

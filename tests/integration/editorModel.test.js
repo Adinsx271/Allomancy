@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { TILE_SIZE } from "../../shared/config/config.js";
 import { buildRuntimeLevel } from "../../shared/levels/levelModel.js";
+
 import { parseDefinition, serializeLevel, TILE } from "../../level-editor/model/editor-model.js";
 
 test("Editor und Spiel verwenden dasselbe normalisierte Levelformat", () => {

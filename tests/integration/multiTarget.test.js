@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { setupGame } from "../fixtures/gameFixture.js";
 import { FIXED_TIME_STEP as dt } from "../../shared/config/config.js";
 import { fireCoin, updateProjectiles } from "../../src/entities/Coin.js";
+
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
 import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+
 import { drawHud } from "../../src/ui/HUD.js";
+
 import { targetIndicesInCone } from "../../shared/math/angles.js";
 
 const anchors = [8, 9].map((y) => ({ type: "metal", x: 9, y }));

@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fireCoin, updateProjectiles } from "../../src/entities/Coin.js";
+
 import { FIXED_TIME_STEP as dt } from "../../shared/config/config.js";
 import { beginMetalAction, updateMetalTarget } from "../../src/input/GameActions.js";
-import { getMetalTargets, updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+
+import { getMetalTargets } from "../../src/abilities/MetalTargeting.js";
+
 import { drawHud } from "../../src/ui/HUD.js";
+
 import { setupGame } from "../fixtures/gameFixture.js";
 
 function label(game) {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkAllocation, rasterBytes, snapshotRows } from "../../level-editor/model/grid-memory.js";
 import { parseDefinition } from "../../level-editor/model/editor-model.js";
-import { normalizeLevelDefinition } from "../../shared/levels/levelModel.js";
+import { normalizeLevelDefinition } from "../../shared/levels/levelValidation.js";
 
 test("Riesiger Altentwurf wird geprüft und vor jeder Rasteranlage abgebrochen", () => {
     const large = { width: 1000000, height: 1000000, spawn: [1, 2] };

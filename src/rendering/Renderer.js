@@ -2,10 +2,17 @@ import { keyText } from "../ui/SettingsMenu.js";
 import { drawGuard } from "./EnemyRenderer.js";
 import { levelGuards, levelGoals } from "../world/LevelAccess.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../shared/config/config.js";
-import { drawProjectiles } from "../entities/Coin.js";
-import { drawLevelObjects, drawLevelTiles } from "../world/World.js";
-import { drawMetalLinks } from "../abilities/MetalPushPull.js";
-import { drawHud, renderMessageOverlay, renderTitleScreen } from "../ui/HUD.js";
+import { drawProjectiles } from "./CoinRenderer.js";
+
+import { drawLevelObjects, drawLevelTiles } from "./TileRenderer.js";
+import { drawMetalLinks } from "./MetalRenderer.js";
+
+import { drawHud } from "../ui/HUD.js";
+import { renderTitleScreen } from "../ui/MainMenu.js";
+
+import { renderMessageOverlay } from "../ui/PauseMenu.js";
+
+import { drawParallax } from "./Parallax.js";
 
 export function renderCurrentState(game) {
     if (game.state === "title") {
@@ -43,16 +50,6 @@ function renderGame(game) {
     game.hero.draw(context, game.heroSprites);
     game.feedback?.draw(context);
     drawHud(context, game);
-}
-
-function drawParallax(context, layers, cameraX, cameraY) {
-    context.drawImage(layers[0], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    for (let index = 1; index < layers.length; index++) {
-        const parallaxX = -((cameraX * (0.015 * Math.pow(2, index))) % SCREEN_WIDTH);
-        const parallaxY = -cameraY * (0.015 * index);
-        context.drawImage(layers[index], parallaxX, parallaxY, SCREEN_WIDTH, SCREEN_HEIGHT);
-        context.drawImage(layers[index], parallaxX + SCREEN_WIDTH, parallaxY, SCREEN_WIDTH, SCREEN_HEIGHT);
-    }
 }
 
 function drawGoals(context, game) {

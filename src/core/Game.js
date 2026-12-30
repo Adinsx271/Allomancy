@@ -1,16 +1,20 @@
-import { saveContact, restoreCheckpoint, restoreWorld } from "../persistence/WorldSnapshot.js";
+import { saveContact, restoreCheckpoint } from "../persistence/WorldSnapshot.js";
 import { clearSight } from "../ai/EnemyAI.js";
 import { updateGuards } from "../ai/GuardSystem.js";
 import { updateCombat } from "../combat/CombatSystem.js";
-import { combatTargets, levelHeight, levelWidth, levelSpawn, levelGoals } from "../world/LevelAccess.js";
+
+import { combatTargets, levelHeight, levelGoals } from "../world/LevelAccess.js";
 import { updateProjectiles } from "../entities/Coin.js";
-import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, GAMEPLAY } from "../../shared/config/config.js";
+
+import { TILE_SIZE } from "../../shared/config/config.js";
 import { setGameState } from "./GameState.js";
-import { createInitialCamera } from "./GameSession.js";
-import { Hero } from "../entities/Player.js";
-import { objectTouchesHero, isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "../world/World.js";
+import { objectTouchesHero, updateLevelObjects } from "../world/World.js";
 import { LevelCore } from "../../shared/levels/levelModel.js";
+
 import { snapshotTargets, reconcileTargets, updateMetalInteraction } from "../abilities/MetalPushPull.js";
+
+import { updateCamera } from "../rendering/Camera.js";
+import { enterLevel } from "../world/LevelManager.js";
 
 function onDeath(game) {
     game.feedback?.reset();
@@ -82,64 +86,4 @@ export function updateGame(game, deltaTime) {
         game.feedback?.emit("flag", hero.globalPos[0], hero.globalPos[1] - 32);
         game.progress?.save("checkpoint");
     }
-}
-
-function updateCamera(game, deltaTime) {
-    const width = levelWidth(game.currentLevel) * TILE_SIZE;
-    const height = levelHeight(game.currentLevel) * TILE_SIZE;
-    const lookAhead = Math.max(-90, Math.min(90, game.hero.vel[0] * 0.3));
-    const desiredX = game.hero.globalPos[0] - SCREEN_WIDTH * 0.43 + lookAhead;
-    const desiredY = game.hero.globalPos[1] - SCREEN_HEIGHT * 0.78;
-    const targetX = Math.max(0, Math.min(desiredX, width - SCREEN_WIDTH));
-    const targetY = Math.max(0, Math.min(desiredY, height - SCREEN_HEIGHT));
-    const smoothing = 1 - Math.exp(-7 * deltaTime);
-    game.camera.x += (targetX - game.camera.x) * smoothing;
-    game.camera.y += (targetY - game.camera.y) * smoothing;
-}
-
-export function startGame(game) {
-    const record = game.progress?.record;
-    if (record) {
-        enterLevel(game, record.levelIndex);
-        if (restoreWorld(game, record)) {
-            if (record.kind === "checkpoint") game.checkpoint = record;
-            setGameState(game, record.kind === "complete" ? "complete" : "playing");
-            return;
-        }
-    }
-    resetGame(game);
-}
-
-function enterLevel(game, levelIndex, previousHero = null) {
-    if (levelIndex < 0 || levelIndex >= game.levels.length) throw new Error(`Ungültiger Levelindex: ${levelIndex}`);
-    game.input.releaseMetalTarget();
-    game.input.resetAbilityToggles();
-    game.feedback?.reset();
-    game.checkpoint = null;
-    game.checkpointContacts = new Set();
-    game.levelIndex = levelIndex;
-    resetLevelObjects(game.currentLevel);
-    const spawnPosition = levelSpawn(game.currentLevel);
-    game.hero = new Hero(...spawnPosition);
-    // Nur beim regulären Übergang. Der Münzvorrat liegt bereits auf game.
-    if (previousHero) {
-        game.hero.health = previousHero.health;
-        Object.assign(game.hero.burn, previousHero.burn);
-        for (const reserve of ["ironReserve", "steelReserve", "pewterReserve"]) {
-            game.hero.metalArts[reserve] = previousHero.metalArts[reserve];
-        }
-    }
-    game.projectiles = [];
-    Object.assign(game.camera, createInitialCamera(game.currentLevel, spawnPosition));
-    game.hero.isGrounded = isSpriteGrounded(game.hero, game.currentLevel);
-    game.hero.adjustRenderPos(game.camera.x, game.camera.y);
-}
-
-export function resetGame(game) {
-    game.input.releaseMetalTarget();
-    enterLevel(game, game.startLevelIndex);
-    game.coinInventory = GAMEPLAY.startingCoins;
-    game.points = 0;
-    game.elapsedTime = 0;
-    setGameState(game, "playing");
 }

@@ -1,4 +1,4 @@
-import { COMBAT } from "../../src/combat/CombatSystem.js";
+import { COMBAT } from "../../src/combat/Attacks.js";
 
 export function drawBullseye(ctx, x, y, radius, flash = false) {
     for (const [scale, color] of [

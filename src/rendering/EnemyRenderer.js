@@ -1,4 +1,4 @@
-import { COMBAT } from "../combat/CombatSystem.js";
+import { COMBAT } from "../combat/Attacks.js";
 
 export function drawGuard(ctx, g, camera) {
     const weapon = g.weapon;

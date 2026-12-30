@@ -1,4 +1,5 @@
-import { DEFAULT_KEYS, resolveKeys } from "../input/InputManager.js";
+import { DEFAULT_KEYS, resolveKeys } from "../input/bindings.js";
+
 import { performAction } from "../input/GameActions.js";
 const names = {
     start: "Start",

@@ -1,7 +1,9 @@
 import { updateCoinContacts } from "../physics/Collision.js";
 import { GAMEPLAY, TILE_SIZE } from "../../shared/config/config.js";
-import { applyEquipmentForce, equipmentTargets } from "../entities/Equipment.js";
-import { levelGuards, fixedMetalTargets, isSolidTile } from "../world/LevelAccess.js";
+import { applyEquipmentForce } from "../entities/Equipment.js";
+import { isSolidTile } from "../world/LevelAccess.js";
+import { getMetalTargets } from "./MetalTargeting.js";
+import { getMetalMode } from "./MetalMode.js";
 
 export const METAL_FORCE = Object.freeze({
     nearCoinAcceleration: 1500,
@@ -98,16 +100,6 @@ export function updateMetalInteraction(game, deltaTime) {
     }
 }
 
-export function getMetalTargets(game) {
-    const fixedTargets = fixedMetalTargets(game.currentLevel);
-    const coinTargets = game.projectiles.map((coin) => ({
-        position: [coin.x, coin.y],
-        type: "coin",
-        coin,
-    }));
-    return [...fixedTargets, ...equipmentTargets(levelGuards(game.currentLevel)), ...coinTargets];
-}
-
 export function isCoinAnchoredForForce(coin, hero, mode) {
     if (!mode) return false;
     const heroCenterY = hero.globalPos[1] - hero.size[1] / 2;
@@ -165,37 +157,4 @@ function accelerateCoin(coin, force, deltaTime) {
     const gain = Math.min(speed, METAL_FORCE.maxCoinSpeed) - before;
     coin.metalSpeedGain = Math.max(0, (coin.metalSpeedGain ?? 0) + gain);
     coin.resting = false;
-}
-
-export function drawMetalLinks(context, game) {
-    const mode = getMetalMode(game.hero);
-    if (!mode) return;
-    const metals = getMetalTargets(game).map((target) => target.position);
-    const centerX = game.hero.globalPos[0];
-    const centerY = game.hero.globalPos[1] - game.hero.size[1] / 2;
-    for (let index = 0; index < metals.length; index++) {
-        const metal = metals[index];
-        const distance = Math.hypot(metal[0] - centerX, metal[1] - centerY);
-        const selected = game.selectedMetalIndices.has(index);
-        const inRange = distance <= game.metalRange;
-        context.save();
-        context.globalAlpha = inRange ? (selected ? 1 : 0.38) : 0.1;
-        context.strokeStyle = mode === "pull" ? "#52b7ff" : "#ff6f61";
-        context.fillStyle = context.strokeStyle;
-        context.lineWidth = game.activeMetalIndices.has(index) ? 4 : selected ? 2.5 : 1.5;
-        context.beginPath();
-        context.moveTo(centerX - game.camera.x, centerY - game.camera.y);
-        context.lineTo(metal[0] - game.camera.x, metal[1] - game.camera.y);
-        context.stroke();
-        context.beginPath();
-        context.arc(metal[0] - game.camera.x, metal[1] - game.camera.y, selected ? 9 : 5, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-    }
-}
-
-export function getMetalMode(hero) {
-    if (hero.inputFlags.pullMetal) return "pull";
-    if (hero.inputFlags.pushMetal) return "push";
-    return null;
 }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLevelMetadata, updateLevelObjects } from "../../src/world/World.js";
+
 import { setupGame } from "../fixtures/gameFixture.js";
 
 for (const hazardFirst of [true, false]) {

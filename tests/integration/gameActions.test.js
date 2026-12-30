@@ -71,7 +71,8 @@ test("Skalierter Zeiger wählt sofort, falsche Maustaste hält das Ziel, Abbruch
 });
 
 test("Getrennte Tastenprofile prüfen Konflikte, Sprungende und gehaltene Bewegung ohne Standardänderung", async (t) => {
-    const { InputController, resolveKeys } = await import("../../src/input/InputManager.js");
+    const { resolveKeys } = await import("../../src/input/bindings.js");
+    const { InputController } = await import("../../src/input/InputManager.js");
     assert.throws(() => resolveKeys({ left: "KeyD" }), /Doppelte/);
     assert.throws(() => resolveKeys({ other: "KeyZ" }), /Ungültige/);
     const { game, hero, step } = await setupGame(t);

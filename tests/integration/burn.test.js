@@ -4,6 +4,7 @@ import { setupGame } from "../fixtures/gameFixture.js";
 import { FIXED_TIME_STEP as dt, GAMEPLAY } from "../../shared/config/config.js";
 import { beginMetalAction } from "../../src/input/GameActions.js";
 import { updateMetalInteraction } from "../../src/abilities/MetalPushPull.js";
+
 import { fireCoin } from "../../src/entities/Coin.js";
 
 for (const [mode, fuel, other] of [

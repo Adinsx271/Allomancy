@@ -1,4 +1,5 @@
-import { moveSpriteWithTileCollisions } from "../world/World.js";
+import { moveSpriteWithTileCollisions } from "../physics/TileCollision.js";
+
 import { levelHeight } from "../world/LevelAccess.js";
 import { TILE_SIZE } from "../../shared/config/config.js";
 import { clearSight } from "../ai/EnemyAI.js";

@@ -1,8 +1,12 @@
 import { fireCoin } from "../entities/Coin.js";
+
 import { setGameState } from "../core/GameState.js";
 import { findClosestTargetInCone, targetIndicesInCone } from "../../shared/math/angles.js";
-import { getMetalMode, getMetalTargets } from "../abilities/MetalPushPull.js";
-import { resetGame, startGame } from "../core/Game.js";
+import { getMetalMode } from "../abilities/MetalMode.js";
+
+import { getMetalTargets } from "../abilities/MetalTargeting.js";
+
+import { resetGame, startGame } from "../world/LevelManager.js";
 
 // Einmalige Aktionen laufen synchron mit der Eingabe, auch zwischen zwei Simulationsschritten.
 export function performAction(game, action) {

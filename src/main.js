@@ -1,41 +1,18 @@
-"use strict";
-
 import { connectPad } from "./input/Gamepad.js";
 import { createFeedback } from "./rendering/Effects.js";
 import { setupSettings } from "./ui/SettingsMenu.js";
 import { openTutorial } from "./persistence/SaveGame.js";
-import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "../shared/config/config.js";
-import { renderCurrentState } from "./rendering/Renderer.js";
-import { updateGame } from "./core/Game.js";
-import { game, setGame } from "./core/GameState.js";
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../shared/config/config.js";
+import { setGame } from "./core/GameState.js";
 import { createGameSession } from "./core/GameSession.js";
 import { bindGameAudio } from "./audio/AudioManager.js";
 import { InputController } from "./input/InputManager.js";
+import { animationLoop } from "./core/GameLoop.js";
+import { canvas, context, tiles, titleScreen, layers, heroSprites, audioElement } from "./core/AssetLoader.js";
+
+("use strict");
 
 const AUTO_START = window.location.hash === "#play";
-
-const canvas = document.getElementById("main_screen");
-const context = canvas.getContext("2d");
-const tiles = document.getElementById("tiles");
-const titleScreen = document.getElementById("title-screen");
-const layers = [
-    document.getElementById("parallax-mountain-bg"),
-    document.getElementById("parallax-mountain-montain-far"),
-    document.getElementById("parallax-mountain-mountains"),
-    document.getElementById("parallax-mountain-trees"),
-    document.getElementById("parallax-mountain-foreground-trees"),
-];
-const heroSprites = {};
-for (const state of ["idle", "run", "jump", "attack", "crouch", "hurt"]) {
-    for (const direction of ["left", "right"]) {
-        heroSprites[`${state}-${direction}`] = document.getElementById(`hero-${state}-${direction}`);
-    }
-}
-for (const direction of ["left", "right"]) {
-    heroSprites[`coinThrow-${direction}`] = document.getElementById(`hero-coin-throw-${direction}`);
-}
-
-const audioElement = document.getElementById("theAudio");
 
 async function initializeGame() {
     const test = new URLSearchParams(window.location.search).get("test");
@@ -89,21 +66,6 @@ async function initializeGame() {
     setupSettings(session, audioElement);
     session.pollPad = connectPad(session);
     setGame(session);
-}
-
-let previousTime = performance.now();
-let accumulatedTime = 0;
-function animationLoop(currentTime) {
-    game.pollPad();
-    const frameTime = Math.min((currentTime - previousTime) / 1000, MAX_FRAME_TIME);
-    previousTime = currentTime;
-    accumulatedTime += frameTime;
-    while (accumulatedTime >= FIXED_TIME_STEP) {
-        if (game.state === "playing") updateGame(game, FIXED_TIME_STEP);
-        accumulatedTime -= FIXED_TIME_STEP;
-    }
-    renderCurrentState(game);
-    requestAnimationFrame(animationLoop);
 }
 
 function renderLoadError(error) {

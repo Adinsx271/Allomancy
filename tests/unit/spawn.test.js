@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildRuntimeLevel, validateProject } from "../../shared/levels/levelModel.js";
+
 import { TILE_SIZE } from "../../shared/config/config.js";
 import { createBlankLevel, parseDefinition, serializeLevel } from "../../level-editor/model/editor-model.js";
 

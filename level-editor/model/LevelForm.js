@@ -1,5 +1,6 @@
 import { checkAllocation, rasterBytes } from "./grid-memory.js";
-import { isValidLevelSize } from "../../shared/levels/levelModel.js";
+import { isValidLevelSize } from "../../shared/levels/levelValidation.js";
+
 import { TILE, createTileGrid, createVisualGrid } from "./editor-model.js";
 export function createLevelForm(editor, actions) {
     function resizeLevel() {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderCurrentState } from "../../src/rendering/Renderer.js";
+
 import { setupGame } from "../fixtures/gameFixture.js";
 
 async function scene(t) {

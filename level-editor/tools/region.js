@@ -1,5 +1,5 @@
 import { coordinateKey, serializeLevel } from "../model/editor-model.js";
-import { getSpawnIssue } from "../../shared/levels/levelModel.js";
+import { getSpawnIssue } from "../../shared/levels/levelValidation.js";
 
 function checkBounds(level, { x, y, width, height }) {
     if (

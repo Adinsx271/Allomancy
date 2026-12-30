@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setupGame } from "../fixtures/gameFixture.js";
 import { levelGuards, doorById, combatTargets } from "../../src/world/LevelAccess.js";
-import { getMetalTargets } from "../../src/abilities/MetalPushPull.js";
+import { getMetalTargets } from "../../src/abilities/MetalTargeting.js";
+
 import { updateGuards } from "../../src/ai/GuardSystem.js";
 import { FIXED_TIME_STEP as dt, GUARD } from "../../shared/config/config.js";
-import { loadLevelProject } from "../../src/world/World.js";
+import { loadLevelProject } from "../../src/world/LevelLoader.js";
+
 import { resolveCoinHits } from "../../src/combat/CombatSystem.js";
 
 async function scene(t, x = 6, extras = []) {

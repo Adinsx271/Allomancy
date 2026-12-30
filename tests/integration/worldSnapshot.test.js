@@ -4,6 +4,7 @@ import { setupGame } from "../fixtures/gameFixture.js";
 import { captureWorld } from "../../src/persistence/WorldSnapshot.js";
 import { getLevelMetadata } from "../../src/world/LevelAccess.js";
 import { fireCoin } from "../../src/entities/Coin.js";
+
 import { overlapsPathBounds, pathEnvelope } from "../../src/physics/Geometry.js";
 
 test("Weltabzug trennt Inventar, Treffer, Waffen, Türen und Phiolen vom laufenden Spiel", async (t) => {
