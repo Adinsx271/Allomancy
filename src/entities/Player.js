@@ -1,7 +1,5 @@
-import { meleeArc } from "../combat/Hitbox.js";
-
-import { COMBAT, attackPhase } from "../combat/Attacks.js";
-
+import { addMetalImpulse } from "../physics/Forces.js";
+import { metalAcceleration } from "../abilities/allomancy/IronSteel.js";
 import { updateCrouch, applyMovementInput, advanceHero } from "../components/Movement.js";
 import { regenerateHealth, takeDamage, applyFallDamage } from "../combat/DamageSystem.js";
 import { updateMetalArts } from "../abilities/AbilityController.js";
@@ -134,21 +132,8 @@ export class Hero {
     }
 
     metalAcceleration(target, mode, range, metalAmount = 1) {
-        if (!target || !mode) return null;
-        const centerY = this.globalPos[1] - this.size[1] / 2;
-        let deltaX = target[0] - this.globalPos[0];
-        let deltaY = target[1] - centerY;
-        const distance = Math.hypot(deltaX, deltaY);
-        if (distance < 24 || distance > range) return null;
-        deltaX /= distance;
-        deltaY /= distance;
-        const direction = mode === "pull" ? 1 : -1;
-        const distanceRatio = distance / range;
-        const reducedDistancePenalty = 780 * 0.7 * distanceRatio;
-        const acceleration = ((1300 - reducedDistancePenalty) * metalAmount) / this.getWeightMultiplier();
-        return [deltaX * direction * acceleration, deltaY * direction * acceleration];
+        return metalAcceleration(this, target, mode, range, metalAmount);
     }
-
     applyMetalForce(target, mode, deltaTime, range, metalAmount = 1) {
         const force = this.metalAcceleration(target, mode, range, metalAmount);
         if (!force) return false;
@@ -157,15 +142,8 @@ export class Hero {
     }
 
     addMetalImpulse(x, y) {
-        this.vel[0] += x;
-        this.vel[1] += y;
-        const speed = Math.hypot(this.vel[0], this.vel[1]);
-        if (speed > this.maxMetalSpeed) {
-            this.vel[0] = (this.vel[0] / speed) * this.maxMetalSpeed;
-            this.vel[1] = (this.vel[1] / speed) * this.maxMetalSpeed;
-        }
+        return addMetalImpulse(this, x, y);
     }
-
     update(deltaTime, level, gravity) {
         return advanceHero(this, deltaTime, level, gravity);
     }
@@ -235,135 +213,6 @@ export class Hero {
             this.ledgeClimb = null;
             this.isGrounded = true;
         }
-    }
-
-    updateAnimation(deltaTime) {
-        let state = "idle";
-        if (this.ledgeClimb) state = "climb";
-        else if (this.attackTime > 0) state = this.attackType === "ranged" ? "coinThrow" : "attack";
-        else if (this.isCrouching) state = "crouch";
-        else if (!this.isGrounded) state = "jump";
-        else if (Math.abs(this.vel[0]) > 15) state = "run";
-        if (state !== this.animation.state) this.animation = { state, frame: 0, elapsed: 0 };
-        const frameCounts = { idle: 4, run: 6, jump: 4, attack: 5, coinThrow: 5, crouch: 1, climb: 4 };
-        const frameDurations = {
-            idle: 0.16,
-            run: 0.09,
-            jump: 0.12,
-            attack: 0.08,
-            coinThrow: (this.attackDuration * this.getSpeedMultiplier()) / frameCounts.coinThrow,
-            crouch: 1,
-            climb: 0.095,
-        };
-        this.animation.elapsed += deltaTime;
-        if (this.animation.elapsed >= frameDurations[state]) {
-            this.animation.elapsed %= frameDurations[state];
-            const nextFrame = this.animation.frame + 1;
-            this.animation.frame = ["attack", "coinThrow"].includes(state)
-                ? Math.min(nextFrame, frameCounts[state] - 1)
-                : nextFrame % frameCounts[state];
-        }
-    }
-
-    draw(context, sprites) {
-        const direction = this.looksRight ? "right" : "left";
-        const spriteState = this.animation.state === "climb" ? "jump" : this.animation.state;
-        const image = sprites[`${spriteState}-${direction}`];
-        this.drawStandardFrame(context, image);
-        if (this.ledgeClimb) this.drawLedgeClimbEffect(context);
-        this.drawMetalArtEffects(context);
-        if (this.attackType === "melee") this.drawMeleeArc(context);
-    }
-
-    drawStandardFrame(context, image) {
-        const frameWidth = 100;
-        const climbProgress = this.ledgeClimb ? this.ledgeClimb.elapsed / this.ledgeClimb.duration : 0;
-        const climbBob = this.ledgeClimb ? Math.sin(climbProgress * Math.PI) * 4 : 0;
-        context.drawImage(
-            image,
-            this.animation.frame * frameWidth,
-            0,
-            frameWidth,
-            image.height,
-            Math.round(this.renderPos[0] - frameWidth / 2),
-            Math.round(this.renderPos[1] - image.height - climbBob),
-            frameWidth,
-            image.height,
-        );
-    }
-
-    drawLedgeClimbEffect(context) {
-        const climb = this.ledgeClimb;
-        const edgeX = climb.edgeX - (this.globalPos[0] - this.renderPos[0]);
-        const edgeY = climb.edgeY - (this.globalPos[1] - this.renderPos[1]);
-        context.save();
-        context.strokeStyle = "rgba(245, 235, 205, 0.9)";
-        context.fillStyle = "rgba(245, 235, 205, 0.95)";
-        context.lineWidth = 3;
-        for (const offset of [3, 10]) {
-            const handX = edgeX + climb.direction * offset;
-            const handY = edgeY - 1;
-            context.beginPath();
-            context.moveTo(this.renderPos[0] + climb.direction * 9, this.renderPos[1] - 42 + offset * 0.35);
-            context.lineTo(handX, handY);
-            context.stroke();
-            context.beginPath();
-            context.arc(handX, handY, 3, 0, Math.PI * 2);
-            context.fill();
-        }
-        context.restore();
-    }
-
-    drawMetalArtEffects(context) {
-        if (
-            !this.metalArts.pewterActive &&
-            this.metalArts.ironMode === "normal" &&
-            this.metalArts.steelMode === "normal"
-        )
-            return;
-        context.save();
-        if (this.metalArts.pewterActive) {
-            context.strokeStyle = "rgba(190, 125, 255, 0.75)";
-            context.lineWidth = 3;
-            context.beginPath();
-            context.ellipse(this.renderPos[0], this.renderPos[1] - this.size[1] / 2, 24, 34, 0, 0, Math.PI * 2);
-            context.stroke();
-        }
-        if (this.metalArts.ironMode !== "normal") {
-            context.fillStyle = this.metalArts.ironMode === "storing" ? "#9dd8ff" : "#48758e";
-            context.beginPath();
-            context.arc(
-                this.renderPos[0] - 20,
-                this.renderPos[1] - 4,
-                5 * Math.sqrt(this.getWeightMultiplier()),
-                0,
-                Math.PI * 2,
-            );
-            context.fill();
-        }
-        if (this.metalArts.steelMode !== "normal" && Math.abs(this.vel[0]) > 10) {
-            context.strokeStyle =
-                this.metalArts.steelMode === "tapping" ? "rgba(225, 245, 255, 0.8)" : "rgba(120, 155, 175, 0.5)";
-            context.lineWidth = 2;
-            for (let offset = -1; offset <= 1; offset++) {
-                context.beginPath();
-                context.moveTo(this.renderPos[0] - Math.sign(this.vel[0]) * 18, this.renderPos[1] - 24 + offset * 9);
-                context.lineTo(this.renderPos[0] - Math.sign(this.vel[0]) * 42, this.renderPos[1] - 24 + offset * 9);
-                context.stroke();
-            }
-        }
-        context.restore();
-    }
-
-    drawMeleeArc(context) {
-        const arc = meleeArc(this, this.renderPos);
-        context.save();
-        context.strokeStyle = attackPhase(this) === "active" ? "#fff1c2" : "rgba(245, 235, 205, 0.45)";
-        context.lineWidth = COMBAT.arcWidth;
-        context.beginPath();
-        context.arc(arc.x, arc.y, arc.radius, arc.start, arc.end, arc.direction < 0);
-        context.stroke();
-        context.restore();
     }
 
     adjustRenderPos(cameraX, cameraY) {

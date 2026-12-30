@@ -1,3 +1,4 @@
+import { drawPlayer } from "./SpriteRenderer.js";
 import { keyText } from "../ui/SettingsMenu.js";
 import { drawGuard } from "./EnemyRenderer.js";
 import { levelGuards, levelGoals } from "../world/LevelAccess.js";
@@ -47,7 +48,7 @@ function renderGame(game) {
     for (const guard of levelGuards(game.currentLevel)) drawGuard(context, guard, game.camera);
     drawMetalLinks(context, game);
     drawProjectiles(context, game);
-    game.hero.draw(context, game.heroSprites);
+    drawPlayer(game.hero, context, game.heroSprites);
     game.feedback?.draw(context);
     drawHud(context, game);
 }

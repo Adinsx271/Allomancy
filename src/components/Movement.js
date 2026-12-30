@@ -1,3 +1,4 @@
+import { updateAnimation } from "./Animator.js";
 import { HERO_SIZE, TILE_SIZE } from "../../shared/config/config.js";
 import { isSpriteGrounded, moveSpriteWithTileCollisions } from "../physics/TileCollision.js";
 
@@ -43,7 +44,7 @@ export function applyMovementInput(hero, direction, deltaTime) {
 export function advanceHero(hero, deltaTime, level, gravity) {
     if (hero.ledgeClimb) {
         hero.updateLedgeClimb(deltaTime);
-        hero.updateAnimation(deltaTime);
+        updateAnimation(hero, deltaTime);
         return;
     }
     const weightGravity =
@@ -64,10 +65,10 @@ export function advanceHero(hero, deltaTime, level, gravity) {
         }
     }
     if (hero.ledgeClimb) {
-        hero.updateAnimation(deltaTime);
+        updateAnimation(hero, deltaTime);
         return;
     }
     hero.isGrounded = isSpriteGrounded(hero, level);
     if (hero.vel[0] !== 0) hero.looksRight = hero.vel[0] > 0;
-    hero.updateAnimation(deltaTime * hero.getSpeedMultiplier());
+    updateAnimation(hero, deltaTime * hero.getSpeedMultiplier());
 }

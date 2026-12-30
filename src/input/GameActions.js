@@ -92,22 +92,24 @@ export function updateMetalTarget(game) {
         game.selectedMetalIndex = null;
         return;
     }
-    const metals = getMetalTargets(game).map((target) => target.position);
+    const targets = getMetalTargets(game);
     const heroCenter = [game.hero.globalPos[0], game.hero.globalPos[1] - game.hero.size[1] / 2];
-    const targetsInRange = metals
-        .map((position, index) => ({ position, index }))
-        .filter(
-            (target) =>
-                Math.hypot(target.position[0] - heroCenter[0], target.position[1] - heroCenter[1]) <= game.metalRange,
-        );
-    const positions = targetsInRange.map((target) => target.position);
+    const positions = [],
+        indicesInRange = [];
+    for (let i = 0; i < targets.length; i++) {
+        const position = targets[i].position;
+        if (Math.hypot(position[0] - heroCenter[0], position[1] - heroCenter[1]) <= game.metalRange) {
+            positions.push(position);
+            indicesInRange.push(i);
+        }
+    }
     if (game.input.abilityModes.multi) {
         const indices = targetIndicesInCone(heroCenter, cursor, positions, game.metalAimTolerance);
-        game.selectedMetalIndices = new Set(indices.map((i) => targetsInRange[i].index));
+        game.selectedMetalIndices = new Set(indices.map((i) => indicesInRange[i]));
         game.activeMetalIndices.clear();
     } else {
         const closest = findClosestTargetInCone(heroCenter, cursor, positions, game.metalAimTolerance);
-        game.selectedMetalIndex = closest === null ? null : targetsInRange[closest].index;
+        game.selectedMetalIndex = closest === null ? null : indicesInRange[closest];
     }
 }
 

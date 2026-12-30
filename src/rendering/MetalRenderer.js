@@ -3,11 +3,11 @@ import { getMetalMode } from "../abilities/MetalMode.js";
 export function drawMetalLinks(context, game) {
     const mode = getMetalMode(game.hero);
     if (!mode) return;
-    const metals = getMetalTargets(game).map((target) => target.position);
+    const metals = getMetalTargets(game);
     const centerX = game.hero.globalPos[0];
     const centerY = game.hero.globalPos[1] - game.hero.size[1] / 2;
     for (let index = 0; index < metals.length; index++) {
-        const metal = metals[index];
+        const metal = metals[index].position;
         const distance = Math.hypot(metal[0] - centerX, metal[1] - centerY);
         const selected = game.selectedMetalIndices.has(index);
         const inRange = distance <= game.metalRange;

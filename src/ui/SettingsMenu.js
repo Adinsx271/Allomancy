@@ -1,4 +1,5 @@
-import { DEFAULT_KEYS, resolveKeys } from "../input/bindings.js";
+import { codes, defaults, validate, loadSettings, storeSettings } from "../persistence/Settings.js";
+import { DEFAULT_KEYS } from "../input/bindings.js";
 
 import { performAction } from "../input/GameActions.js";
 const names = {
@@ -19,31 +20,9 @@ const names = {
     right: "Rechts",
     crouch: "Ducken",
 };
-const codes = [
-    ...new Set([
-        ...Object.values(DEFAULT_KEYS),
-        ...Array.from("ABCDEFGHIJKLMNOPQRSUVWXYZ", (l) => "Key" + l),
-        ...Array.from("0123456789", (n) => "Digit" + n),
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-    ]),
-];
-const slot = "allomancy.settings.v1";
-const defaults = { music: 1, effects: 100, sparks: true, keys: DEFAULT_KEYS };
 const label = (c) =>
     ({ Space: "Leertaste", Escape: "Esc", ShiftLeft: "Shift links", ShiftRight: "Shift rechts" })[c] ||
     c.replace(/^(Key|Digit)/, "");
-function validate({ music, effects, sparks = true, keys }) {
-    if (
-        ![music, effects].every((n) => Number.isInteger(n) && n >= 0 && n <= 100) ||
-        !keys ||
-        !Object.values(keys).every((c) => codes.includes(c))
-    )
-        throw Error("Ungültige Einstellungen");
-    return { music, effects, sparks: sparks === true, keys: resolveKeys(keys) };
-}
 const mappings = new WeakMap();
 export function keyText(game, text) {
     const keys = game.input?.keys;
@@ -107,7 +86,7 @@ export function setupSettings(game, audio) {
         effects = dialog.querySelector("#effects");
     let current = defaults;
     try {
-        current = validate(JSON.parse(window.localStorage.getItem(slot)) ?? defaults);
+        current = loadSettings();
     } catch {
         error.textContent = "Standardwerte aktiv · Einstellungen nicht lesbar";
     }
@@ -147,7 +126,7 @@ export function setupSettings(game, audio) {
         }
         error.textContent = "";
         try {
-            window.localStorage.setItem(slot, JSON.stringify(current));
+            storeSettings(current);
         } catch {
             error.textContent = "Nur für diese Sitzung übernommen · Speicher gesperrt";
             return;
