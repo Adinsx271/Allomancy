@@ -106,7 +106,7 @@ test("Metallmenge und umbenannte Tür gelangen ins Testspiel", async ({ page }) 
 test("Unbekannter Entwurf bleibt auch nach späteren Änderungen erhalten", async ({ page }) => {
     const key = "allomancy-level-editor-v1";
     const raw = JSON.stringify({ definition: { formatVersion: 99, name: "Zukunft" } });
-    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, raw]);
+    await page.addInitScript(([k, v]) => globalThis.localStorage.setItem(k, v), [key, raw]);
     await page.goto("/level-editor/");
     await expect(page.locator("#level-name")).toHaveValue("Testlevel");
     await page.locator("#level-name").fill("Änderung");
@@ -114,7 +114,7 @@ test("Unbekannter Entwurf bleibt auch nach späteren Änderungen erhalten", asyn
     await expect(page.locator("#save-status")).toContainText("geschützt");
     await page.keyboard.press("Control+z");
     await expect(page.locator("#level-name")).toHaveValue("Testlevel");
-    expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(raw);
+    expect(await page.evaluate((k) => globalThis.localStorage.getItem(k), key)).toBe(raw);
     expect(await page.pageErrors()).toEqual([]);
 });
 
