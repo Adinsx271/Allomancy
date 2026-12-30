@@ -28,3 +28,32 @@ Bei einem lokalen Vergleich unter Node 24.22.3 sank bei 4096 × 512 Zellen mit d
 | Beispielarchiv             | MIT-Hinweis im Archiv mit Copyright 2023 zerodayarcade.com. Bei Übernahmen des Codes den Hinweis berücksichtigen. Daraus ergibt sich keine pauschale Medienlizenz.                                                                                                                                                                   |
 
 ZIP und PSD bei einer späteren Auslieferung aus dem Paket ausschließen, Lizenznachweise separat mitführen. Vor Veröffentlichung außerdem die Rechte an Titel, Welt und verwendeten Bezeichnungen klären. Keine Dateien wurden entfernt.
+
+## Lokale Probe für 1.0
+
+Nach `npm ci` im Projektordner ausführen. Die Skripte ändern keine Level.
+Die Browserprüfungen benötigen Python 3 und Chromium. Für Playwright-eigenes
+Chromium die Variable CHROMIUM_PATH weglassen.
+
+```sh
+CHROMIUM_PATH=/usr/bin/chromium node tools/stage-check.mjs
+node --expose-gc tools/soak.mjs
+node --expose-gc tools/measure-editor.mjs
+CHROMIUM_PATH=/usr/bin/chromium node tools/measure-browser.mjs
+node tools/audit-assets.mjs
+```
+
+- Das temporäre Paket enthält Spiel, Editor, Testkarten, direkte Medien und den CC0-Hinweis. Nur dieses Verzeichnis wird auf der lokalen Loopback-Adresse für die Browser-Suite bereitgestellt und danach entfernt. Vor einer Veröffentlichung müssen Rechte und endgültiger Lieferumfang separat geprüft werden.
+- Der Simulationslauf verwendet eine Minute zum Aufwärmen und 60 simulierte Minuten mit Neustart alle 15 Sekunden, Wache, Trainingsziel, Fahne, Angriffen und Sprüngen. Er prüft endliche Spielerwerte, Spielzustand und Münzobergrenze. Zeitangaben messen CPU-nahe Verarbeitung ohne Rendering, Speicherwerte sind Bytes nach expliziter Speicherbereinigung.
+- Die Browserprobe startet das Ausrüstungslevel über den Titel und wiederholt 30 Eingabefolgen mit Neustart. Sechs Fenster à mindestens 15 Sekunden liefern Bildabstände in ms (95. Perzentil), JS-Heap nach Bereinigung, DOM-Knoten und Listener. Keine feste Leistungsschwelle. Für Vergleichsmessungen möglichst ohne parallele Last laufen lassen.
+- [Persönliche Prüfung](ABNAHME.md) und [Dateinachweise](MEDIEN.md) ergänzen die automatisierten Tests.
+
+### Messprotokoll für Spielstand 432e3c7
+
+Linux, Node 24.22.3 und Chromium 156.0.8078.79 im Headless-Betrieb, teilweise mit parallelen Tests.
+97 Dateien im Testpaket, 46 Browserfälle und 181 Node-Tests bestanden.
+
+- Simulation nach Aufwärmen bis Minute 60 mit 216 000 Schritten und 240 Neustarts. Heap nach GC von 6,06 auf 6,23 MB, Prozessspeicher von 50,59 auf 64,90 MB. Median 27,2 ms pro simulierter Minute, p95 83,4 ms.
+- Chromium über mindestens 90 Sekunden mit 30 Neustarts. Nach dem ersten Messfenster 2,59 MB JS-Heap, am Ende 2,65 MB, maximal 2,71 MB. Durchgehend 37 Listener, 4656 bis 4657 DOM-Knoten. Bildabstand p95 je Fenster zwischen 16,8 und 50 ms. Längere Sitzungen auf Zielhardware bleiben zu prüfen.
+- Editor mit 4096 × 512 Feldern und einfachem Boden. Median 37,11 ms Export und 0,02 MiB zusätzliche Heap- und ArrayBuffer-Belegung während des Exports. Das bestehende Raster ist darin nicht enthalten.
+- Kein lokaler Firefox oder Playwright-WebKit verfügbar. Der offizielle WebKit-Download antwortete mit HTTP 403. Die Abnahme über mehrere Browser bleibt offen.
