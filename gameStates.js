@@ -1,4 +1,4 @@
-import { saveContact, restoreCheckpoint } from "./simulation/worldSnapshot.js";
+import { saveContact, restoreCheckpoint, restoreWorld } from "./simulation/worldSnapshot.js";
 import { clearSight } from "./simulation/guardAI.js";
 import { updateGuards } from "./simulation/guards.js";
 import { updateCombat } from "./simulation/combat.js";
@@ -64,15 +64,19 @@ export function updateGame(game, deltaTime) {
         const transition = LevelCore.resolveGoalTransition(reachedGoal, game.manifest);
         if (transition.kind === "level") {
             enterLevel(game, transition.levelIndex, game.hero);
+            game.progress?.save("entry");
             return;
         }
         game.points = Math.max(100, 1500 - Math.floor(game.elapsedTime * 10));
         setGameState(game, "complete");
+        game.progress?.save("complete");
     }
 
     updateCamera(game, deltaTime);
     game.hero.adjustRenderPos(game.camera.x, game.camera.y);
-    saveContact(game, objectTouchesHero);
+    const previous = game.checkpoint;
+    if (game.state === "playing") saveContact(game, objectTouchesHero);
+    if (game.checkpoint !== previous) game.progress?.save("checkpoint");
 }
 
 function updateCamera(game, deltaTime) {
@@ -89,6 +93,15 @@ function updateCamera(game, deltaTime) {
 }
 
 export function startGame(game) {
+    const record = game.progress?.record;
+    if (record) {
+        enterLevel(game, record.levelIndex);
+        if (restoreWorld(game, record)) {
+            if (record.kind === "checkpoint") game.checkpoint = record;
+            setGameState(game, record.kind === "complete" ? "complete" : "playing");
+            return;
+        }
+    }
     resetGame(game);
 }
 

@@ -10,7 +10,8 @@ export function performAction(game, action) {
     if (action === "pause" && ["playing", "paused"].includes(game.state)) {
         return setGameState(game, game.state === "playing" ? "paused" : "playing");
     }
-    if (action === "restart" && game.state !== "title") return resetGame(game);
+    if (action === "restart" && game.state !== "title" && (!game.progress || game.progress.restart()))
+        return resetGame(game);
     if (action === "releaseJump" && game.hero?.isGrounded) return game.hero.cutJump();
     if (game.state !== "playing") return;
 

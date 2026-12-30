@@ -90,10 +90,17 @@ export function saveContact(game, touches) {
 }
 
 export function restoreCheckpoint(game) {
-    const saved = game.checkpoint;
+    return !!game.checkpoint?.id && restoreWorld(game, game.checkpoint);
+}
+
+export function restoreWorld(game, saved) {
     if (!saved || saved.levelIndex !== game.levelIndex || saved.snapshot.version !== 1) return false;
     const { objects, guards, checkpoints, fileName } = getLevelMetadata(game.currentLevel);
-    if (saved.snapshot.fileName !== fileName || !checkpoints.some((flag) => flag.id === saved.id)) return false;
+    if (
+        saved.snapshot.fileName !== fileName ||
+        (saved.id !== null && !checkpoints.some((flag) => flag.id === saved.id))
+    )
+        return false;
     // Jeder Versuch bekommt eigene Arrays, Waffen und Trefferlisten.
     const data = structuredClone(saved.snapshot);
     const byId = new Map(objects.map((o) => [o.id, o]));
