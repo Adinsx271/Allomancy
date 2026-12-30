@@ -155,3 +155,20 @@ test("Verzögerte Projektantwort respektiert Import und Mehrleveltest ohne Rück
     await expect(page.locator("#playtest-dialog iframe")).toHaveCount(0);
     expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Abbruch einer extremen Größenänderung lässt Entwurf und Rückgängig-Verlauf intakt", async ({ page }) => {
+    await page.goto("/level-editor/");
+    const name = page.locator("#level-name");
+    await expect(name).toHaveValue("Testlevel");
+    await name.fill("Bleibt");
+    await name.press("Tab");
+    await page.locator("#level-width").fill("1000000");
+    await page.locator("#level-height").fill("1000000");
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await page.locator("#resize-level").click();
+    await expect(page.locator("#level-width")).toHaveValue("70");
+    await expect(name).toHaveValue("Bleibt");
+    await page.keyboard.press("Control+z");
+    await expect(name).toHaveValue("Testlevel");
+    expect(await page.pageErrors()).toEqual([]);
+});

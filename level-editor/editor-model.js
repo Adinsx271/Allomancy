@@ -168,8 +168,9 @@ export function serializeLevel(level) {
     return LevelCore.normalizeLevelDefinition(definition, level.fileName);
 }
 
-export function parseDefinition(definition, fileName = "level.json") {
+export function parseDefinition(definition, fileName = "level.json", beforeAllocation) {
     const normalized = LevelCore.normalizeLevelDefinition(definition, fileName);
+    beforeAllocation?.(normalized);
     const parsed = createBlankLevel(normalized.name, normalized.width, normalized.height);
     parsed.fileName = fileName;
     parsed.spawn = [...normalized.spawn];

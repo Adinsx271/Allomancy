@@ -1,3 +1,4 @@
+import { checkAllocation, rasterBytes, snapshotRows } from "./grid-memory.js";
 import { copyRegion, pasteRegion } from "./region.js";
 import { createPlaytest } from "./playtest.js";
 import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
@@ -90,14 +91,15 @@ let project = { startLevel: "level-01.json", levels: ["level-01.json"] };
 const projectDefinitions = new Map();
 
 function snapshot() {
+    const previous = history.undo.at(-1);
     return {
         fileName: level.fileName,
         name: level.name,
         width: level.width,
         height: level.height,
         spawn: [...level.spawn],
-        tiles: level.tiles.map((row) => [...row]),
-        visuals: level.visuals.map((row) => [...row]),
+        tiles: snapshotRows(level.tiles, previous?.tiles),
+        visuals: snapshotRows(level.visuals, previous?.visuals),
         goalTargets: { ...level.goalTargets },
         objectData: structuredClone(level.objectData),
     };
@@ -393,6 +395,7 @@ function onPointerDown(event) {
             gesture = { type: "rectangle", copy: true, start: pointerTile, current: pointerTile };
         else if (region) {
             try {
+                checkAllocation(rasterBytes(level) + rasterBytes({ width: level.width, height: region.height }));
                 const draft = pasteRegion(level, region, pointerTile);
                 pushHistory();
                 level = draft;
@@ -442,6 +445,7 @@ function onPointerUp(event) {
         gesture = null;
         if (event.type !== "pointercancel") {
             try {
+                checkAllocation(rect.width * rect.height * 96);
                 region = copyRegion(level, rect);
                 setTool("paste");
                 showToast(rect.width + " × " + rect.height + " kopiert. Zum Einfügen klicken.");
@@ -993,6 +997,12 @@ function resizeLevel() {
     const height = elements.height.valueAsNumber;
     if (!isValidLevelSize(width, height)) return showToast("Ungültige Levelgröße", true);
     if (width === level.width && height === level.height) return;
+    try {
+        checkAllocation(rasterBytes({ width, height }) + rasterBytes(level));
+    } catch (error) {
+        syncForm();
+        return showToast(error.message, true);
+    }
     pushHistory();
     const tiles = createTileGrid(width, height);
     const visuals = createVisualGrid(width, height);
@@ -1289,7 +1299,9 @@ function serializeLevel() {
 }
 
 function parseDefinition(definition, fileName = "level.json") {
-    return parseDefinitionModel(definition, fileName);
+    return parseDefinitionModel(definition, fileName, (normalized) =>
+        checkAllocation(rasterBytes(normalized) + rasterBytes(level)),
+    );
 }
 async function importFile(file) {
     try {
@@ -1425,6 +1437,12 @@ function createNewLevel(event) {
         event.preventDefault();
         return showToast("Ungültige Levelgröße", true);
     }
+    try {
+        checkAllocation(rasterBytes({ width, height }) + rasterBytes(level));
+    } catch (error) {
+        event.preventDefault();
+        return showToast(error.message, true);
+    }
     const floor = document.getElementById("new-floor").checked;
     pushHistory();
     level = createBlankLevel(name, width, height, floor);
@@ -1554,6 +1572,9 @@ testDialog.addEventListener("close", () => testDialog.querySelector("iframe")?.r
 function startPlaytest() {
     try {
         const snapshot = createPlaytest(level, project, projectDefinitions);
+        let bytes = 0;
+        for (const definition of snapshot.files.values()) bytes += rasterBytes(definition);
+        checkAllocation(bytes);
         const frame = document.createElement("iframe");
         frame.title = "Spieltest";
         frame.playtest = snapshot;

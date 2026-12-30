@@ -6,7 +6,7 @@
 - `CHROMIUM_PATH=/usr/bin/chromium npm run test:browser -- --repeat-each=2` prüft auf diesem System die Spiel- und Editorabläufe zweimal. Ohne die Variable verwendet Playwright den installierten Standardbrowser. Andere Engines separat prüfen.
 - Mit `node --expose-gc tools/measure-editor.mjs` den Export dreier Karten messen. Ein Aufwärmlauf und fünf Messungen pro Größe, jeweils Median. Der Wert für Speicher ist die Differenz von Heap und ArrayBuffer vor und nach der Serialisierung. Er ist weder der Spitzenwert noch der Gesamtverbrauch der Karte.
 
-Bei einem lokalen Vergleich unter Node 24.22.3 sank bei 4096 × 512 Zellen mit durchgehendem Boden die Exportzeit von 24,51 auf 12,60 ms, die gemessene Speicherdifferenz von 36,56 auf 0,02 MiB. Das Hilfsraster wurde durch eine Spaltengrenze ersetzt. Für Vollraster, Undo-Kopien, viele einzelne Objekte und die gleichzeitige Editor-/Spielansicht gelten weiterhin praktische RAM- und Laufzeitgrenzen. Als Nächstes den Verlauf auf Änderungslisten umstellen und größere Karten abschnittsweise laden. Kein neues numerisches Kartenlimit.
+Bei einem lokalen Vergleich unter Node 24.22.3 sank bei 4096 × 512 Zellen mit durchgehendem Boden die Exportzeit von 24,51 auf 12,60 ms, die gemessene Speicherdifferenz von 36,56 auf 0,02 MiB. Das Hilfsraster wurde durch eine Spaltengrenze ersetzt. Für Vollraster, Undo-Kopien, viele einzelne Objekte und die gleichzeitige Editor-/Spielansicht gelten weiterhin praktische RAM- und Laufzeitgrenzen. Der Verlauf teilt unveränderte Zeilen. Weitere Optimierungen sind Änderungslisten für Objekte und abschnittsweises Laden größerer Karten. Kein neues numerisches Kartenlimit.
 
 ## Offene Integrationen
 

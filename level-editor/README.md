@@ -99,3 +99,9 @@ Kopierte Objekte erhalten neue IDs. Ein mitkopierter Schalter verweist auf seine
 Exporte und lokale Entwürfe enthalten `formatVersion: 1`. Frühere Level ohne Versionsfeld bleiben lesbar. Unbekannte Versionen werden vor dem Rasteraufbau abgewiesen.
 
 Die **Metallmenge** eines festen Metallblocks ist positiv. Der bisherige Standard 1 bleibt ohne Eintrag erhalten. Der Wert skaliert die vorhandene Kraftkurve. Der Block bleibt fest. Beim Umbenennen einer Tür übernimmt der Editor die neue ID für alle zugehörigen Schalter. Doppelte IDs werden abgewiesen.
+
+## Schutz des Entwurfs
+
+Der Editor behält die Priorität bereits vorhandener Objekte bei Import und Export bei. Kann eine lokale Sicherung etwa wegen einer unbekannten Formatversion nicht gelesen werden, bleibt sie erhalten. Das automatische Speichern ist dann für diese Sitzung gesperrt. Neue Arbeiten über **Exportieren** separat sichern.
+
+Vor speicherintensiven Rasteroperationen erscheint eine Warnung mit einer Schätzung. Der Editor nutzt dafür verfügbare Browserangaben oder bei fehlenden Angaben eine Warnschwelle von 256 MiB. Abbrechen erhält den aktuellen Entwurf. Die Warnung ist kein Größenlimit und garantiert nicht, dass der Browser genug Speicher hat. Rückgängig-Schritte teilen unveränderte Rasterzeilen. Änderungen vieler Zeilen oder sehr viele Objekte können weiterhin erheblichen Speicher beanspruchen.
