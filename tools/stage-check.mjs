@@ -9,14 +9,8 @@ import { URL, fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const { missing, runtime } = auditAssets();
 if (missing.length) throw Error(missing.join(", "));
-const files = [
-    "index.html",
-    "styles.css",
-    "assets/parallax_mountain_pack/license.txt",
-    ...runtime.map((a) => a.path),
-    ...readdirSync(".").filter((f) => f.endsWith(".js") && f !== "eslint.config.js"),
-];
-for (const folder of ["levels", "simulation", "level-editor"]) {
+const files = ["index.html", "assets/licenses/parallax-mountain.txt", ...runtime.map((a) => a.path)];
+for (const folder of ["levels", "src", "shared", "level-editor"]) {
     for (const f of readdirSync(folder, { recursive: true })) {
         if (/\.(js|css|html|json)$/.test(f)) files.push(join(folder, f));
     }

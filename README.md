@@ -34,7 +34,7 @@ Die Wache hat 6 LP und beginnt ab 48 px Abstand oder näher eine 0,35 s lange Vo
 
 ### Technischer Stand
 
-`simulation/guardBody.js` verbindet die Fußposition der Geländekollision mit der Körpermitte für Treffer. `simulation/guardAI.js` entscheidet über Patrouille, Verfolgung, Angriff, Erholung und Rückkehr. `simulation/guards.js` bewegt die Wachen. Die vorhandenen Trefferlisten, die Schadensbegrenzung und der Münzschaden gelten auch für diese Gegner. Treffer des Spielers werden vor dem Angriff der Wache verarbeitet. Der gemeinsame Trefferbereich ist ein Kreis um die Körpermitte. Der Rückstoß der Wache wirkt horizontal.
+`src/entities/Enemy.js` verbindet die Fußposition der Geländekollision mit der Körpermitte für Treffer. `src/ai/EnemyAI.js` entscheidet über Patrouille, Verfolgung, Angriff, Erholung und Rückkehr. `src/ai/GuardSystem.js` bewegt die Wachen. Die vorhandenen Trefferlisten, die Schadensbegrenzung und der Münzschaden gelten auch für diese Gegner. Treffer des Spielers werden vor dem Angriff der Wache verarbeitet. Der gemeinsame Trefferbereich ist ein Kreis um die Körpermitte. Der Rückstoß der Wache wirkt horizontal.
 
 ### Ausrüstung testen
 
@@ -54,7 +54,7 @@ Unter `/?test=combat` das separate Trainingslevel öffnen und mit **Enter** begi
 
 ### Trefferregeln und Grenzen
 
-Die Startwerte stehen in `simulation/combat.js`. Der Nahkampf trifft zwischen 25 % und 75 % der Angriffsdauer alle berührten Zielscheiben höchstens einmal pro Schlag. Der Trefferbereich folgt dem gezeichneten Bogen einschließlich Linienstärke. Der feruchemische Stahlfaktor beeinflusst das Angriffstempo, keinen Schadenswert. Die Figur und die Scheiben nutzen dieselbe Begrenzung des Schadens auf verbleibende Lebenspunkte.
+Die Startwerte stehen in `src/combat/CombatSystem.js`. Der Nahkampf trifft zwischen 25 % und 75 % der Angriffsdauer alle berührten Zielscheiben höchstens einmal pro Schlag. Der Trefferbereich folgt dem gezeichneten Bogen einschließlich Linienstärke. Der feruchemische Stahlfaktor beeinflusst das Angriffstempo, keinen Schadenswert. Die Figur und die Scheiben nutzen dieselbe Begrenzung des Schadens auf verbleibende Lebenspunkte.
 
 Jede Münze führt eine eigene Trefferliste bis zum Einsammeln. Die Scheiben sind nicht blockierend. Der Kontakt wird auf jedem Bewegungsteilstück geprüft. Nur wenn eine allomantische Kraft das tatsächliche Münztempo nach der Geschwindigkeitsbegrenzung erhöht hat, ist ein Bonus möglich. Eine reine Zielauswahl, ein wirkungsloser Stoß oder Schwerkraft allein genügen nicht. Allomantisches Bremsen baut den Tempogewinn wieder ab. Geländekontakt, Fixierung und ein neuer Wurf setzen ihn zurück. Solange ein Gewinn besteht, beträgt der Schaden 1 plus den abgerundeten Wert von `Münzmasse × Relativtempo / 100`. Das Relativtempo berücksichtigt die Bewegung der federnden Scheibe. Das sind Spielwerte ohne realweltliche Schadensentsprechung.
 
@@ -71,7 +71,7 @@ Am lokalen Server `/?test=objects` öffnen und mit **Enter** starten. Bei Port 8
 5. **Metallphiole** – Nach einem Neustart kurz mit der linken Maustaste vom oberen Metallblock abstoßen. Mit `D` durch das Gefahrenfeld zur türkisfarbenen Phiole laufen. Der Stahlvorrat steigt wieder. Bei vollen Vorräten bleibt die Phiole liegen.
 6. **Abschluss** – Vom Start aus `D` durchgehend halten. Ohne Sprung über das Gefahrenfeld laufen und durch die geöffnete Tür den Ausgang rechts erreichen.
 
-Unter `/level-editor/` einen vorhandenen Entwurf zuerst exportieren. Dann über **Importieren** die Datei `levels/test/objects.json` öffnen. Zum Probespielen einer Änderung die exportierte Datei lokal unter diesem Namen im Testordner speichern und die Objektprüfung neu laden. Das Demomanifest bleibt unverändert.
+Unter `/level-editor/` einen vorhandenen Entwurf zuerst exportieren. Dann über **Importieren** die Datei `levels/test/objects/objects.json` öffnen. Zum Probespielen einer Änderung die exportierte Datei lokal unter diesem Namen im Testordner speichern und die Objektprüfung neu laden. Das Demomanifest bleibt unverändert.
 
 ## Steuerung
 
@@ -107,7 +107,7 @@ Beim Loslassen endet die Kraft sofort. Die Stärke nimmt mit wachsender Entfernu
 
 Ziehen verbraucht allomantisches Eisen, Stoßen allomantischen Stahl. Die unteren beiden HUD-Balken zeigen je 100 Starteinheiten. Ein wirksames Ziel kostet 7,5 Einheiten pro Sekunde, jedes weitere zusätzlich 3,75. Ohne wirksame Kraft ruht der Verbrauch. Bei leerem Vorrat bleibt das Ziel erfasst. Die Feruchemiespeicher sind davon unabhängig.
 
-Im Editor mit **8** die Metallphiole wählen und per Pinsel platzieren. Eine Phiole füllt Eisen und Stahl bei Berührung jeweils um bis zu 50 auf. Normale Levelwechsel erhalten die Vorräte, ein Neustart füllt sie vollständig. Berechnungen und Grenzen stehen in [PHYSIK.md](PHYSIK.md).
+Im Editor mit **8** die Metallphiole wählen und per Pinsel platzieren. Eine Phiole füllt Eisen und Stahl bei Berührung jeweils um bis zu 50 auf. Normale Levelwechsel erhalten die Vorräte, ein Neustart füllt sie vollständig. Berechnungen und Grenzen stehen in [docs/physics.md](docs/physics.md).
 
 Der Spieler beginnt jeden Versuch mit fünf Münzen. Jeder Fernkampfschuss verbraucht eine Münze; bei leerem Vorrat kann nicht geschossen werden. Die Münze fliegt in Richtung des Cursors, hinterlässt eine kurze allomantische Spur und wird von der Schwerkraft beeinflusst. Während sie aktiv gezogen oder gestoßen wird, ist die Gravitation ausgesetzt. Bei Bodenkontakt bleibt sie sofort liegen; an seitlichen Wänden prallt sie leicht ab. Münzen besitzen eine geringe allomantische Masse und reagieren dadurch deutlich stärker als der Charakter auf Ziehen und Stoßen. Schnelle Bewegungen werden für stabile Kollisionen in kleine Physikschritte aufgeteilt. Eine lose Münze bewegt sich unter Ziehen oder Stoßen und überträgt einen kleinen Gegenimpuls auf die Figur. Bei ausreichendem Abstand und Druck gegen Boden, Decke oder Seitenwand dient sie als Anker. Dieser Kontakt bleibt auch bei einer ruhenden Münze zuverlässig erhalten. Wird sie zum Spieler gezogen und erreicht ihn, wird sie eingesammelt und dem Vorrat zurückgegeben. Münzen verschwinden nicht mehr zeitbasiert.
 
@@ -123,13 +123,13 @@ Feruchemischer Stahl speichert körperliche Geschwindigkeit. Ist der Speichermod
 
 ## Code-Struktur
 
-Die Anwendung verwendet native ES-Module. `gameSession.js` erstellt den Spielzustand pro Sitzung. `gameStates.js` steuert den Spielfluss und `gameConfig.js` bündelt Konstanten. `coins.js` verwaltet Lebenszyklus und Darstellung der Münzen, `metal.js` übernimmt Metallziele und Kräfte, und `collisions.js` enthält die Münz-Tile-Kollisionen. Levelaufbau, Eingaben und Charakterlogik bleiben in ihren jeweiligen Dateien.
+Die Anwendung verwendet native ES-Module. `src/core/GameSession.js` erstellt den Spielzustand pro Sitzung. `src/core/Game.js` steuert den Spielfluss und `shared/config/config.js` bündelt Konstanten. `src/entities/Coin.js` verwaltet Lebenszyklus und Darstellung der Münzen, `src/abilities/MetalPushPull.js` übernimmt Metallziele und Kräfte, und `src/physics/Collision.js` enthält die Münz-Tile-Kollisionen. Levelaufbau, Eingaben und Charakterlogik bleiben in ihren jeweiligen Dateien.
 
 ## Entwicklung
 
 ### Architekturphase 0.3
 
-[Modulgrenzen, Umbaufolge und Abnahmekriterien](ARCHITEKTUR.md) beschreiben den aktuellen Stand und die geplanten Folgearbeiten.
+[Modulgrenzen, Umbaufolge und Abnahmekriterien](docs/architecture.md) beschreiben den aktuellen Stand und die geplanten Folgearbeiten.
 
 ### Prüfstand für 0.2.0
 
@@ -154,45 +154,45 @@ Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle R
 
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
 
-Ein Ausgang wechselt nur dann in ein anderes Level, wenn sein `targetLevel` explizit auf eine Datei aus dem Manifest zeigt. Ein Ausgang ohne `targetLevel` beendet das Spiel. Schalter verweisen mit `targetDoor` auf die eindeutige ID einer Tür im selben Level. `levelCore.js` enthält die gemeinsam von Spiel, Editor und Tests verwendete Normalisierung, Validierung und Übergangslogik; `level.js` baut daraus die Laufzeitgeometrie und die getrennten Levelobjekte auf.
+Ein Ausgang wechselt nur dann in ein anderes Level, wenn sein `targetLevel` explizit auf eine Datei aus dem Manifest zeigt. Ein Ausgang ohne `targetLevel` beendet das Spiel. Schalter verweisen mit `targetDoor` auf die eindeutige ID einer Tür im selben Level. `shared/levels/levelModel.js` enthält die gemeinsam von Spiel, Editor und Tests verwendete Normalisierung, Validierung und Übergangslogik; `src/world/World.js` baut daraus die Laufzeitgeometrie und die getrennten Levelobjekte auf.
 
 Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem Boden. Die linken und rechten Levelgrenzen sind für Spieler und Physikobjekte undurchlässig.
 
 ## Projektstruktur
 
-- `main.js`: Browserinitialisierung, Anbindung der Sitzung und Hauptschleife
-- `gameConfig.js`: zentrale Bildschirm-, Physik- und Gameplay-Konfiguration
-- `gameSession.js`: Sitzungsaufbau, Levelprojekt und Startkamera
-- `gameRuntime.js`: aktive Browsersitzung und Benachrichtigung bei Zustandswechseln
-- `gameStates.js`: Simulationsschritt, Kamera und Levelwechsel
-- `gameRenderer.js`, `hud.js`: Szenenaufbau, Titel, Anzeigen und Einblendungen
-- `gameAudio.js`: Anbindung der bestehenden Tonspur an Nutzereingaben und Spielzustände
-- `gameActions.js`: sofortige und gehaltene Spielaktionen sowie Metallzielauswahl
-- `coins.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
-- `metal.js`: Metallziele, Allomantiekräfte und Verbindungslinien
-- `collisions.js`: Kollisionen zwischen Münzen und Level-Tiles
-- `health.js`: Lebensregeneration und Berechnung des Fallschadens
-- `hero.js` und `simulation/`: Figur, Bewegung, Reserven, Schaden und Darstellung
-- `inputs.js`: Tastatur- und Mauseingaben
-- `levelCore.js`: gemeinsame Levelvalidierung, Objektmodell und Übergangslogik
-- `level.js`: Laufzeitaufbau, Darstellung und Kollision der Levelgeometrie und -objekte
-- `levelAccess.js`: Rasterzugriff und Indizes der Laufzeitobjekte
+- `src/main.js`: Browserinitialisierung, Anbindung der Sitzung und Hauptschleife
+- `shared/config/config.js`: zentrale Bildschirm-, Physik- und Gameplay-Konfiguration
+- `src/core/GameSession.js`: Sitzungsaufbau, Levelprojekt und Startkamera
+- `src/core/GameState.js`: aktive Browsersitzung und Benachrichtigung bei Zustandswechseln
+- `src/core/Game.js`: Simulationsschritt, Kamera und Levelwechsel
+- `src/rendering/Renderer.js`, `src/ui/HUD.js`: Szenenaufbau, Titel, Anzeigen und Einblendungen
+- `src/audio/AudioManager.js`: Anbindung der bestehenden Tonspur an Nutzereingaben und Spielzustände
+- `src/input/GameActions.js`: sofortige und gehaltene Spielaktionen sowie Metallzielauswahl
+- `src/entities/Coin.js`: Münz-Lebenszyklus, Physikaktualisierung und Darstellung
+- `src/abilities/MetalPushPull.js`: Metallziele, Allomantiekräfte und Verbindungslinien
+- `src/physics/Collision.js`: Kollisionen zwischen Münzen und Level-Tiles
+- `src/components/Health.js`: Lebensregeneration und Berechnung des Fallschadens
+- `src/entities/Player.js` und `simulation/`: Figur, Bewegung, Reserven, Schaden und Darstellung
+- `src/input/InputManager.js`: Tastatur- und Mauseingaben
+- `shared/levels/levelModel.js`: gemeinsame Levelvalidierung, Objektmodell und Übergangslogik
+- `src/world/World.js`: Laufzeitaufbau, Darstellung und Kollision der Levelgeometrie und -objekte
+- `src/world/LevelAccess.js`: Rasterzugriff und Indizes der Laufzeitobjekte
 - `levels/manifest.json`: Leveldateien und explizites Startlevel
 - `levels/level-*.json`: Geometrie, Objekte, Metadaten und Spawnpunkte der einzelnen Level
 - `level-editor/editor.js`: Oberfläche und Interaktionssteuerung des Editors
-- `level-editor/editor-model.js`: Import, Export und internes Editormodell
-- `level-editor/editor-project.js`: Laden zusammengehöriger Levelprojekte
-- `level-editor/editor-storage.js`: Downloads und lokale Entwürfe
-- `level-editor/tileset-catalog.js`: eindeutige Tileset-Gruppen und Namen
-- `level-editor/project-graph.js`: Darstellung der Levelverbindungen
-- `MathLib.js`: testbare Winkel- und Umrechnungsfunktionen
+- `level-editor/model/editor-model.js`: Import, Export und internes Editormodell
+- `level-editor/project/editor-project.js`: Laden zusammengehöriger Levelprojekte
+- `level-editor/storage/editor-storage.js`: Downloads und lokale Entwürfe
+- `level-editor/model/tileset-catalog.js`: eindeutige Tileset-Gruppen und Namen
+- `level-editor/rendering/project-graph.js`: Darstellung der Levelverbindungen
+- `shared/math/angles.js`: testbare Winkel- und Umrechnungsfunktionen
 - `tests/`: Tests für Mathematik, Leveldaten, Übergänge, Kollisionen und Metallkräfte
 
 ## Assets und Herkunft
 
-Die Bergkulisse stammt von Luis Zuno (`@ansimuz`) und steht laut beiliegender Datei unter CC0; siehe `assets/parallax_mountain_pack/license.txt`.
+Die Bergkulisse stammt von Luis Zuno (`@ansimuz`) und steht laut beiliegender Datei unter CC0; siehe `assets/licenses/parallax-mountain.txt`.
 
-Das lokale Beispielarchiv enthält Hinweise auf ZeroDayArcade und die dort verwendeten Medien. Siehe [Prüfabläufe und Rechteübersicht](QA.md). Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
+Das lokale Beispielarchiv enthält Hinweise auf ZeroDayArcade und die dort verwendeten Medien. Siehe [Prüfabläufe und Rechteübersicht](docs/testing.md). Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
 
 ## Lineares Tutorial und lokaler Fortschritt
 

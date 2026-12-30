@@ -1,6 +1,6 @@
 # Allomancy Level-Editor
 
-Der Editor ist in native ES-Module aufgeteilt. Sein Datenmodell verwendet dieselbe Normalisierung und Validierung aus `levelCore.js` wie das Hauptspiel. Dadurch wird ein importiertes Level beim Export nicht mehr durch eine zweite, abweichende Formatimplementierung verarbeitet.
+Der Editor ist in native ES-Module aufgeteilt. Sein Datenmodell verwendet dieselbe Normalisierung und Validierung aus `shared/levels/levelModel.js` wie das Hauptspiel. Dadurch wird ein importiertes Level beim Export nicht mehr durch eine zweite, abweichende Formatimplementierung verarbeitet.
 
 Der Editor ist ein eigenständiges Browserprogramm für das JSON-Levelsystem des Hauptspiels. Er benötigt keine zusätzlichen Bibliotheken und kann über denselben lokalen Webserver unter `/level-editor/` geöffnet werden.
 
@@ -24,7 +24,7 @@ Browser können bestehende Projektdateien nicht ohne zusätzliche Dateisystember
 
 ## Tileset und Varianten
 
-Alle 640 Rasterzellen aus `assets/Tileset.png` sind verfügbar. Sie sind nach ihrem tatsächlichen Bildinhalt in 40 aufklappbare Familien mit jeweils 16 Varianten sortiert, beispielsweise „Gras- und Erdkanten“, „Verliesmauern und Pflaster“, „Steinrahmen und Runen“ oder „Waffen und Werkzeuge“. Jede Vorschau besitzt den Namen ihrer Familie und eine eindeutige Variantennummer. Die Pipette übernimmt neben dem Blocktyp auch die konkrete Tileset-Variante. Beim Start prüft der Editor automatisch, dass jeder Tileset-Index genau einem Untermenü zugeordnet ist und kein Tile fehlt.
+Alle 640 Rasterzellen aus `assets/tilesets/Tileset.png` sind verfügbar. Sie sind nach ihrem tatsächlichen Bildinhalt in 40 aufklappbare Familien mit jeweils 16 Varianten sortiert, beispielsweise „Gras- und Erdkanten“, „Verliesmauern und Pflaster“, „Steinrahmen und Runen“ oder „Waffen und Werkzeuge“. Jede Vorschau besitzt den Namen ihrer Familie und eine eindeutige Variantennummer. Die Pipette übernimmt neben dem Blocktyp auch die konkrete Tileset-Variante. Beim Start prüft der Editor automatisch, dass jeder Tileset-Index genau einem Untermenü zugeordnet ist und kein Tile fehlt.
 
 Beim Export erhält jede Fläche beziehungsweise jedes Objekt einen `tile`-Index. Der Index bezeichnet die Position im Tileset von links nach rechts und anschließend von oben nach unten. Fehlt `tile` in einer älteren Datei, verwenden Editor und Hauptspiel weiterhin die bisherigen Standardgrafiken.
 
@@ -61,13 +61,13 @@ Import ist über die Schaltfläche oder per Drag-and-drop möglich. Der Export f
 
 ## Trainingsziele
 
-Mit `9` oder **Trainingsziel** eine stationäre Scheibe auswählen und auf ein freies Feld setzen. Im Level wird sie als Objekt vom Typ `training` gespeichert. Sie blockiert weder die Figur noch Münzen. Für einen Test `levels/combat/training.json` importieren, den Export lokal unter diesem Namen ins Trainingsverzeichnis legen und `/?test=combat` neu laden. Trefferzustände sind nur während des Spiels aktiv und gehören nicht zum Export.
+Mit `9` oder **Trainingsziel** eine stationäre Scheibe auswählen und auf ein freies Feld setzen. Im Level wird sie als Objekt vom Typ `training` gespeichert. Sie blockiert weder die Figur noch Münzen. Für einen Test `levels/test/combat/training.json` importieren, den Export lokal unter diesem Namen ins Trainingsverzeichnis legen und `/?test=combat` neu laden. Trefferzustände sind nur während des Spiels aktiv und gehören nicht zum Export.
 
 ## Wache
 
 Mit `0` oder **Wache** das Feld für die Füße setzen. Direkt darunter muss fester Boden liegen, im Feld darüber darf nichts den Körper blockieren. Ein „W“ markiert die Position. Die Wache ist kein fester Block.
 
-Unter **Wachenwerte** in der Objektliste oder im Eigenschaftenwerkzeug lassen sich die Startwerte je Wache ändern. Für die Entfernungen gilt Reichweite ≤ Sicht ≤ Verfolgung. Den Standard für neue Wachen legt `GUARD` in `gameConfig.js` fest.
+Unter **Wachenwerte** in der Objektliste oder im Eigenschaftenwerkzeug lassen sich die Startwerte je Wache ändern. Für die Entfernungen gilt Reichweite ≤ Sicht ≤ Verfolgung. Den Standard für neue Wachen legt `GUARD` in `shared/config/config.js` fest.
 
 | Feld im JSON | Standard | Bedeutung                                                                            |
 | ------------ | -------: | ------------------------------------------------------------------------------------ |
@@ -80,15 +80,15 @@ Unter **Wachenwerte** in der Objektliste oder im Eigenschaftenwerkzeug lassen si
 | recovery     |      1,2 | Pause in Sekunden                                                                    |
 | patrolTiles  |        3 | Patrouillenradius in Feldern je Seite, 0 für einen festen Wachposten ohne Patrouille |
 
-Zum Testen `levels/guards/watch.json` importieren und die exportierte Datei lokal unter diesem Namen speichern. Anschließend `/?test=guards` neu laden. Die Objektart heißt `guard`. Laufende Treffer, Position und KI-Zustand werden beim Export nicht gespeichert.
+Zum Testen `levels/test/guards/watch.json` importieren und die exportierte Datei lokal unter diesem Namen speichern. Anschließend `/?test=guards` neu laden. Die Objektart heißt `guard`. Laufende Treffer, Position und KI-Zustand werden beim Export nicht gespeichert.
 
 ### Ausrüstung kombinieren
 
-`levels/gear/watch.json` enthält zwei Wachen für `/?test=gear`. In **Wachenwerte** lassen sich **Metallrüstung** und **Metallwaffe** unabhängig aktivieren. Beide Häkchen aus ergibt die bisherige metallfreie Wache mit Holzkeule. Jeder Export verwendet denselben Typ `guard`. Bei alten Wachen ohne Ausstattung bleiben die Zusatzfelder aus.
+`levels/test/gear/watch.json` enthält zwei Wachen für `/?test=gear`. In **Wachenwerte** lassen sich **Metallrüstung** und **Metallwaffe** unabhängig aktivieren. Beide Häkchen aus ergibt die bisherige metallfreie Wache mit Holzkeule. Jeder Export verwendet denselben Typ `guard`. Bei alten Wachen ohne Ausstattung bleiben die Zusatzfelder aus.
 
 - Körpermasse `bodyMass` startet bei 60. Die Rüstung ergänzt `armorMass` 30 und `armorMetal` 1.
 - Die Waffe ergänzt `weaponMass` 5 und `weaponMetal` 0,5. Die Haltekraft `grip` beginnt bei 30 000 Simulationseinheiten, die Aufnahmereichweite `pickupRange` bei 36 px.
-- `unarmedDamage` startet bei 5 und muss eine positive ganze Zahl unter dem bewaffneten Schaden sein. Alle Ausrüstungswerte sind positiv. Die Standardwerte stehen in `EQUIPMENT` in `gameConfig.js`.
+- `unarmedDamage` startet bei 5 und muss eine positive ganze Zahl unter dem bewaffneten Schaden sein. Alle Ausrüstungswerte sind positiv. Die Standardwerte stehen in `EQUIPMENT` in `shared/config/config.js`.
 
 ## Bereiche und Dateiversion
 
@@ -108,4 +108,4 @@ Vor speicherintensiven Rasteroperationen erscheint eine Warnung mit einer Schät
 
 ## Checkpoints
 
-**Checkpoint** auswählen, eine Flagge auf ein freies Feld setzen und mit **▶ Testen** starten. Die Flagge blockiert keine Bewegung. Der Eintritt speichert die tatsächliche Position und Geschwindigkeit. Für sichere Wiedereinstiege am besten ebenen Boden mit Auslauf wählen. Überlappen mehrere neue Flaggen gleichzeitig die Figur, gilt die letzte in der Objektliste der Leveldatei. Ein tödlicher Kontakt im selben Schritt aktiviert keine Flagge. Der Export enthält nur das Objekt `checkpoint`, keine laufenden Spielwerte. `levels/checkpoints/trial.json` enthält zwei Flaggen, einen Schalter, eine Tür und eine ausgerüstete Wache.
+**Checkpoint** auswählen, eine Flagge auf ein freies Feld setzen und mit **▶ Testen** starten. Die Flagge blockiert keine Bewegung. Der Eintritt speichert die tatsächliche Position und Geschwindigkeit. Für sichere Wiedereinstiege am besten ebenen Boden mit Auslauf wählen. Überlappen mehrere neue Flaggen gleichzeitig die Figur, gilt die letzte in der Objektliste der Leveldatei. Ein tödlicher Kontakt im selben Schritt aktiviert keine Flagge. Der Export enthält nur das Objekt `checkpoint`, keine laufenden Spielwerte. `levels/test/checkpoints/trial.json` enthält zwei Flaggen, einen Schalter, eine Tür und eine ausgerüstete Wache.

@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import process from "node:process";
 import { performance } from "node:perf_hooks";
-import { setupGame } from "../tests/gameFixture.js";
+import { setupGame } from "../tests/fixtures/gameFixture.js";
 const { game, press, step } = await setupGame(null, {
     objects: [
         { type: "checkpoint", id: "start", x: 4, y: 9 },

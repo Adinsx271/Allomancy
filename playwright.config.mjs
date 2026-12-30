@@ -3,7 +3,7 @@ import process from "node:process";
 
 const baseURL = "http://127.0.0.1:4173";
 export default defineConfig({
-    testDir: "./browser",
+    testDir: "./tests/browser",
     use: {
         baseURL,
         launchOptions: { executablePath: process.env.CHROMIUM_PATH },

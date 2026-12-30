@@ -1,11 +1,11 @@
-import { checkAllocation, rasterBytes, snapshotRows } from "./grid-memory.js";
-import { copyRegion, pasteRegion } from "./region.js";
-import { createPlaytest } from "./playtest.js";
-import { GUARD, guardFields, EQUIPMENT } from "../gameConfig.js";
-import { drawBullseye } from "../trainingTarget.js";
-import { drawCheckpoint } from "../checkpointFlag.js";
-import { drawVial } from "../vial.js";
-import { LevelCore, isValidLevelSize, getSpawnIssue } from "../levelCore.js";
+import { checkAllocation, rasterBytes, snapshotRows } from "./model/grid-memory.js";
+import { copyRegion, pasteRegion } from "./tools/region.js";
+import { createPlaytest } from "./project/playtest.js";
+import { GUARD, guardFields, EQUIPMENT } from "../shared/config/config.js";
+import { drawBullseye } from "../shared/rendering/trainingTarget.js";
+import { drawCheckpoint } from "../shared/rendering/checkpointFlag.js";
+import { drawVial } from "../shared/rendering/vial.js";
+import { LevelCore, isValidLevelSize, getSpawnIssue } from "../shared/levels/levelModel.js";
 import {
     TILE_SIZE,
     TILE,
@@ -26,11 +26,16 @@ import {
     validateVisualTile,
     serializeLevel as serializeLevelModel,
     parseDefinition as parseDefinitionModel,
-} from "./editor-model.js";
-import { TILESET_GROUPS, getVisualTileName, groupContainsTile, validateTilesetGroups } from "./tileset-catalog.js";
-import { drawConnectionGraph } from "./project-graph.js";
-import { downloadJson, loadDraft, saveDraft } from "./editor-storage.js";
-import { loadProject } from "./editor-project.js";
+} from "./model/editor-model.js";
+import {
+    TILESET_GROUPS,
+    getVisualTileName,
+    groupContainsTile,
+    validateTilesetGroups,
+} from "./model/tileset-catalog.js";
+import { drawConnectionGraph } from "./rendering/project-graph.js";
+import { downloadJson, loadDraft, saveDraft } from "./storage/editor-storage.js";
+import { loadProject } from "./project/editor-project.js";
 const STORAGE_KEY = "allomancy-level-editor-v1";
 const HISTORY_LIMIT = 100;
 
@@ -69,7 +74,7 @@ const elements = {
 };
 const context = elements.canvas.getContext("2d");
 const tilesetImage = new Image();
-tilesetImage.src = "../assets/Tileset.png";
+tilesetImage.src = "../assets/tilesets/Tileset.png";
 
 let level = createBlankLevel("Neues Level", 48, 24, true);
 let activeTool = "brush";

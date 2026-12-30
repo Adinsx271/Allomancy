@@ -1,4 +1,4 @@
-import { createBlankLevel, serializeLevel } from "../level-editor/editor-model.js";
+import { createBlankLevel, serializeLevel } from "../level-editor/model/editor-model.js";
 import { performance } from "node:perf_hooks";
 import process from "node:process";
 import { strict as assert } from "node:assert";

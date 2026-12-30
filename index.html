@@ -4,40 +4,40 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Allomancy</title>
-        <link rel="stylesheet" href="styles.css" />
-        <script type="module" src="main.js"></script>
+        <link rel="stylesheet" href="src/ui/styles.css" />
+        <script type="module" src="src/main.js"></script>
     </head>
     <body>
-        <img src="assets/background.png" id="title-screen" />
-        <img src="assets/parallax_mountain_pack/layers/parallax-mountain-bg.png" id="parallax-mountain-bg" />
+        <img src="assets/backgrounds/background.png" id="title-screen" />
+        <img src="assets/backgrounds/parallax-mountain-bg.png" id="parallax-mountain-bg" />
         <img
-            src="assets/parallax_mountain_pack/layers/parallax-mountain-montain-far.png"
+            src="assets/backgrounds/parallax-mountain-montain-far.png"
             id="parallax-mountain-montain-far"
         />
         <img
-            src="assets/parallax_mountain_pack/layers/parallax-mountain-mountains.png"
+            src="assets/backgrounds/parallax-mountain-mountains.png"
             id="parallax-mountain-mountains"
         />
-        <img src="assets/parallax_mountain_pack/layers/parallax-mountain-trees.png" id="parallax-mountain-trees" />
+        <img src="assets/backgrounds/parallax-mountain-trees.png" id="parallax-mountain-trees" />
         <img
-            src="assets/parallax_mountain_pack/layers/parallax-mountain-foreground-trees.png"
+            src="assets/backgrounds/parallax-mountain-foreground-trees.png"
             id="parallax-mountain-foreground-trees"
         />
-        <img src="assets/Tileset.png" id="tiles" />
-        <img src="assets/hero-idle-left.png" id="hero-idle-left" />
-        <img src="assets/hero-idle-right.png" id="hero-idle-right" />
-        <img src="assets/hero-run-left.png" id="hero-run-left" />
-        <img src="assets/hero-run-right.png" id="hero-run-right" />
-        <img src="assets/hero-jump-left.png" id="hero-jump-left" />
-        <img src="assets/hero-jump-right.png" id="hero-jump-right" />
-        <img src="assets/hero-attack-left.png" id="hero-attack-left" />
-        <img src="assets/hero-attack-right.png" id="hero-attack-right" />
-        <img src="assets/hero-coin-attack-left.png" id="hero-coin-throw-left" />
-        <img src="assets/hero-coin-attack-right.png" id="hero-coin-throw-right" />
-        <img src="assets/hero-crouch-left.png" id="hero-crouch-left" />
-        <img src="assets/hero-crouch-right.png" id="hero-crouch-right" />
-        <img src="assets/hero-hurt-left.png" id="hero-hurt-left" />
-        <img src="assets/hero-hurt-right.png" id="hero-hurt-right" />
+        <img src="assets/tilesets/Tileset.png" id="tiles" />
+        <img src="assets/sprites/player/hero-idle-left.png" id="hero-idle-left" />
+        <img src="assets/sprites/player/hero-idle-right.png" id="hero-idle-right" />
+        <img src="assets/sprites/player/hero-run-left.png" id="hero-run-left" />
+        <img src="assets/sprites/player/hero-run-right.png" id="hero-run-right" />
+        <img src="assets/sprites/player/hero-jump-left.png" id="hero-jump-left" />
+        <img src="assets/sprites/player/hero-jump-right.png" id="hero-jump-right" />
+        <img src="assets/sprites/player/hero-attack-left.png" id="hero-attack-left" />
+        <img src="assets/sprites/player/hero-attack-right.png" id="hero-attack-right" />
+        <img src="assets/sprites/player/hero-coin-attack-left.png" id="hero-coin-throw-left" />
+        <img src="assets/sprites/player/hero-coin-attack-right.png" id="hero-coin-throw-right" />
+        <img src="assets/sprites/player/hero-crouch-left.png" id="hero-crouch-left" />
+        <img src="assets/sprites/player/hero-crouch-right.png" id="hero-crouch-right" />
+        <img src="assets/sprites/player/hero-hurt-left.png" id="hero-hurt-left" />
+        <img src="assets/sprites/player/hero-hurt-right.png" id="hero-hurt-right" />
         <div class="canvas-container">
             <button id="options" hidden>Einstellungen · F2</button>
             <dialog id="settings" aria-labelledby="heading">
@@ -60,7 +60,7 @@
             <canvas id="main_screen" width="816" height="480" tabindex="0" aria-label="Allomancy Spielfeld"></canvas>
         </div>
         <audio id="theAudio">
-            <source src="assets/moonlight.mp3" type="audio/mp3" />
+            <source src="assets/audio/music/moonlight.mp3" type="audio/mp3" />
         </audio>
     </body>
 </html>

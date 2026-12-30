@@ -1,0 +1,369 @@
+import { COMBAT, meleeArc, attackPhase } from "../combat/CombatSystem.js";
+import { updateCrouch, applyMovementInput, advanceHero } from "../components/Movement.js";
+import { regenerateHealth, takeDamage, applyFallDamage } from "../combat/DamageSystem.js";
+import { updateMetalArts } from "../abilities/AbilityController.js";
+import { GAMEPLAY, HERO_SIZE, TILE_SIZE } from "../../shared/config/config.js";
+import { isSolidTile, isSpriteGrounded } from "../world/World.js";
+
+export class Hero {
+    constructor(x, y) {
+        this.spawnPos = [x, y];
+        this.globalPos = [x, y];
+        this.renderPos = [0, 0];
+        this.looksRight = true;
+        this.vel = [0, 0];
+        this.size = [...HERO_SIZE];
+        this.runAcceleration = 900;
+        this.airControl = 0.55;
+        this.groundDeceleration = 1100;
+        this.jumpSpeed = 345;
+        this.maxRunningSpeed = 210;
+        this.maxMetalSpeed = 560;
+        this.isCrouching = false;
+        this.isRunning = false;
+        this.isGrounded = false;
+        this.coyoteTime = 0;
+        this.jumpBufferTime = 0;
+        this.inputFlags = { pushMetal: false, pullMetal: false };
+        this.attackType = null;
+        this.attackTime = 0;
+        this.meleeHits = new Set();
+        this.attackDuration = 0;
+        this.attackCooldown = 0;
+        this.ledgeClimb = null;
+        this.maxHealth = GAMEPLAY.maximumHealth;
+        this.health = this.maxHealth;
+        this.damageCooldown = 0;
+        this.burn = { iron: GAMEPLAY.burnCapacity, steel: GAMEPLAY.burnCapacity };
+        this.metalArts = {
+            ironReserve: 50,
+            ironMax: 100,
+            ironMode: "normal",
+            pewterReserve: 100,
+            pewterMax: 100,
+            pewterActive: false,
+            steelReserve: 50,
+            steelMax: 100,
+            steelMode: "normal",
+        };
+        this.animation = { state: "idle", frame: 0, elapsed: 0 };
+    }
+
+    beginStep(deltaTime, level) {
+        this.isGrounded = isSpriteGrounded(this, level);
+        this.coyoteTime = this.isGrounded ? 0.1 : Math.max(0, this.coyoteTime - deltaTime);
+        this.jumpBufferTime = Math.max(0, this.jumpBufferTime - deltaTime);
+        this.attackCooldown = Math.max(0, this.attackCooldown - deltaTime);
+        this.attackTime = Math.max(0, this.attackTime - deltaTime);
+        this.damageCooldown = Math.max(0, this.damageCooldown - deltaTime);
+        if (this.attackTime === 0) this.attackType = null;
+    }
+
+    queueJump() {
+        this.jumpBufferTime = 0.12;
+    }
+
+    consumeBufferedJump() {
+        if (this.jumpBufferTime <= 0 || this.coyoteTime <= 0) return;
+        const weightJump =
+            this.metalArts.ironMode === "storing" ? 1.18 : this.metalArts.ironMode === "tapping" ? 0.82 : 1;
+        const speedJump = Math.sqrt(this.getSpeedMultiplier());
+        this.vel[1] = -this.jumpSpeed * weightJump * speedJump * this.getPewterMultiplier();
+        this.jumpBufferTime = 0;
+        this.coyoteTime = 0;
+        this.isGrounded = false;
+    }
+
+    cutJump() {
+        if (this.vel[1] < -120) this.vel[1] *= 0.5;
+    }
+
+    startAttack(type) {
+        if (this.attackCooldown > 0 || this.ledgeClimb) return false;
+        const attackSpeed = this.getSpeedMultiplier() * this.getPewterMultiplier();
+        this.meleeHits.clear();
+        this.attackType = type;
+        this.attackDuration = (type === "melee" ? 0.42 : 0.28) / attackSpeed;
+        this.attackTime = this.attackDuration;
+        this.attackCooldown = (type === "melee" ? 0.5 : 0.4) / attackSpeed;
+        return true;
+    }
+
+    updateMetalArts(controls, deltaTime) {
+        return updateMetalArts(this, controls, deltaTime);
+    }
+
+    getWeightMultiplier() {
+        if (this.metalArts.ironMode === "storing") return 0.55;
+        if (this.metalArts.ironMode === "tapping") return 1.9;
+        return 1;
+    }
+
+    getSpeedMultiplier() {
+        if (this.metalArts.steelMode === "storing") return 0.45;
+        if (this.metalArts.steelMode === "tapping") return 1.75;
+        return 1;
+    }
+
+    getPewterMultiplier() {
+        return this.metalArts.pewterActive ? 1.22 : 1;
+    }
+
+    regenerateHealth(deltaTime) {
+        return regenerateHealth(this, deltaTime);
+    }
+
+    takeDamage(amount, useCooldown = true) {
+        return takeDamage(this, amount, useCooldown);
+    }
+
+    applyFallDamage(impactSpeed) {
+        return applyFallDamage(this, impactSpeed);
+    }
+
+    updateCrouch(requested, level) {
+        return updateCrouch(this, requested, level);
+    }
+
+    applyMovementInput(direction, deltaTime) {
+        return applyMovementInput(this, direction, deltaTime);
+    }
+
+    metalAcceleration(target, mode, range, metalAmount = 1) {
+        if (!target || !mode) return null;
+        const centerY = this.globalPos[1] - this.size[1] / 2;
+        let deltaX = target[0] - this.globalPos[0];
+        let deltaY = target[1] - centerY;
+        const distance = Math.hypot(deltaX, deltaY);
+        if (distance < 24 || distance > range) return null;
+        deltaX /= distance;
+        deltaY /= distance;
+        const direction = mode === "pull" ? 1 : -1;
+        const distanceRatio = distance / range;
+        const reducedDistancePenalty = 780 * 0.7 * distanceRatio;
+        const acceleration = ((1300 - reducedDistancePenalty) * metalAmount) / this.getWeightMultiplier();
+        return [deltaX * direction * acceleration, deltaY * direction * acceleration];
+    }
+
+    applyMetalForce(target, mode, deltaTime, range, metalAmount = 1) {
+        const force = this.metalAcceleration(target, mode, range, metalAmount);
+        if (!force) return false;
+        this.addMetalImpulse(force[0] * deltaTime, force[1] * deltaTime);
+        return true;
+    }
+
+    addMetalImpulse(x, y) {
+        this.vel[0] += x;
+        this.vel[1] += y;
+        const speed = Math.hypot(this.vel[0], this.vel[1]);
+        if (speed > this.maxMetalSpeed) {
+            this.vel[0] = (this.vel[0] / speed) * this.maxMetalSpeed;
+            this.vel[1] = (this.vel[1] / speed) * this.maxMetalSpeed;
+        }
+    }
+
+    update(deltaTime, level, gravity) {
+        return advanceHero(this, deltaTime, level, gravity);
+    }
+
+    tryStartLedgeClimb(collisions, level, stepTime) {
+        if (this.vel[1] >= 0 || (!collisions.left && !collisions.right)) return false;
+        const direction = collisions.right ? 1 : -1;
+        if (Math.sign(this.vel[0]) !== direction) return false;
+        const edgeColumn = Math.floor((this.globalPos[0] + direction * (this.size[0] / 2 + 1)) / TILE_SIZE);
+        const heroTop = this.globalPos[1] - this.size[1];
+        const edgeRow = Math.floor(heroTop / TILE_SIZE);
+        if (!isSolidTile(level, edgeColumn, edgeRow)) return false;
+        const edgeY = edgeRow * TILE_SIZE;
+        const tolerance = TILE_SIZE * 0.2 + Math.abs(this.vel[1]) * stepTime;
+        if (heroTop < edgeY || heroTop - edgeY > tolerance) return false;
+
+        const targetX =
+            direction > 0
+                ? edgeColumn * TILE_SIZE + this.size[0] / 2 + 2
+                : (edgeColumn + 1) * TILE_SIZE - this.size[0] / 2 - 2;
+        if (!this.canOccupy(targetX, edgeY, level)) return false;
+        this.ledgeClimb = {
+            elapsed: 0,
+            duration: 0.46,
+            startX: this.globalPos[0],
+            startY: this.globalPos[1],
+            targetX,
+            targetY: edgeY,
+            edgeX: direction > 0 ? edgeColumn * TILE_SIZE : (edgeColumn + 1) * TILE_SIZE,
+            edgeY,
+            direction,
+        };
+        this.looksRight = direction > 0;
+        this.vel[0] = 0;
+        this.vel[1] = 0;
+        this.attackType = null;
+        this.attackTime = 0;
+        return true;
+    }
+
+    canOccupy(centerX, feetY, level, height = this.size[1], inset = 2) {
+        const firstColumn = Math.floor((centerX - this.size[0] / 2 + inset) / TILE_SIZE);
+        const lastColumn = Math.ceil((centerX + this.size[0] / 2 - inset) / TILE_SIZE) - 1;
+        const firstRow = Math.floor((feetY - height + inset) / TILE_SIZE);
+        const lastRow = Math.ceil((feetY - inset) / TILE_SIZE) - 1;
+        for (let row = firstRow; row <= lastRow; row++) {
+            for (let column = firstColumn; column <= lastColumn; column++) {
+                if (isSolidTile(level, column, row)) return false;
+            }
+        }
+        return true;
+    }
+
+    updateLedgeClimb(deltaTime) {
+        const climb = this.ledgeClimb;
+        climb.elapsed = Math.min(climb.duration, climb.elapsed + deltaTime);
+        const progress = climb.elapsed / climb.duration;
+        const verticalProgress = Math.min(1, progress / 0.68);
+        const horizontalProgress = Math.max(0, Math.min(1, (progress - 0.45) / 0.55));
+        const verticalEase = verticalProgress * verticalProgress * (3 - 2 * verticalProgress);
+        const horizontalEase = horizontalProgress * horizontalProgress * (3 - 2 * horizontalProgress);
+        this.globalPos[0] = climb.startX + (climb.targetX - climb.startX) * horizontalEase;
+        this.globalPos[1] = climb.startY + (climb.targetY - climb.startY) * verticalEase;
+        this.vel[0] = 0;
+        this.vel[1] = 0;
+        if (progress >= 1) {
+            this.ledgeClimb = null;
+            this.isGrounded = true;
+        }
+    }
+
+    updateAnimation(deltaTime) {
+        let state = "idle";
+        if (this.ledgeClimb) state = "climb";
+        else if (this.attackTime > 0) state = this.attackType === "ranged" ? "coinThrow" : "attack";
+        else if (this.isCrouching) state = "crouch";
+        else if (!this.isGrounded) state = "jump";
+        else if (Math.abs(this.vel[0]) > 15) state = "run";
+        if (state !== this.animation.state) this.animation = { state, frame: 0, elapsed: 0 };
+        const frameCounts = { idle: 4, run: 6, jump: 4, attack: 5, coinThrow: 5, crouch: 1, climb: 4 };
+        const frameDurations = {
+            idle: 0.16,
+            run: 0.09,
+            jump: 0.12,
+            attack: 0.08,
+            coinThrow: (this.attackDuration * this.getSpeedMultiplier()) / frameCounts.coinThrow,
+            crouch: 1,
+            climb: 0.095,
+        };
+        this.animation.elapsed += deltaTime;
+        if (this.animation.elapsed >= frameDurations[state]) {
+            this.animation.elapsed %= frameDurations[state];
+            const nextFrame = this.animation.frame + 1;
+            this.animation.frame = ["attack", "coinThrow"].includes(state)
+                ? Math.min(nextFrame, frameCounts[state] - 1)
+                : nextFrame % frameCounts[state];
+        }
+    }
+
+    draw(context, sprites) {
+        const direction = this.looksRight ? "right" : "left";
+        const spriteState = this.animation.state === "climb" ? "jump" : this.animation.state;
+        const image = sprites[`${spriteState}-${direction}`];
+        this.drawStandardFrame(context, image);
+        if (this.ledgeClimb) this.drawLedgeClimbEffect(context);
+        this.drawMetalArtEffects(context);
+        if (this.attackType === "melee") this.drawMeleeArc(context);
+    }
+
+    drawStandardFrame(context, image) {
+        const frameWidth = 100;
+        const climbProgress = this.ledgeClimb ? this.ledgeClimb.elapsed / this.ledgeClimb.duration : 0;
+        const climbBob = this.ledgeClimb ? Math.sin(climbProgress * Math.PI) * 4 : 0;
+        context.drawImage(
+            image,
+            this.animation.frame * frameWidth,
+            0,
+            frameWidth,
+            image.height,
+            Math.round(this.renderPos[0] - frameWidth / 2),
+            Math.round(this.renderPos[1] - image.height - climbBob),
+            frameWidth,
+            image.height,
+        );
+    }
+
+    drawLedgeClimbEffect(context) {
+        const climb = this.ledgeClimb;
+        const edgeX = climb.edgeX - (this.globalPos[0] - this.renderPos[0]);
+        const edgeY = climb.edgeY - (this.globalPos[1] - this.renderPos[1]);
+        context.save();
+        context.strokeStyle = "rgba(245, 235, 205, 0.9)";
+        context.fillStyle = "rgba(245, 235, 205, 0.95)";
+        context.lineWidth = 3;
+        for (const offset of [3, 10]) {
+            const handX = edgeX + climb.direction * offset;
+            const handY = edgeY - 1;
+            context.beginPath();
+            context.moveTo(this.renderPos[0] + climb.direction * 9, this.renderPos[1] - 42 + offset * 0.35);
+            context.lineTo(handX, handY);
+            context.stroke();
+            context.beginPath();
+            context.arc(handX, handY, 3, 0, Math.PI * 2);
+            context.fill();
+        }
+        context.restore();
+    }
+
+    drawMetalArtEffects(context) {
+        if (
+            !this.metalArts.pewterActive &&
+            this.metalArts.ironMode === "normal" &&
+            this.metalArts.steelMode === "normal"
+        )
+            return;
+        context.save();
+        if (this.metalArts.pewterActive) {
+            context.strokeStyle = "rgba(190, 125, 255, 0.75)";
+            context.lineWidth = 3;
+            context.beginPath();
+            context.ellipse(this.renderPos[0], this.renderPos[1] - this.size[1] / 2, 24, 34, 0, 0, Math.PI * 2);
+            context.stroke();
+        }
+        if (this.metalArts.ironMode !== "normal") {
+            context.fillStyle = this.metalArts.ironMode === "storing" ? "#9dd8ff" : "#48758e";
+            context.beginPath();
+            context.arc(
+                this.renderPos[0] - 20,
+                this.renderPos[1] - 4,
+                5 * Math.sqrt(this.getWeightMultiplier()),
+                0,
+                Math.PI * 2,
+            );
+            context.fill();
+        }
+        if (this.metalArts.steelMode !== "normal" && Math.abs(this.vel[0]) > 10) {
+            context.strokeStyle =
+                this.metalArts.steelMode === "tapping" ? "rgba(225, 245, 255, 0.8)" : "rgba(120, 155, 175, 0.5)";
+            context.lineWidth = 2;
+            for (let offset = -1; offset <= 1; offset++) {
+                context.beginPath();
+                context.moveTo(this.renderPos[0] - Math.sign(this.vel[0]) * 18, this.renderPos[1] - 24 + offset * 9);
+                context.lineTo(this.renderPos[0] - Math.sign(this.vel[0]) * 42, this.renderPos[1] - 24 + offset * 9);
+                context.stroke();
+            }
+        }
+        context.restore();
+    }
+
+    drawMeleeArc(context) {
+        const arc = meleeArc(this, this.renderPos);
+        context.save();
+        context.strokeStyle = attackPhase(this) === "active" ? "#fff1c2" : "rgba(245, 235, 205, 0.45)";
+        context.lineWidth = COMBAT.arcWidth;
+        context.beginPath();
+        context.arc(arc.x, arc.y, arc.radius, arc.start, arc.end, arc.direction < 0);
+        context.stroke();
+        context.restore();
+    }
+
+    adjustRenderPos(cameraX, cameraY) {
+        this.renderPos[0] = this.globalPos[0] - cameraX;
+        this.renderPos[1] = this.globalPos[1] - cameraY;
+    }
+}
