@@ -114,3 +114,42 @@ export function openProgress(game, storage = () => window.localStorage) {
     }
     return progress;
 }
+
+// Nur der Tab mit exklusivem Web Lock darf den synchronen Speicher verändern.
+export async function openTutorial(game) {
+    const locks = window.navigator.locks;
+    let release;
+    const held = new Promise((resolve) => {
+        release = resolve;
+    });
+    const owner =
+        locks &&
+        (await new Promise((resolve) => {
+            locks
+                .request(SLOT, { ifAvailable: true }, (lock) => {
+                    resolve(Boolean(lock));
+                    if (lock) return held;
+                })
+                .catch(() => resolve(false));
+        }));
+    const progress = openProgress(game);
+    function protect(message) {
+        progress.warning = message;
+        progress.save = () => {};
+        progress.clear = () => false;
+    }
+    if (!owner)
+        protect(
+            locks ? "Tutorial in anderem Tab · nur Lesen · danach neu laden" : "Keine sichere Tabsperre · nur Lesen",
+        );
+    else
+        window.addEventListener(
+            "pagehide",
+            () => {
+                protect("Tabsperre beendet · bitte neu laden");
+                release();
+            },
+            { once: true },
+        );
+    return progress;
+}

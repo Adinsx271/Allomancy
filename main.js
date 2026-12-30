@@ -1,6 +1,6 @@
 "use strict";
 
-import { openProgress } from "./progress.js";
+import { openTutorial } from "./progress.js";
 import { FIXED_TIME_STEP, MAX_FRAME_TIME, SCREEN_HEIGHT, SCREEN_WIDTH } from "./gameConfig.js";
 import { renderCurrentState } from "./gameRenderer.js";
 import { updateGame } from "./gameStates.js";
@@ -64,7 +64,7 @@ async function initializeGame() {
     bindGameAudio(session, audioElement);
     session.input = new InputController(session);
     if (tutorial) {
-        session.progress = openProgress(session);
+        session.progress = await openTutorial(session);
         session.progress.restart = () =>
             !session.progress.record ||
             (window.confirm("Tutorial neu starten und Spielstand löschen?") && session.progress.clear());
