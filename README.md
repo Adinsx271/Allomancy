@@ -186,4 +186,4 @@ Die beiden Sprunglücken des Testlevels sind sechs Tiles tiefe Gruben mit festem
 
 Die Bergkulisse stammt von Luis Zuno (`@ansimuz`) und steht laut beiliegender Datei unter CC0; siehe `assets/parallax_mountain_pack/license.txt`.
 
-`notes.txt` verweist als frühere Vorlage auf das Repository `ZeroDayArcade/HTML5_Platformer`. Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
+Das lokale Beispielarchiv enthält Hinweise auf ZeroDayArcade und die dort verwendeten Medien. Siehe [Prüfabläufe und Rechteübersicht](QA.md). Für Tileset, Figuren-Sprites und Musik sind im Projekt aktuell keine eindeutigen Lizenzangaben hinterlegt. Diese sollten vor einer Veröffentlichung geklärt und ergänzt werden.
