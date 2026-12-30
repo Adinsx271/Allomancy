@@ -20,6 +20,7 @@ import {
     normalizedRectangle,
     slugify,
     normalizeLevelFileName,
+    renameObject,
     validateVisualTile,
     serializeLevel as serializeLevelModel,
     parseDefinition as parseDefinitionModel,
@@ -722,12 +723,34 @@ function guardSettings(data) {
     return details;
 }
 
+function changeId(key, value, type) {
+    try {
+        renameObject(level, key, value || createObjectId(type));
+    } catch (error) {
+        showToast(error.message, true);
+    }
+}
+
+function metalField(data) {
+    return createObjectField(
+        "Metallmenge",
+        data.metalAmount ?? 1,
+        (value) => {
+            const amount = Number(value);
+            if (!Number.isFinite(amount) || amount <= 0) return showToast("Die Metallmenge muss positiv sein.", true);
+            data.metalAmount = amount;
+        },
+        { type: "number", step: "any", min: 0 },
+    );
+}
+
 function appendObjectProperties(fragment, objectData, type, x, y) {
+    if (type === "metal") fragment.append(metalField(objectData));
     if (type === "guard") fragment.append(guardSettings(objectData));
     const key = coordinateKey(x, y);
     fragment.append(
         createObjectField("Objekt-ID", objectData.id, (value) => {
-            level.objectData[key].id = value || createObjectId(type);
+            changeId(key, value, type);
         }),
     );
     if (type === "goal") {
@@ -1101,10 +1124,12 @@ function updateObjectList() {
             if (object.type !== "spawn") {
                 content.append(
                     createObjectField("ID", object.id, (value) => {
-                        level.objectData[coordinateKey(object.x, object.y)].id = value || createObjectId(object.type);
+                        changeId(coordinateKey(object.x, object.y), value, object.type);
                     }),
                 );
             }
+            if (object.type === "metal")
+                content.append(metalField(level.objectData[coordinateKey(object.x, object.y)]));
             if (object.type === "guard")
                 content.append(guardSettings(level.objectData[coordinateKey(object.x, object.y)]));
             if (object.type === "goal") {

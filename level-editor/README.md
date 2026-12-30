@@ -97,3 +97,5 @@ Mit **C** oder **Kopieren** ein Rechteck aufziehen. Danach markiert die Maus die
 Kopierte Objekte erhalten neue IDs. Ein mitkopierter Schalter verweist auf seine mitkopierte Tür. Externe Türverweise bleiben bei passender ID erhalten. Fehlende Türen, blockierte Spawnpunkte, ungültige Wachenpositionen oder ein Überstand verhindern die gesamte Änderung.
 
 Exporte und lokale Entwürfe enthalten `formatVersion: 1`. Frühere Level ohne Versionsfeld bleiben lesbar. Unbekannte Versionen werden vor dem Rasteraufbau abgewiesen.
+
+Die **Metallmenge** eines festen Metallblocks ist positiv. Der bisherige Standard 1 bleibt ohne Eintrag erhalten. Der Wert skaliert die vorhandene Kraftkurve. Der Block bleibt fest. Beim Umbenennen einer Tür übernimmt der Editor die neue ID für alle zugehörigen Schalter. Doppelte IDs werden abgewiesen.

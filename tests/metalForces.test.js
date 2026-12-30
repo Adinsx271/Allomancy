@@ -126,3 +126,19 @@ for (const [doorX, x, sign] of [
         assert.equal(Math.sign(coin.velocityX), sign);
     });
 }
+
+test("Feste Anker übernehmen die optionale Metallmenge, alte Dateien bleiben unverändert", async (t) => {
+    async function impulse(metalAmount) {
+        const { game, hero } = await setupGame(t, { objects: [{ type: "metal", x: 9, y: 8, metalAmount }] });
+        beginMetalAction(game, "push");
+        game.input.pointerDown = true;
+        game.selectedMetalIndex = 0;
+        updateMetalInteraction(game, dt);
+        return hero.vel[0];
+    }
+    const base = await impulse(undefined);
+    assert.ok(base < 0);
+    close(await impulse(1), base);
+    close(await impulse(0.5), base / 2);
+    for (const invalid of [0, -1, Infinity, "1", null]) await assert.rejects(impulse(invalid), /Metallmenge/);
+});

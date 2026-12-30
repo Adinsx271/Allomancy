@@ -63,7 +63,7 @@ export function updateMetalInteraction(game, deltaTime) {
                 position,
                 mode,
                 metalRange,
-                target.item?.metalAmount ?? coin?.metalAmount,
+                target.item?.metalAmount ?? coin?.metalAmount ?? target.object?.metalAmount,
             );
             if (!force) continue;
             if (target.item) gear.push({ target, force });

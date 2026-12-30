@@ -144,6 +144,7 @@ export function serializeLevel(level) {
             } else if (type === "switch" && data.targetDoor) object.targetDoor = data.targetDoor;
             else if (type === "door" && data.open) object.open = true;
             else if (type === "hazard") object.damage = data.damage ?? 1;
+            if (type === "metal" && data.metalAmount !== undefined) object.metalAmount = data.metalAmount;
             if (type === "guard") for (const key of guardFields(data)) object[key] = data[key];
             objects.push(object);
         }
@@ -178,6 +179,8 @@ export function parseDefinition(definition, fileName = "level.json") {
         parsed.tiles[object.y][object.x] = value;
         parsed.visuals[object.y][object.x] = object.tile;
         parsed.objectData[key] = { type: object.type, id: object.id };
+        if (object.type === "metal" && object.metalAmount !== undefined)
+            parsed.objectData[key].metalAmount = object.metalAmount;
         if (object.type === "guard")
             for (const field of guardFields(object)) parsed.objectData[key][field] = object[field];
         if (object.type === "goal") parsed.goalTargets[key] = object.targetLevel ?? "";
@@ -228,4 +231,17 @@ function rowIsSolidAndUnvisited(level, x, y, width, visited, visualTile) {
             return false;
     }
     return true;
+}
+
+export function renameObject(level, key, id) {
+    const object = level.objectData[key];
+    const objects = Object.values(level.objectData);
+    const next = id.trim();
+    if (!next || objects.some((other) => other !== object && other.id === next))
+        throw new Error("Objekt-ID fehlt oder ist bereits vergeben.");
+    if (object.type === "door") {
+        for (const other of objects)
+            if (other.type === "switch" && other.targetDoor === object.id) other.targetDoor = next;
+    }
+    object.id = next;
 }

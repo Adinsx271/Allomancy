@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copyRegion, pasteRegion } from "../level-editor/region.js";
-import { parseDefinition, serializeLevel } from "../level-editor/editor-model.js";
+import { renameObject, parseDefinition, serializeLevel } from "../level-editor/editor-model.js";
 
 function fixture() {
     return parseDefinition({
@@ -49,4 +49,12 @@ test("Externe Tür bleibt erhalten, ungültige Überlagerungen werden atomar abg
     assert.throws(() => pasteRegion(a, copy(6), { x: 15, y: 4 }), /Boden/);
     assert.throws(() => pasteRegion(a, copy(8), { x: 30, y: 7 }), /Bereich/);
     assert.deepEqual(a, before);
+});
+
+test("Umbenennen aktualisiert externe Verweise und lehnt Kollisionen vor jeder Änderung ab", () => {
+    const draft = fixture();
+    renameObject(draft, "5,7", "neue-tuer");
+    assert.equal(draft.objectData["4,7"].targetDoor, "neue-tuer");
+    assert.throws(() => renameObject(draft, "5,7", "watch"), /vergeben/);
+    assert.equal(draft.objectData["5,7"].id, "neue-tuer");
 });

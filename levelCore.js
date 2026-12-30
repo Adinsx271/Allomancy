@@ -157,6 +157,15 @@ function normalizeObject(object, definition, fileName, index) {
             throw new Error(`${fileName}: targetDoor muss eine Objekt-ID sein.`);
         normalized.targetDoor = object.targetDoor.trim();
     }
+    if (object.type === "metal" && object.metalAmount !== undefined) {
+        if (
+            !Number.isFinite(object.metalAmount) ||
+            object.metalAmount <= 0 ||
+            !Number.isFinite((object.metalAmount * 1300) / 0.55)
+        )
+            throw new Error(fileName + ": Ungültige Metallmenge.");
+        normalized.metalAmount = object.metalAmount;
+    }
     if (object.type === "guard") {
         for (const key of guardFields(object)) {
             const value = object[key] === undefined ? (EQUIPMENT[key] ?? GUARD[key]) : object[key];

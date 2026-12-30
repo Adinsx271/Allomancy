@@ -77,3 +77,28 @@ test("Bereich ziehen, Schalter und Tür einfügen, rückgängig machen und erneu
     expect(await download()).toEqual(result);
     expect(await page.pageErrors()).toEqual([]);
 });
+test("Metallmenge und umbenannte Tür gelangen ins Testspiel", async ({ page }) => {
+    await page.goto("/level-editor/");
+    await page.locator("#file-input").setInputFiles("levels/test/objects.json");
+    await expect(page.locator("#level-name")).toHaveValue("Objektprüfung");
+    const list = page.locator("#object-list");
+    const amount = list.getByLabel("Metallmenge");
+    await amount.fill("0.7");
+    await amount.press("Tab");
+    const door = list.locator(".object-entry").filter({ hasText: "Tür ·" }).getByLabel("ID", { exact: true });
+    await door.fill("neu");
+    await door.press("Tab");
+    await page.locator("#playtest").click();
+    const canvas = page.frameLocator("#playtest-dialog iframe").locator("#main_screen");
+    await expect
+        .poll(() =>
+            canvas.evaluate(async () => {
+                const { game } = await import("/gameRuntime.js");
+                if (!game) return null;
+                const { getLevelMetadata } = await import("/levelAccess.js");
+                const m = getLevelMetadata(game.currentLevel);
+                return [m.metalObjects[0].metalAmount, m.switches[0].targetDoor, m.doors.has("neu")];
+            }),
+        )
+        .toEqual([0.7, "neu", true]);
+});
