@@ -69,3 +69,26 @@ test("Skalierter Zeiger wählt sofort, falsche Maustaste hält das Ziel, Abbruch
         assert.equal(game.input.pointerDown, false);
     }
 });
+
+test("Getrennte Tastenprofile prüfen Konflikte, Sprungende und gehaltene Bewegung ohne Standardänderung", async (t) => {
+    const { InputController, resolveKeys } = await import("../inputs.js");
+    assert.throws(() => resolveKeys({ left: "KeyD" }), /Doppelte/);
+    assert.throws(() => resolveKeys({ other: "KeyZ" }), /Ungültige/);
+    const { game, hero, step } = await setupGame(t);
+    const keys = new EventTarget();
+    game.input = new InputController(game, keys, { right: "ArrowRight", jump: "ArrowUp", toggleMulti: "KeyZ" });
+    assert.equal(send(keys, "keydown", { code: "KeyD" }), false);
+    send(keys, "keydown", { code: "ArrowRight" });
+    step();
+    assert.ok(hero.vel[0] > 0);
+    send(keys, "keydown", { code: "KeyZ" });
+    assert.equal(game.input.abilityModes.multi, true);
+    send(keys, "keydown", { code: "ArrowUp" });
+    step();
+    const vy = hero.vel[1];
+    assert.ok(vy < 0);
+    send(keys, "keyup", { code: "ArrowUp" });
+    assert.equal(hero.vel[1], vy); // Wie bei W bleibt der Luftimpuls erhalten.
+    assert.ok(!game.input.pressedKeys.has("ArrowUp"));
+    assert.equal(resolveKeys().right, "KeyD");
+});

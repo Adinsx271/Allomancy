@@ -1,23 +1,41 @@
 import { applyHeldActions, beginMetalAction, endMetalAction, performAction, updateMetalTarget } from "./gameActions.js";
 
-const keyActions = new Map([
-    ["Enter", "start"],
-    ["Escape", "pause"],
-    ["KeyR", "restart"],
-    ["KeyW", "jump"],
-    ["KeyX", "toggleMulti"],
-    ["KeyF", "melee"],
-    ["Space", "shoot"],
-    ["KeyQ", "tapWeight"],
-    ["KeyE", "storeWeight"],
-    ["KeyC", "storeSpeed"],
-    ["ShiftLeft", "tapSpeed"],
-    ["ShiftRight", "tapSpeed"],
-    ["Digit1", "burnPewter"],
-]);
+export const DEFAULT_KEYS = Object.freeze({
+    start: "Enter",
+    pause: "Escape",
+    restart: "KeyR",
+    jump: "KeyW",
+    toggleMulti: "KeyX",
+    melee: "KeyF",
+    shoot: "Space",
+    tapWeight: "KeyQ",
+    storeWeight: "KeyE",
+    storeSpeed: "KeyC",
+    tapSpeed: "ShiftLeft",
+    tapSpeedAlt: "ShiftRight",
+    burnPewter: "Digit1",
+    left: "KeyA",
+    right: "KeyD",
+    crouch: "KeyS",
+});
+export function resolveKeys(overrides = {}) {
+    const keys = { ...DEFAULT_KEYS, ...overrides };
+    const used = new Set();
+    for (const [action, code] of Object.entries(keys)) {
+        if (!Object.hasOwn(DEFAULT_KEYS, action) || typeof code !== "string" || !code.trim() || code !== code.trim())
+            throw new Error("Ungültige Tastenbelegung: " + action);
+        if (used.has(code)) throw new Error("Doppelte Taste: " + code);
+        used.add(code);
+    }
+    return Object.freeze(keys);
+}
 
 export class InputController {
-    constructor(game, events = window) {
+    constructor(game, events = window, overrides = {}) {
+        this.keys = resolveKeys(overrides);
+        this.keyActions = new Map(
+            Object.entries(this.keys).map(([action, code]) => [code, action === "tapSpeedAlt" ? "tapSpeed" : action]),
+        );
         this.game = game;
         const { canvas } = game;
         this.pressedKeys = new Set();
@@ -41,20 +59,21 @@ export class InputController {
     }
 
     onKeyDown(event) {
-        const action = keyActions.get(event.code);
-        if (action || ["KeyA", "KeyD", "KeyS"].includes(event.code)) event.preventDefault();
+        const action = this.keyActions.get(event.code);
+        if (!action) return;
+        event.preventDefault();
         this.pressedKeys.add(event.code);
-        if (!event.repeat && action) performAction(this.game, action);
+        if (!event.repeat && !["left", "right", "crouch"].includes(action)) performAction(this.game, action);
     }
 
     onKeyUp(event) {
         this.pressedKeys.delete(event.code);
-        if (event.code === "KeyW") performAction(this.game, "releaseJump");
+        if (event.code === this.keys.jump) performAction(this.game, "releaseJump");
     }
 
     update(deltaTime) {
-        const direction = Number(this.pressedKeys.has("KeyD")) - Number(this.pressedKeys.has("KeyA"));
-        applyHeldActions(this.game, direction, this.pressedKeys.has("KeyS"), deltaTime);
+        const direction = Number(this.pressedKeys.has(this.keys.right)) - Number(this.pressedKeys.has(this.keys.left));
+        applyHeldActions(this.game, direction, this.pressedKeys.has(this.keys.crouch), deltaTime);
     }
 
     onPointerDown(event) {

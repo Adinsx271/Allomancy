@@ -15,7 +15,7 @@ img {
 }
 
 .canvas-container {
-    width: min(816px, 100vw);
+    width: min(816px, 100vw, 170vh);
 }
 
 canvas {
