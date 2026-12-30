@@ -136,9 +136,16 @@ export function validateVisualTile(value, fallback) {
 export function serializeLevel(level) {
     const objects = [];
     const ordered = [];
+    const areas = [];
+    // Objekt- und Geländesuche teilen einen Durchlauf. Pro Spalte gilt das exklusive Ende der letzten Fläche.
+    const coveredUntil = new Uint32Array(level.width);
     for (let y = 0; y < level.height; y++) {
         for (let x = 0; x < level.width; x++) {
             const value = level.tiles[y][x];
+            if (value === TILE.solid && coveredUntil[x] <= y) {
+                x += appendSolidArea(level, x, y, coveredUntil, areas) - 1;
+                continue;
+            }
             if (value < TILE.metal) continue;
             const type = getTypeForTile(value);
             const key = coordinateKey(x, y);
@@ -168,7 +175,7 @@ export function serializeLevel(level) {
         width: level.width,
         height: level.height,
         spawn: [...level.spawn],
-        areas: compressSolidTiles(level),
+        areas,
         objects,
     };
     return LevelCore.normalizeLevelDefinition(definition, level.fileName);
@@ -206,35 +213,23 @@ export function parseDefinition(definition, fileName = "level.json", beforeAlloc
     return parsed;
 }
 
-function compressSolidTiles(level) {
-    // Zeilenweise Verarbeitung: pro Spalte genügt das exklusive Ende des letzten Rechtecks.
-    const coveredUntil = new Uint32Array(level.width);
-    const areas = [];
-    for (let y = 0; y < level.height; y++) {
-        for (let x = 0; x < level.width; x++) {
-            if (coveredUntil[x] > y || level.tiles[y][x] !== TILE.solid) continue;
-            let width = 1;
-            const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[TILE.solid];
-            while (
-                x + width < level.width &&
-                coveredUntil[x + width] <= y &&
-                level.tiles[y][x + width] === TILE.solid &&
-                (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile
-            )
-                width++;
-            let height = 1;
-            while (
-                y + height < level.height &&
-                rowIsSolidAndUnvisited(level, x, y + height, width, coveredUntil, visualTile)
-            )
-                height++;
-            coveredUntil.fill(y + height, x, x + width);
+function appendSolidArea(level, x, y, coveredUntil, areas) {
+    let width = 1;
+    const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[TILE.solid];
+    while (
+        x + width < level.width &&
+        coveredUntil[x + width] <= y &&
+        level.tiles[y][x + width] === TILE.solid &&
+        (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile
+    )
+        width++;
+    let height = 1;
+    while (y + height < level.height && rowIsSolidAndUnvisited(level, x, y + height, width, coveredUntil, visualTile))
+        height++;
+    coveredUntil.fill(y + height, x, x + width);
 
-            areas.push({ type: "solid", x, y, width, height, tile: visualTile });
-            x += width - 1;
-        }
-    }
-    return areas;
+    areas.push({ type: "solid", x, y, width, height, tile: visualTile });
+    return width;
 }
 
 function rowIsSolidAndUnvisited(level, x, y, width, coveredUntil, visualTile) {

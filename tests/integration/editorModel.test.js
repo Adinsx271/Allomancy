@@ -99,3 +99,47 @@ test("Spaltenkompression überdeckt jede feste Zelle exakt einmal und erhält Gr
         );
     }
 });
+
+test("Gelände und angrenzende Objekte behalten beim Export ihre getrennten Reihenfolgen", () => {
+    const areas = [
+        { type: "solid", x: 0, y: 3, width: 3, height: 2, tile: 0 },
+        { type: "solid", x: 4, y: 3, width: 2, height: 1, tile: 639 },
+        { type: "solid", x: 3, y: 4, width: 3, height: 1, tile: 0 },
+    ];
+    const definition = {
+        formatVersion: 1,
+        name: "Reihenfolge",
+        width: 7,
+        height: 6,
+        spawn: [1, 2],
+        areas,
+        objects: [
+            { id: "last", type: "goal", x: 6, y: 4, tile: 10 },
+            { id: "first", type: "goal", x: 3, y: 3, tile: 11 },
+        ],
+    };
+    const draft = parseDefinition(definition);
+    assert.deepEqual(serializeLevel(draft), definition);
+    delete draft.objectData["3,3"];
+    delete draft.objectData["6,4"];
+    assert.throws(() => serializeLevel(draft), { message: "Objekt bei 3,3 besitzt keine ID." });
+});
+
+test("Großes Raster erfasst lokale Änderungen direkt und lässt sich wieder verlustfrei einlesen", () => {
+    const level = parseDefinition({
+        width: 4096,
+        height: 128,
+        spawn: [1, 2],
+        objects: [{ id: "end", type: "goal", x: 4095, y: 127 }],
+    });
+    const original = serializeLevel(level);
+    level.tiles[127][4094] = TILE.solid;
+    level.visuals[127][4094] = 639;
+    const changed = serializeLevel(level);
+    assert.deepEqual(changed.areas, [{ type: "solid", x: 4094, y: 127, width: 1, height: 1, tile: 639 }]);
+    assert.deepEqual(changed.objects, original.objects);
+    assert.deepEqual(serializeLevel(parseDefinition(changed)), changed);
+    level.tiles[127][4094] = TILE.empty;
+    level.visuals[127][4094] = null;
+    assert.deepEqual(serializeLevel(level), original);
+});
