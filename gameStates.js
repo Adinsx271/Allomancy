@@ -9,7 +9,7 @@ import { createInitialCamera } from "./gameSession.js";
 import { Hero } from "./hero.js";
 import { isSpriteGrounded, resetLevelObjects, updateLevelObjects } from "./level.js";
 import { LevelCore } from "./levelCore.js";
-import { updateMetalInteraction } from "./metal.js";
+import { snapshotTargets, reconcileTargets, updateMetalInteraction } from "./metal.js";
 
 export function updateGame(game, deltaTime) {
     game.elapsedTime += deltaTime;
@@ -25,6 +25,7 @@ export function updateGame(game, deltaTime) {
         return;
     }
     const { hero, currentLevel } = game;
+    const previousTargets = snapshotTargets(game);
     updateCombat(
         hero,
         combatTargets(currentLevel),
@@ -33,8 +34,9 @@ export function updateGame(game, deltaTime) {
             !target.stats ||
             clearSight(currentLevel, hero.globalPos[0], hero.globalPos[1] - hero.size[1] / 2, target.x, target.y),
     );
-    updateProjectiles(game, deltaTime);
+    updateProjectiles(game, deltaTime, null);
     updateGuards(game, deltaTime);
+    reconcileTargets(game, previousTargets);
     if (game.hero.health <= 0) {
         setGameState(game, "gameOver");
         return;

@@ -1,6 +1,7 @@
 import { updateCoinContacts } from "./collisions.js";
 import { GAMEPLAY, TILE_SIZE } from "./gameConfig.js";
-import { fixedMetalTargets, isSolidTile } from "./levelAccess.js";
+import { applyEquipmentForce, equipmentTargets } from "./simulation/equipment.js";
+import { levelGuards, fixedMetalTargets, isSolidTile } from "./levelAccess.js";
 
 export const METAL_FORCE = Object.freeze({
     nearCoinAcceleration: 1500,
@@ -9,15 +10,21 @@ export const METAL_FORCE = Object.freeze({
     heroMass: 60,
 });
 
-export function reconcileCoinTarget(game, previousCoins) {
-    if (!game.selectedMetalIndices.size) return;
-    const offset = fixedMetalTargets(game.currentLevel).length;
-    const next = new Map(game.projectiles.map((coin, i) => [coin, offset + i]));
+// Zielnummern gelten nur für ein einzelnes Bild. Nach Tod oder Aufnahme zählt die Objektidentität.
+function identity(t) {
+    return t.coin ?? t.item ?? t.object;
+}
+export function snapshotTargets(game) {
+    return game.selectedMetalIndices.size ? getMetalTargets(game).map(identity) : null;
+}
+export function reconcileTargets(game, previous) {
+    if (!previous) return;
+    const next = new Map(getMetalTargets(game).map((t, i) => [identity(t), i]));
     function remap(indices) {
         const result = new Set();
-        for (const index of indices) {
-            const current = index < offset ? index : next.get(previousCoins[index - offset]);
-            if (current !== undefined) result.add(current);
+        for (const i of indices) {
+            const index = next.get(previous[i]);
+            if (index !== undefined) result.add(index);
         }
         return result;
     }
@@ -34,7 +41,8 @@ export function updateMetalInteraction(game, deltaTime) {
     if (!mode || !game.input.pointerDown || !game.selectedMetalIndices.size || hero.burn[fuel] <= 0 || deltaTime <= 0)
         return;
     const targets = getMetalTargets(game);
-    const free = [];
+    const free = [],
+        gear = [];
     let ax = 0,
         ay = 0,
         hasAnchor = false;
@@ -51,8 +59,14 @@ export function updateMetalInteraction(game, deltaTime) {
             if (!force) continue;
             free.push({ coin, force });
         } else {
-            const force = hero.metalAcceleration(position, mode, metalRange, coin?.metalAmount);
+            const force = hero.metalAcceleration(
+                position,
+                mode,
+                metalRange,
+                target.item?.metalAmount ?? coin?.metalAmount,
+            );
             if (!force) continue;
+            if (target.item) gear.push({ target, force });
             if (coin) coin.pinnedThisStep = true;
             hasAnchor = true;
             ax += force[0];
@@ -65,6 +79,8 @@ export function updateMetalInteraction(game, deltaTime) {
     const cost = Math.min(hero.burn[fuel], rate * deltaTime);
     const duration = cost / rate;
     hero.burn[fuel] -= cost;
+    const mass = METAL_FORCE.heroMass * hero.getWeightMultiplier();
+    for (const { target, force } of gear) applyEquipmentForce(target, -force[0] * mass, -force[1] * mass, duration);
     let dx = ax * duration,
         dy = ay * duration;
     for (const { coin, force } of free) {
@@ -89,7 +105,7 @@ export function getMetalTargets(game) {
         type: "coin",
         coin,
     }));
-    return [...fixedTargets, ...coinTargets];
+    return [...fixedTargets, ...equipmentTargets(levelGuards(game.currentLevel)), ...coinTargets];
 }
 
 export function isCoinAnchoredForForce(coin, hero, mode) {

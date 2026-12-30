@@ -34,7 +34,12 @@ export function decideGuard(g, hero, level, dt) {
     g.timer = Math.max(0, g.timer - dt);
     if (g.state === "windup") {
         if (g.timer > 1e-9) return 0;
-        if (sees && distance <= g.stats.reach && dx * g.direction >= 0 && hero.takeDamage(g.stats.damage) > 0) {
+        if (
+            sees &&
+            distance <= g.stats.reach &&
+            dx * g.direction >= 0 &&
+            hero.takeDamage(g.unarmedSwing || g.weapon?.held === false ? g.stats.unarmedDamage : g.stats.damage) > 0
+        ) {
             hero.vel[0] += g.direction * GUARD.knockback;
         }
         g.state = "recovery";
@@ -45,6 +50,7 @@ export function decideGuard(g, hero, level, dt) {
     if (sees) {
         g.direction = Math.sign(dx) || g.direction;
         if (distance <= g.stats.reach) {
+            g.unarmedSwing = g.weapon?.held === false;
             g.state = "windup";
             g.timer = g.stats.windup;
             return 0;

@@ -112,3 +112,53 @@ test("Wachposten: Zwei Stahlstöße beschleunigen Münzen gegen die Wache", asyn
     await page.mouse.up();
     expect((await snapshot(page)).hp).toBe(0);
 });
+
+test("Metallwachen: X erreicht beide Profile, Stahl löst die Waffe, R setzt zurück", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/?test=gear");
+    await expect.poll(() => page.evaluate(async () => (await import("/gameRuntime.js")).game?.state)).toBe("title");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.keyboard.press("Enter");
+    const status = () =>
+        page.evaluate(async () => {
+            const { game } = await import("/gameRuntime.js");
+            const [a, b] = (await import("/levelAccess.js")).levelGuards(game.currentLevel);
+            return [game.activeMetalIndices.size, a.metalVelocity, b.weapon.held, game.hero.burn.steel];
+        });
+    const initial = await status();
+    await page.keyboard.press("x");
+    const box = await page.locator("#main_screen").boundingBox();
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.74);
+    await page.mouse.down();
+    await page.clock.fastForward(100);
+    const both = await status();
+    expect(both[0]).toBe(2);
+    expect(both[1]).toBeGreaterThan(0);
+    expect(both[3]).toBeLessThan(initial[3]);
+    await page.mouse.up();
+    await page.keyboard.down("d");
+    for (let i = 0; i < 9; i++) await page.clock.fastForward(100);
+    await page.keyboard.up("d");
+    await page.mouse.down();
+    await page.clock.fastForward(100);
+    expect((await status())[2]).toBe(false);
+    await page.mouse.up();
+    await page.keyboard.press("r");
+    expect(await status()).toEqual(initial);
+});
+test("Editor kombiniert beide Ausrüstungen auf derselben Wache", async ({ page }) => {
+    await page.goto("/level-editor/");
+    const chooser = page.waitForEvent("filechooser");
+    await page.locator("#import-level").click();
+    await (await chooser).setFiles("levels/gear/watch.json");
+    await expect(page.locator("#level-name")).toHaveValue("Metallwachen");
+    const panel = page.locator("#object-list details").first();
+    await panel.locator("summary").click();
+    await expect(panel.getByLabel("Metallrüstung")).toBeChecked();
+    await panel.getByLabel("Metallwaffe").check();
+    const pending = page.waitForEvent("download");
+    await page.locator("#export-level").click();
+    const file = JSON.parse(readFileSync(await (await pending).path(), "utf8"));
+    expect(file.objects[0]).toMatchObject({ type: "guard", armorMetal: 1, weaponMetal: 0.5 });
+    expect(serializeLevel(parseDefinition(file)).objects).toEqual(file.objects);
+});

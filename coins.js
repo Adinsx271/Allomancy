@@ -1,6 +1,6 @@
 import { resolveCoinHits } from "./simulation/combat.js";
 import { combatTargets } from "./levelAccess.js";
-import { reconcileCoinTarget } from "./metal.js";
+import { reconcileTargets, snapshotTargets } from "./metal.js";
 import { moveCoinWithTileCollisions } from "./collisions.js";
 import { isSolidTile } from "./level.js";
 
@@ -53,7 +53,7 @@ export function fireCoin(game) {
     return true;
 }
 
-export function updateProjectiles(game, deltaTime) {
+export function updateProjectiles(game, deltaTime, previousTargets = snapshotTargets(game)) {
     const targets = combatTargets(game.currentLevel);
     const previousCoins = game.projectiles;
     game.projectiles = previousCoins.filter((coin) => {
@@ -77,7 +77,7 @@ export function updateProjectiles(game, deltaTime) {
         }
         return true;
     });
-    if (previousCoins.length !== game.projectiles.length) reconcileCoinTarget(game, previousCoins);
+    reconcileTargets(game, previousTargets);
 }
 
 export function coinTouchesHero(coin, hero) {
