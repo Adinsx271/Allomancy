@@ -112,3 +112,26 @@ test("Tödlicher Erstkontakt aktiviert keinen Checkpoint", async (t) => {
     assert.equal(game.state, "gameOver");
     assert.equal(game.checkpoint, null);
 });
+
+test("Flüchtiger Checkpoint übersteht einen JSON-Rundlauf ohne Raster und bindet Treffer erneut", async (t) => {
+    const { game, hero, step } = await setupGame(t, {
+        objects: [flag, { id: "watch", type: "guard", x: 10, y: 9, weaponMetal: 0.5 }],
+    });
+    const g = getLevelMetadata(game.currentLevel).guards[0];
+    fireCoin(game);
+    game.projectiles[0].hits.add(g);
+    step();
+    const original = game.checkpoint;
+    assert.equal(Object.hasOwn(original, "level"), false);
+    game.checkpoint = JSON.parse(JSON.stringify(original));
+    assert.deepEqual(game.checkpoint, original);
+    hero.health = 0;
+    step();
+    assert.equal(game.state, "playing");
+    assert.ok(game.projectiles[0].hits.has(g));
+    assert.deepEqual(captureWorld(game), original.snapshot);
+    game.checkpoint.snapshot.version = 999;
+    hero.health = 0;
+    step();
+    assert.equal(game.state, "gameOver");
+});

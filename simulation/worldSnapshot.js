@@ -85,16 +85,17 @@ export function saveContact(game, touches) {
     game.checkpointContacts = contacts;
     if (!entered) return;
     const snapshot = captureWorld(game);
-    game.checkpoint = { level: game.currentLevel, id: entered.id, contacts, snapshot };
+    game.checkpoint = { levelIndex: game.levelIndex, id: entered.id, contacts: [...contacts], snapshot };
     for (const flag of checkpoints) flag.active = flag === entered;
 }
 
 export function restoreCheckpoint(game) {
     const saved = game.checkpoint;
-    if (!saved || saved.level !== game.currentLevel) return false;
+    if (!saved || saved.levelIndex !== game.levelIndex || saved.snapshot.version !== 1) return false;
+    const { objects, guards, checkpoints, fileName } = getLevelMetadata(game.currentLevel);
+    if (saved.snapshot.fileName !== fileName || !checkpoints.some((flag) => flag.id === saved.id)) return false;
     // Jeder Versuch bekommt eigene Arrays, Waffen und Trefferlisten.
     const data = structuredClone(saved.snapshot);
-    const { objects, guards, checkpoints } = getLevelMetadata(game.currentLevel);
     const byId = new Map(objects.map((o) => [o.id, o]));
     const targets = new Map(guards.map((g) => [g.stats.id, g]));
     for (const o of data.world) {
