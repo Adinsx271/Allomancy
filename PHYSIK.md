@@ -11,7 +11,7 @@ Entwicklungsstand auf Basis von `8e7e995`. Alle Zahlen beschreiben den Prototyp 
 
 ## Kräfte und Ziele
 
-`gameActions.js`, `MathLib.js`, `metal.js` und `hero.js` verwenden die Körpermitte, beim Ducken entsprechend tiefer. Links stößt, rechts zieht. Im Einzelmodus wird beim Drücken und pro Schritt genau ein Ziel innerhalb von 520 px und ±30° gewählt. Entscheidend ist die kürzeste Entfernung zum Cursor. Bei Gleichstand gewinnt der erste Eintrag, feste Blöcke in Levelreihenfolge vor Münzen in Projektilreihenfolge. Es gibt keine Sichtprüfung. Linien erscheinen auch außerhalb der Reichweite abgeschwächt.
+`gameActions.js`, `MathLib.js`, `metal.js` und `hero.js` verwenden die Körpermitte, beim Ducken entsprechend tiefer. Links stößt, rechts zieht. Im Einzelmodus wird beim Drücken und pro Schritt genau ein Ziel innerhalb von 520 px und ±30° gewählt. Entscheidend ist die kürzeste Entfernung zum Cursor. Bei Gleichstand gewinnt der erste Eintrag, zuerst feste Blöcke, dann Wachen in Levelreihenfolge (Rüstung vor Waffe), zuletzt Münzen in Projektilreihenfolge. Es gibt keine Sichtprüfung. Linien erscheinen auch außerhalb der Reichweite abgeschwächt.
 
 Für Abstand d und r = d / 520 gilt bei 60 Hz vor der Geschwindigkeitsbegrenzung jeweils Δv = a / 60 entlang der Verbindungslinie.
 
@@ -60,3 +60,13 @@ Eine Phiole (`type: "vial"`) füllt bei Berührung beide Brennmetalle bis zur Ob
 ## Prüfung und Grenzen
 
 Die Kraftparameter sind erste Spielwerte. Die Demo ist ohne Nachschub lösbar, die Objektprüfung enthält eine Phiole. Die Laufwege der beiden Projekte, der Vorratsübertrag, die Nachfüllung, der Editor-Rundlauf und Grenzfälle der Kraftberechnung sind automatisiert prüfbar. Das belegt keine allgemeine Lösbarkeit beliebiger Editorlevel. Die Spielbalance bei langem Dauerbetrieb und neue Routen über Wandanker erfordern Spieltests.
+
+## Ausrüstung der Wache (0.6)
+
+Rüstung und Metallwaffe sind getrennte Ziele. Es gelten die radiale Kraftkurve der Blöcke, 24 px Mindestabstand, die gemeinsame Geschwindigkeitsgrenze der Figur und der bestehende Brennverbrauch pro wirksamem Ziel. Eine Rüstung verändert Masse und Metallmenge, ohne einen Schadensbonus oder Schutz zu gewähren.
+
+Die Gegenkraft entspricht der negativen Beschleunigung der Figur durch das jeweilige Ziel mal ihrer feruchemisch veränderten Masse. Vor der Geschwindigkeitsbegrenzung sind die horizontalen Impulse entgegengesetzt gleich. Der Körper trägt die zu Schrittbeginn befestigte Masse. Die Wache bleibt bodengebunden, vertikale Kräfte werden durch diese Bindung aufgenommen. Wände und Plattformkanten stoppen die horizontale Bewegung. Die Metallgeschwindigkeit klingt mit dem Faktor exp(−3 Δt) ab. Die Grenzen von 850 px/s für Metallbewegung der Wache und freie Waffen dienen der Kollisionsstabilität.
+
+Ab der Haltekraft wirkt der Gegenimpuls auf die Waffe allein. Dieselbe Waffe bewegt sich dann unter Schwerkraft mit einem 10 × 10 px großen Kollisionskörper. Sie kann weiter gezogen oder gestoßen werden. Nur die Münzlogik kennt eine Fixierung am Kontaktpunkt. Beim Tod verschwinden getragene Ziele. Bereits gelöste Waffen bleiben eigenständig, bis sie aus der Karte fallen oder das Level zurückgesetzt wird.
+
+Das Ziehen an getragenem Metall orientiert sich an [Sandersons zweitem Kapitel von Mistborn 2](https://www.brandonsanderson.com/blogs/blog/mistborn-2-chapter-two). Haltekraft, Massen, Reichweiten und Dämpfung sind Spielparameter.

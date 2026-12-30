@@ -14,7 +14,7 @@ Anschließend die angezeigte lokale Adresse im Browser öffnen.
 
 Der umfangreiche Level-Editor ist unter `/level-editor/` erreichbar. Er kann vorhandene Leveldateien importieren, bearbeiten, validieren und wieder im Format des Hauptspiels exportieren; Details stehen in `level-editor/README.md`.
 
-## Wachposten (0.6, erster Gegnertyp)
+## Wachposten (0.6)
 
 Das separate Testprojekt unter `/?test=guards` mit **Enter** starten. Auf der rechten Seite patrouilliert eine Wache mit Holzkeule. Sie dreht an Wänden und Abgründen um und bleibt auf ihrer Plattform. Die beiden Kampagnenlevel sind unverändert.
 
@@ -30,7 +30,13 @@ Die Wache hat 6 LP und beginnt ab 48 px Abstand oder näher eine 0,35 s lange Vo
 
 `simulation/guardBody.js` verbindet die Fußposition der Geländekollision mit der Körpermitte für Treffer. `simulation/guardAI.js` entscheidet über Patrouille, Verfolgung, Angriff, Erholung und Rückkehr. `simulation/guards.js` bewegt die Wachen. Die vorhandenen Trefferlisten, die Schadensbegrenzung und der Münzschaden gelten auch für diese Gegner. Treffer des Spielers werden vor dem Angriff der Wache verarbeitet. Der gemeinsame Trefferbereich ist ein Kreis um die Körpermitte. Der Rückstoß der Wache wirkt horizontal.
 
-Der erste Typ ist metallfrei. Die separate Entscheidung über einen zweiten Typ mit direkt beeinflussbarer Metallausrüstung steht noch aus. Damit bleibt die vollständige Abnahme von Phase 0.6 offen.
+### Ausrüstung testen
+
+Unter `/?test=gear` mit **Enter** starten. Mit **X** die Mehrfachauswahl einschalten und auf Brusthöhe nach rechts stoßen. Die erste Wache trägt einen silbernen Brustpanzer. Die zweite hält eine Metallwaffe. Für die Entwaffnung die Maustaste loslassen, mit **D** näher herangehen und erneut stoßen. Die Waffe bleibt nach dem Lösen ein Metallziel. Mit **R** lässt sich der Versuch wiederholen.
+
+Alle Wachen verwenden denselben Objekttyp `guard` und dieselbe KI. Im Editor lassen sich beide Ausrüstungen einzeln und zusammen aktivieren. Eine entwaffnete Wache greift weiterhin mit derselben Warnzeit an und verursacht standardmäßig 5 statt 15 Schaden. Nur die lebende Besitzerin kann ihre Waffe in Sicht- und Griffweite wieder aufnehmen, sobald keine Kraft mehr auf sie wirkt. Ein bereits als Faustschlag angekündigter Angriff bleibt schwach. Eine gelöste Waffe verursacht keinen eigenen Projektilschaden. Die Wache sucht sie nicht aktiv.
+
+Die technischen Kriterien für 0.6 umfassen Platzierung, Patrouille, Erkennung, Verfolgung, angekündigte Angriffe, Rückkehr, Trefferreaktion, Tod und Metallinteraktion mit unterschiedlichen Ausrüstungsprofilen. Die beiden Prüflevel decken diese Abläufe ab. Balance und Lesbarkeit mehrerer nah beieinanderliegender Ziele bleiben im Spiel zu beurteilen.
 
 ## Kampftraining (0.5)
 

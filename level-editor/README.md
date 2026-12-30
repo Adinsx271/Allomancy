@@ -75,3 +75,11 @@ Unter **Wachenwerte** in der Objektliste oder im Eigenschaftenwerkzeug lassen si
 | patrolTiles  |        3 | Patrouillenradius in Feldern je Seite, 0 für einen festen Wachposten ohne Patrouille |
 
 Zum Testen `levels/guards/watch.json` importieren und die exportierte Datei lokal unter diesem Namen speichern. Anschließend `/?test=guards` neu laden. Die Objektart heißt `guard`. Laufende Treffer, Position und KI-Zustand werden beim Export nicht gespeichert.
+
+### Ausrüstung kombinieren
+
+`levels/gear/watch.json` enthält zwei Wachen für `/?test=gear`. In **Wachenwerte** lassen sich **Metallrüstung** und **Metallwaffe** unabhängig aktivieren. Beide Häkchen aus ergibt die bisherige metallfreie Wache mit Holzkeule. Jeder Export verwendet denselben Typ `guard`. Bei alten Wachen ohne Ausstattung bleiben die Zusatzfelder aus.
+
+- Körpermasse `bodyMass` startet bei 60. Die Rüstung ergänzt `armorMass` 30 und `armorMetal` 1.
+- Die Waffe ergänzt `weaponMass` 5 und `weaponMetal` 0,5. Die Haltekraft `grip` beginnt bei 30 000 Simulationseinheiten, die Aufnahmereichweite `pickupRange` bei 36 px.
+- `unarmedDamage` startet bei 5 und muss eine positive ganze Zahl unter dem bewaffneten Schaden sein. Alle Ausrüstungswerte sind positiv. Die Standardwerte stehen in `EQUIPMENT` in `gameConfig.js`.
