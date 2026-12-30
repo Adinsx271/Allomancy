@@ -20,4 +20,13 @@
 
 `world/SpatialIndex.js` gruppiert mehr als 64 ortsfeste Einträge in Zellen von 16 × 16 Tiles. Abfragen liefern Kandidaten in Originalreihenfolge. Die Aufrufer prüfen weiterhin die genauen Grenzen. Bei kleinen Listen oder sehr großen Suchfenstern signalisiert `null` den vollständigen Durchlauf. Eine leere Trefferliste bedeutet dagegen keine Kandidaten. Bewegliche Münzen und Ausrüstung werden separat berücksichtigt. Beim Verschieben ortsfester Objekte müsste der Index neu aufgebaut werden.
 
-Der Editor verwendet eine gemeinsame Auswertung pro Aktualisierung. Vollständige Raster, Verlauf, aktive Gegner und Spielstandkopien kosten weiterhin Speicher oder Rechenzeit. Vor einer Umstellung auf abschnittsweises Laden die [Messungen](testing.md) auf repräsentativen Karten wiederholen.
+### Gelände zur Laufzeit
+
+Bis einschließlich 65.536 Zellen verwendet das Spiel das bisherige Zeilenraster mit gemeinsam genutzten Leerzeilen. Bei größeren Flächen speichert `shared/levels/terrainChunks.js` die normalisierten Rechtecke in einem räumlichen Baum. Der Schwellenwert wählt die Darstellung im Speicher. Breite und Höhe bleiben unverändert.
+
+- Nur `src/world/LevelAccess.js` muss beide Speicherformen kennen. Für Geländeabfragen innerhalb der Karte dienen `hasSolidTerrain` und `visualTileAt`. `isSolidTile` prüft zusätzlich die Seitenränder und dynamische Hindernisse.
+- Beim ersten Zugriff auf einen Abschnitt von 32 × 32 Tiles werden die überlappenden Rechtecke in Dateireihenfolge eingetragen. Spätere Grafiken überschreiben frühere. Der Wert 0 im Uint16-Raster steht für Luft, Grafikindizes werden um eins versetzt gespeichert.
+- Pro Level bleiben höchstens 64 Abschnitte in Einfügereihenfolge gespeichert. Leere Abschnitte brauchen keinen eigenen Zellpuffer. Die Zellpuffer belegen zusammen höchstens 128 KiB pro Level. Index, Rechtecke, temporäre Trefferlisten und Objekte kommen hinzu. Viele überlappende Flächen oder häufige Ortswechsel können die Abfrage verteuern.
+- Das Gelände bleibt während der Simulation statisch. Türen, Gegner und Metallziele liegen außerhalb dieses Speichers. Das Entfernen eines Abschnitts ändert weder Objektidentitäten noch die Simulation. Spielstände enthalten keinen Abschnittsindex.
+
+Das Spiel lädt alle Projektdateien zu Beginn. Der Editor bearbeitet weiter vollständige Raster, lokale Verlaufseinträge sichern nur betroffene Zeilen. Vor Änderungen an diesen Grenzen die [Messungen](testing.md) wiederholen.

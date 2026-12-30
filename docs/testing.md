@@ -61,3 +61,11 @@ Linux, Node 24.22.3 und Chromium 156.0.8078.79 im Headless-Betrieb, teilweise mi
 ## Ortsfeste Objekte
 
 `node tools/measure-spatial.mjs` vergleicht 2.000 Ausschnitte in einer synthetischen Reihe mit 50.000 Objekten. Der Test prüft die exakte Reihenfolge der Treffer und meldet Aufbau und Suchzeiten separat. Er misst weder Zeichnen noch Bildrate.
+
+## Gelände und Abschnittsgrenzen
+
+`node --expose-gc tools/measure-runtime-grid.mjs` misst Aufbau, Abfragen an 128 Positionen und 100.000 lokale Kollisionstests mit Grafikabfrage bei festem Boden. Der Median aus fünf Läufen nach einem Aufwärmlauf enthält getrennte Zeiten und die ungefähre Differenz von Heap und ArrayBuffer nach Garbage Collection. Die Speicherdifferenz ist kein Spitzenwert. Bei kleinen Werten kann Messrauschen überwiegen. Zum Vergleich denselben Skriptstand im alten Checkout ohne Zusatzoption verwenden.
+
+`node --expose-gc tools/measure-runtime-grid.mjs --large` ergänzt sehr breite, hohe und flächige Karten. Die dichten Fälle bestehen aus einem einzigen großen Rechteck. Sie prüfen die Abhängigkeit von der Fläche. Für stark fragmentiertes Gelände sind zusätzliche Messungen mit repräsentativen Projektdaten nötig.
+
+`node --test tests/integration/terrainChunks.test.js` vergleicht Rasterwerte und Zeichenaufrufe, prüft die Wiederherstellung verdrängter Abschnitte, Editor-Rundlauf, Türzustände und eine entfernte Wache. `npm run test:browser -- largeTerrain.spec.mjs` verschiebt die Checkpointprobe nur im Browser-Test über zwei Abschnittsgrenzen.

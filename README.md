@@ -138,7 +138,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Der aktuelle Rasteraufbau benötigt darstellbare JavaScript-Arraylängen, sichere Zellindizes und Speicher für die gesamte Fläche. Sehr große Karten können den Browser überlasten. Für spätere große Spielwelten sollten Spiel und Editor nur benötigte Kartenabschnitte laden und Bearbeitungen abschnittsweise speichern. Eine solche Aufteilung ist noch nicht implementiert. Ein Entwurf ist erst spielbar, wenn die stehende Figur am Spawnpunkt vollständig Platz hat.
+Levelmaße sind positive ganze Tilezahlen ohne feste Spielgrenze. Das Spiel dekodiert große Gelände in [Abschnitten](docs/architecture.md#kosten-großer-karten). Alle Projektdateien und Objekte werden weiterhin vollständig geladen. Der Editor benötigt Speicher für die gesamte Rasterfläche, auch beim Import. Darstellbare JavaScript-Arraylängen, sichere Zellindizes und verfügbarer Arbeitsspeicher bleiben technische Grenzen. Ein Entwurf ist erst spielbar, wenn die stehende Figur am Spawnpunkt vollständig Platz hat.
 
 Die Simulation nutzt einen festen Zeitschritt von 60 Hz. Das Zeichnen wird mit `requestAnimationFrame` an den Browser gekoppelt. `levels/manifest.json` führt alle Leveldateien auf und bestimmt über `startLevel` den Einstiegspunkt. Jedes Level besitzt eine eigene JSON-Datei mit Name, Größe und Spawnpunkt in Tile-Koordinaten. Rechteckige feste Geometrie steht unter `areas`; Metall, Ausgänge, Türen, Schalter und Gefahren sind eigenständige Einträge unter `objects`. Der optionale Wert `tile` wählt eine der 640 Grafiken aus `Tileset.png`; ohne ihn wird die jeweilige Standardgrafik verwendet.
 
