@@ -9,7 +9,11 @@ for (const large of [false, true])
         async ({ page }) => {
             await page.goto("/level-editor/");
             const level = JSON.parse(readFileSync("levels/test/objects/objects.json", "utf8"));
-            if (large) Object.assign(level, { width: 8192, height: 512 });
+            if (large) {
+                Object.assign(level, { width: 1048576, height: 16384 });
+                level.objects.push({ id: "far", type: "metal", x: 1048575, y: 16383 });
+                page.on("dialog", (d) => d.accept());
+            }
             level.objects.push({ type: "guard", x: 18, y: 11, armorMetal: 1 });
             await page.locator("#file-input").setInputFiles({
                 name: "probe.json",
@@ -18,6 +22,27 @@ for (const large of [false, true])
             });
             const name = page.locator("#level-name");
             await expect(name).toHaveValue("Objektprüfung");
+            if (large) {
+                const lines = await page.locator("#editor-canvas").evaluate((canvas) => {
+                    const ctx = canvas.getContext("2d");
+                    const original = ctx.lineTo;
+                    let count = 0;
+                    ctx.lineTo = function (...args) {
+                        count++;
+                        return original.apply(this, args);
+                    };
+                    try {
+                        const zoom = globalThis.document.querySelector("#zoom");
+                        zoom.value = "100";
+                        zoom.dispatchEvent(new globalThis.Event("input"));
+                        return count;
+                    } finally {
+                        ctx.lineTo = original;
+                    }
+                });
+                expect(lines).toBeGreaterThan(0);
+                expect(lines).toBeLessThan(1000);
+            }
             await name.fill("Mein Test");
             await name.press("Tab");
             for (let i = 0; i < 2; i++) {
@@ -37,9 +62,10 @@ for (const large of [false, true])
                             m.switches.length,
                             m.doors.get("gate").open,
                             game.coinInventory,
+                            m.objects.some((o) => o.id === "far" && o.x === 1048575 && o.y === 16383),
                         ];
                     });
-                await expect.poll(state).toEqual(["playing", "Mein Test", 1, 1, false, 5]);
+                await expect.poll(state).toEqual(["playing", "Mein Test", 1, 1, false, 5, large]);
                 await page.keyboard.press("Space");
                 await expect.poll(async () => (await state())[5]).toBe(4);
                 await page.keyboard.press("Escape");

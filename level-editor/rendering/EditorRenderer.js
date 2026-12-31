@@ -166,11 +166,12 @@ export function createEditorRenderer(editor, actions) {
         editor.context.beginPath();
         editor.context.strokeStyle = size >= 20 ? "#8290aa24" : "#8290aa14";
         editor.context.lineWidth = 1;
-        for (let x = 0; x <= editor.level.width; x++) {
+        const { left, right, top, bottom } = visibleTileBounds(size);
+        for (let x = left; x <= right + 1; x++) {
             editor.context.moveTo(Math.round(x * size) + 0.5, 0);
             editor.context.lineTo(Math.round(x * size) + 0.5, editor.level.height * size);
         }
-        for (let y = 0; y <= editor.level.height; y++) {
+        for (let y = top; y <= bottom + 1; y++) {
             editor.context.moveTo(0, Math.round(y * size) + 0.5);
             editor.context.lineTo(editor.level.width * size, Math.round(y * size) + 0.5);
         }
