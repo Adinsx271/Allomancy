@@ -84,3 +84,18 @@ Median aus fünf Läufen je Karte mit Node 24.22.3 im Cloud-Workspace, jeweils v
 | 4096 × 512, 508            | 64,11 → 63,67 | 18,72 → 8,46 | 27,65 → 31,52 | 33,50 → 34,36 |
 
 Dichte Karten sparen kaum Speicher. Die Kopie und der Export waren dort etwas langsamer. Die Messwerte hängen von Laufzeit und Systemlast ab. Die Zeilenanzahl bleibt proportional zur Höhe. Weit rechts gesetzte oder wieder entfernte Zellen können lange Zeilen hinterlassen. Export benötigt zusätzlich einen Spaltenpuffer. Bereichskopien erfassen auch Leerraum im ausgewählten Rechteck. Bei Karten mit verstreuten Einzelzellen über die gesamte Breite wäre eine Aufteilung in Spaltenabschnitte separat zu messen.
+
+### Horizontale Editorabschnitte
+
+`node --expose-gc tools/measure-editor-sections.mjs` prüft entfernte Objekte und breite Bodenflächen. Für den Vergleich das identische Skript in einem separaten Checkout der Basis `2037092` unter `tools/` ausführen. Jeweils fünf Durchläufe pro Fall, Median, Node 24.22.3, ohne parallele Browserprüfung. Der Heap enthält Entwurf und eine Kopie beider Raster nach Speicherbereinigung. Die Zeiten messen Modelloperationen ohne Dateizugriff, DOM oder JSON-Text.
+
+| Karte                    |    Heap (MiB) |   Import (ms) |    Kopie (ms) |   Export (ms) |
+| ------------------------ | ------------: | ------------: | ------------: | ------------: |
+| 1.048.576 × 16.384, Rand |  66,51 → 2,52 |   2,27 → 2,70 | 342,11 → 3,20 |  38,26 → 0,70 |
+| 4096 × 512, Voll         | 63,48 → 63,48 |   7,22 → 8,68 | 26,51 → 31,84 |  37,42 → 9,81 |
+| 32.768 × 64, Voll        | 59,01 → 59,01 | 19,46 → 17,25 | 15,31 → 13,10 |  31,52 → 7,13 |
+| 32.768 × 64, Hälften     | 59,01 → 59,01 | 25,73 → 24,47 | 22,72 → 19,60 | 29,65 → 37,99 |
+
+Die Randkarte enthält Schalter und Tür beidseits einer Abschnittsgrenze, acht feste Zellen und ein Ziel rechts unten. Die dichten Karten sind ab der sechsten Zeile über die ganze Breite gefüllt. Bei „Hälften“ haben die zwei Seiten unterschiedliche Grafiken. Nur zusammenhängende, einheitliche Rechtecke über die gesamte Breite erlauben das Überspringen bereits geprüfter Zeilen. Beim geteilten Boden war der Export in diesem Lauf langsamer. Zeitmessungen schwanken mit Speicherbereinigung und Systemlast.
+
+`node --test tests/integration/editorSections.test.js` prüft Kopie, Referenzen, Größenwechsel, Verlauf und Flächengrenzen. Der große Fall in `tests/browser/playtest.spec.mjs` importiert eine Karte dieser Randgröße mit einem Metallobjekt rechts unten, zählt Zeichenoperationen bei 100 Prozent Zoom und prüft im zweimaligen Direkttest dessen Position. Die Speicherwarnung wird für diese synthetische Karte bestätigt.

@@ -30,3 +30,11 @@ Bis einschließlich 65.536 Zellen verwendet das Spiel das bisherige Zeilenraster
 - Das Gelände bleibt während der Simulation statisch. Türen, Gegner und Metallziele liegen außerhalb dieses Speichers. Das Entfernen eines Abschnitts ändert weder Objektidentitäten noch die Simulation. Spielstände enthalten keinen Abschnittsindex.
 
 Das Spiel lädt alle Projektdateien zu Beginn. Im Editor sind die Maße am Level verbindlich. Ab 65.536 Zellen beginnen beide Raster mit kurzen, unabhängigen Zeilen. Fehlende Werte entsprechen Leerraum bzw. keiner Grafik. Die Schwelle bestimmt allein die interne Darstellung. Import, Export und Verlauf behalten die Reihenfolge und die Objekt-IDs. Lokale Verlaufseinträge sichern nur betroffene Zeilen. Vor Änderungen an diesen Grenzen die [Messungen](testing.md) wiederholen.
+
+### Horizontale Abschnitte im Editor
+
+Der Editor behält den direkten Zugriff über Zeile und Spalte. Bei Zeilen mit mehr als 16.384 Positionen ermitteln Statistik und Export aus den tatsächlich gesetzten Array-Indizes Abschnitte zu je 256 Spalten. Benachbarte Abschnitte werden zusammengefasst. Die Bereiche entstehen bei jedem Durchlauf neu, damit Pinsel, Radierer und direkte Änderungen sofort sichtbar sind. Rasterkopien übernehmen bei diesen Zeilen nur vorhandene Einträge.
+
+Bekannt dicht gefüllte Zeilen nutzen weiterhin lineare Durchläufe und Array-Kopien. Eine WeakMap merkt sich dafür die Länge beim Befüllen. Bei einer Verlängerung greift wieder der Abschnittspfad. Für die Flächenzusammenfassung nutzt der Export oberhalb von 65.536 Spalten ein dünn belegtes Array mit exklusiven Unterkanten. Die Schwellen wählen interne Verfahren. Im Level- und Spielstandformat erscheinen sie nicht.
+
+Die Rasterlinien werden nur im sichtbaren Bereich gezeichnet. Die Höhe bestimmt weiterhin die Zahl der Zeilen. Ein großes markiertes Rechteck speichert beim Kopieren bewusst auch seine leeren Zellen, weil diese vorhandene Ziele beim Einfügen überschreiben können. Sehr breite, durch viele Einzelstriche dicht belegte Zeilen können beim Auflisten der Indizes zusätzlichen Speicher brauchen. Vorhandene Speicherwarnungen bleiben konservativ.
