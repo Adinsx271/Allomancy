@@ -1,10 +1,5 @@
 import { expect, test } from "@playwright/test";
-const title = async (page) => {
-    await page.waitForFunction(async () => (await import("/src/core/GameState.js")).game?.state === "title", null, {
-        polling: 50,
-        timeout: 3000,
-    });
-};
+import { title } from "./title.mjs";
 const read = (page) =>
     page.evaluate(async () => {
         const { game: g } = await import("/src/core/GameState.js");
@@ -47,9 +42,7 @@ test("Zehn Lektionen linear mit Eingaben, Autosaves und Fortsetzen", async ({ pa
     const resume = async () => {
         await page.keyboard.up("d");
         await page.reload();
-        await expect
-            .poll(() => page.evaluate(async () => (await import("/src/core/GameState.js")).game?.state))
-            .toBe("title");
+        await title(page);
         await key("Enter");
         return read(page);
     };
