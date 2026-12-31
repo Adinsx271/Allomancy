@@ -1,3 +1,4 @@
+import { columnRanges } from "../model/columns.js";
 import { TILE, coordinateKey, getTypeForTile } from "../model/editor-model.js";
 export function createRefresh(editor, actions) {
     function refreshEditor() {
@@ -33,21 +34,26 @@ export function createRefresh(editor, actions) {
         const objects = [{ type: "spawn", x: editor.level.spawn[0], y: editor.level.spawn[1] }];
         for (let y = 0; y < editor.level.height; y++) {
             const row = editor.level.tiles[y];
-            counts[TILE.empty] += editor.level.width - row.length;
-            for (let x = 0; x < row.length; x++) {
-                const value = row[x] ?? TILE.empty;
-                counts[value]++;
-                if (value < TILE.metal) continue;
-                const type = getTypeForTile(value);
-                const data = actions.ensureObjectData(x, y, type);
-                objects.push({
-                    ...data,
-                    type,
-                    x,
-                    y,
-                    targetLevel: type === "goal" ? (editor.level.goalTargets[coordinateKey(x, y)] ?? "") : undefined,
-                });
-            }
+            counts[TILE.empty] += editor.level.width;
+            if (!row.length) continue;
+            for (const [start, end] of columnRanges(row))
+                for (let x = start; x < end; x++) {
+                    const value = row[x] ?? TILE.empty;
+                    if (value === TILE.empty) continue;
+                    counts[TILE.empty]--;
+                    counts[value]++;
+                    if (value < TILE.metal) continue;
+                    const type = getTypeForTile(value);
+                    const data = actions.ensureObjectData(x, y, type);
+                    objects.push({
+                        ...data,
+                        type,
+                        x,
+                        y,
+                        targetLevel:
+                            type === "goal" ? (editor.level.goalTargets[coordinateKey(x, y)] ?? "") : undefined,
+                    });
+                }
         }
         return { counts, objects };
     }

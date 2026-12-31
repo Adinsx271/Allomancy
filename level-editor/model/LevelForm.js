@@ -1,3 +1,4 @@
+import { copyRow } from "./columns.js";
 import { checkAllocation, rasterBytes } from "./grid-memory.js";
 import { isValidLevelSize } from "../../shared/levels/levelValidation.js";
 
@@ -19,8 +20,8 @@ export function createLevelForm(editor, actions) {
         const visuals = createVisualGrid(width, height);
         for (let y = 0; y < Math.min(height, editor.level.height); y++) {
             if (!tiles[y].length) {
-                tiles[y] = editor.level.tiles[y].slice(0, width);
-                visuals[y] = editor.level.visuals[y].slice(0, width);
+                tiles[y] = copyRow(editor.level.tiles[y], width);
+                visuals[y] = copyRow(editor.level.visuals[y], width);
                 continue;
             }
             for (let x = 0; x < Math.min(width, editor.level.tiles[y].length); x++) {

@@ -1,3 +1,4 @@
+import { noteDense, columnRanges } from "./columns.js";
 import { LevelCore } from "../../shared/levels/levelModel.js";
 
 import { isValidLevelSize } from "../../shared/levels/levelValidation.js";
@@ -73,8 +74,8 @@ export function createBlankLevel(name, width, height, withFloor = false) {
     };
     if (withFloor) {
         for (let y = surface; y < height; y++) {
-            result.tiles[y] = Array(width).fill(TILE.solid);
-            result.visuals[y] = Array(width).fill(DEFAULT_VISUAL[TILE.solid]);
+            result.tiles[y] = noteDense(Array(width).fill(TILE.solid));
+            result.visuals[y] = noteDense(Array(width).fill(DEFAULT_VISUAL[TILE.solid]));
         }
     }
     return result;
@@ -145,31 +146,42 @@ export function serializeLevel(level) {
     const ordered = [];
     const areas = [];
     // Objekt- und Geländesuche teilen einen Durchlauf. Pro Spalte gilt das exklusive Ende der letzten Fläche.
-    const coveredUntil = new Uint32Array(level.width);
+    // Bei sehr breiten Karten bleiben unbenutzte Spalten undefiniert.
+    const coveredUntil = level.width <= 65536 ? new Uint32Array(level.width) : [];
     for (let y = 0; y < level.height; y++) {
         const row = level.tiles[y];
-        for (let x = 0; x < row.length; x++) {
-            const value = row[x] ?? TILE.empty;
-            if (value === TILE.solid && coveredUntil[x] <= y) {
-                x += appendSolidArea(level, x, y, coveredUntil, areas) - 1;
-                continue;
+        if (!row.length) continue;
+        const ranges = columnRanges(row);
+        for (let i = 0; i < ranges.length; i++) {
+            const start = ranges[i][0],
+                end = ranges[i][1];
+            for (let x = start; x < end; x++) {
+                const value = row[x] ?? TILE.empty;
+                if (value === TILE.solid && !(coveredUntil[x] > y)) {
+                    const width = appendSolidArea(level, x, y, coveredUntil, areas);
+                    // Eine über die gesamte Breite geprüfte Fläche enthält keine Objekte.
+                    if (width === level.width) y += areas.at(-1).height - 1;
+                    x += width - 1;
+                    continue;
+                }
+                if (value < TILE.metal) continue;
+                const type = getTypeForTile(value);
+                const key = coordinateKey(x, y);
+                const data = level.objectData[key];
+                if (!data?.id) throw new Error(`Objekt bei ${key} besitzt keine ID.`);
+                const object = { id: data.id, type, x, y, tile: level.visuals[y][x] ?? DEFAULT_VISUAL[value] };
+                if (type === "goal") {
+                    const targetLevel = level.goalTargets[key]?.trim();
+                    if (targetLevel) object.targetLevel = targetLevel;
+                } else if (type === "switch" && data.targetDoor) object.targetDoor = data.targetDoor;
+                else if (type === "door" && data.open) object.open = true;
+                else if (type === "hazard") object.damage = data.damage ?? 1;
+                if (type === "metal" && data.metalAmount !== undefined) object.metalAmount = data.metalAmount;
+                if (type === "guard") for (const key of guardFields(data)) object[key] = data[key];
+                if (data.sourceIndex !== undefined)
+                    ordered.push({ index: data.sourceIndex, slot: objects.length, object });
+                objects.push(object);
             }
-            if (value < TILE.metal) continue;
-            const type = getTypeForTile(value);
-            const key = coordinateKey(x, y);
-            const data = level.objectData[key];
-            if (!data?.id) throw new Error(`Objekt bei ${key} besitzt keine ID.`);
-            const object = { id: data.id, type, x, y, tile: level.visuals[y][x] ?? DEFAULT_VISUAL[value] };
-            if (type === "goal") {
-                const targetLevel = level.goalTargets[key]?.trim();
-                if (targetLevel) object.targetLevel = targetLevel;
-            } else if (type === "switch" && data.targetDoor) object.targetDoor = data.targetDoor;
-            else if (type === "door" && data.open) object.open = true;
-            else if (type === "hazard") object.damage = data.damage ?? 1;
-            if (type === "metal" && data.metalAmount !== undefined) object.metalAmount = data.metalAmount;
-            if (type === "guard") for (const key of guardFields(data)) object[key] = data[key];
-            if (data.sourceIndex !== undefined) ordered.push({ index: data.sourceIndex, slot: objects.length, object });
-            objects.push(object);
         }
     }
     // Gleichstände bei Gefahren, Ausgängen und Metallzielen hängen von der Reihenfolge ab.
@@ -206,6 +218,8 @@ export function parseDefinition(definition, fileName = "level.json", beforeAlloc
                 if (visuals.length < end) visuals.length = end;
                 tiles.fill(TILE.solid, area.x, end);
                 visuals.fill(area.tile, area.x, end);
+                noteDense(tiles);
+                noteDense(visuals);
                 continue;
             }
             for (let x = area.x; x < area.x + area.width; x++) {
@@ -237,27 +251,28 @@ function appendSolidArea(level, x, y, coveredUntil, areas) {
     const visualTile = level.visuals[y][x] ?? DEFAULT_VISUAL[TILE.solid];
     while (
         x + width < level.width &&
-        coveredUntil[x + width] <= y &&
+        !(coveredUntil[x + width] > y) &&
         level.tiles[y][x + width] === TILE.solid &&
         (level.visuals[y][x + width] ?? DEFAULT_VISUAL[TILE.solid]) === visualTile
     )
         width++;
     let height = 1;
-    while (y + height < level.height && rowIsSolidAndUnvisited(level, x, y + height, width, coveredUntil, visualTile))
-        height++;
-    coveredUntil.fill(y + height, x, x + width);
+    while (y + height < level.height && matchesSolidRow(level, x, y + height, width, visualTile)) height++;
+    if (Array.isArray(coveredUntil)) {
+        for (let i = x; i < x + width; i++) coveredUntil[i] = y + height;
+    } else coveredUntil.fill(y + height, x, x + width);
 
     areas.push({ type: "solid", x, y, width, height, tile: visualTile });
     return width;
 }
 
-function rowIsSolidAndUnvisited(level, x, y, width, coveredUntil, visualTile) {
+// Frühere Rechtecke beginnen spätestens in der aktuellen Startzeile.
+// Freie Spalten dieser Zeile können deshalb darunter nicht bereits belegt sein.
+function matchesSolidRow(level, x, y, width, visualTile) {
+    const tiles = level.tiles[y],
+        visuals = level.visuals[y];
     for (let column = x; column < x + width; column++) {
-        if (
-            coveredUntil[column] > y ||
-            level.tiles[y][column] !== TILE.solid ||
-            (level.visuals[y][column] ?? DEFAULT_VISUAL[TILE.solid]) !== visualTile
-        )
+        if (tiles[column] !== TILE.solid || (visuals[column] ?? DEFAULT_VISUAL[TILE.solid]) !== visualTile)
             return false;
     }
     return true;

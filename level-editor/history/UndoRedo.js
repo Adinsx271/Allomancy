@@ -1,3 +1,4 @@
+import { copyRow } from "../model/columns.js";
 import { snapshotRows } from "../model/grid-memory.js";
 export function createUndoRedo(editor, actions) {
     function snapshot(rows) {
@@ -28,8 +29,8 @@ export function createUndoRedo(editor, actions) {
             width: state.width,
             height: state.height,
             spawn: [...state.spawn],
-            tiles: state.rows ? editor.level.tiles : state.tiles.map((row) => row.slice()),
-            visuals: state.rows ? editor.level.visuals : state.visuals.map((row) => row.slice()),
+            tiles: state.rows ? editor.level.tiles : state.tiles.map((row) => copyRow(row)),
+            visuals: state.rows ? editor.level.visuals : state.visuals.map((row) => copyRow(row)),
             goalTargets: { ...state.goalTargets },
             objectData: structuredClone(state.objectData),
         };
@@ -40,7 +41,7 @@ export function createUndoRedo(editor, actions) {
     function rememberRow(y) {
         const rows = editor.history.undo.at(-1)?.rows;
         if (rows && !rows.has(y))
-            rows.set(y, { tiles: editor.level.tiles[y].slice(), visuals: editor.level.visuals[y].slice() });
+            rows.set(y, { tiles: copyRow(editor.level.tiles[y]), visuals: copyRow(editor.level.visuals[y]) });
     }
     function pushHistory() {
         begin();

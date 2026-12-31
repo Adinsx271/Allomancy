@@ -1,3 +1,4 @@
+import { copyRow } from "../model/columns.js";
 import { TILE, coordinateKey, serializeLevel } from "../model/editor-model.js";
 import { getSpawnIssue } from "../../shared/levels/levelValidation.js";
 
@@ -51,8 +52,8 @@ export function pasteRegion(level, region, { x, y }) {
         goalTargets: { ...level.goalTargets },
     };
     for (let row = y; row < y + height; row++) {
-        draft.tiles[row] = level.tiles[row].slice();
-        draft.visuals[row] = level.visuals[row].slice();
+        draft.tiles[row] = copyRow(level.tiles[row]);
+        draft.visuals[row] = copyRow(level.visuals[row]);
     }
     const reserved = new Set();
     for (const data of Object.values(level.objectData)) {
