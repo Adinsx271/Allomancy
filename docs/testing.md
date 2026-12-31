@@ -69,3 +69,18 @@ Linux, Node 24.22.3 und Chromium 156.0.8078.79 im Headless-Betrieb, teilweise mi
 `node --expose-gc tools/measure-runtime-grid.mjs --large` ergänzt sehr breite, hohe und flächige Karten. Die dichten Fälle bestehen aus einem einzigen großen Rechteck. Sie prüfen die Abhängigkeit von der Fläche. Für stark fragmentiertes Gelände sind zusätzliche Messungen mit repräsentativen Projektdaten nötig.
 
 `node --test tests/integration/terrainChunks.test.js` vergleicht Rasterwerte und Zeichenaufrufe, prüft die Wiederherstellung verdrängter Abschnitte, Editor-Rundlauf, Türzustände und eine entfernte Wache. `npm run test:browser -- largeTerrain.spec.mjs` verschiebt die Checkpointprobe nur im Browser-Test über zwei Abschnittsgrenzen.
+
+### Editorzeilen bei großen Karten
+
+`node --expose-gc tools/measure-editor-rows.mjs` misst das Einlesen eines normalisierten Entwurfs, eine unabhängige Kopie beider Raster und die Rückwandlung ins Levelmodell. Jede Karte hat ein Ziel am rechten Rand. Der Heapwert ist die Differenz nach Speicherbereinigung einschließlich der gehaltenen Rasterkopie. Er erfasst weder Spitzenverbrauch noch Browserdarstellung oder JSON-Text. Für den Vergleich dasselbe Messskript auch unter `tools/` der Basis `dc34d62` ausführen.
+
+Median aus fünf Läufen je Karte mit Node 24.22.3 im Cloud-Workspace, jeweils vorher → nachher.
+
+| Breite × Höhe, Bodenzeilen |    Heap (MiB) |  Import (ms) |    Kopie (ms) |   Export (ms) |
+| -------------------------- | ------------: | -----------: | ------------: | ------------: |
+| 8192 × 512, 0              | 128,11 → 0,20 | 36,99 → 0,24 |  44,07 → 0,54 |  26,86 → 0,56 |
+| 8192 × 512, 4              | 128,12 → 1,20 | 33,68 → 0,39 |  44,06 → 0,73 |  28,63 → 2,26 |
+| 512 × 8192, 4              | 129,75 → 1,33 | 44,20 → 1,20 |  63,91 → 0,74 |  35,06 → 0,21 |
+| 4096 × 512, 508            | 64,11 → 63,67 | 18,72 → 8,46 | 27,65 → 31,52 | 33,50 → 34,36 |
+
+Dichte Karten sparen kaum Speicher. Die Kopie und der Export waren dort etwas langsamer. Die Messwerte hängen von Laufzeit und Systemlast ab. Die Zeilenanzahl bleibt proportional zur Höhe. Weit rechts gesetzte oder wieder entfernte Zellen können lange Zeilen hinterlassen. Export benötigt zusätzlich einen Spaltenpuffer. Bereichskopien erfassen auch Leerraum im ausgewählten Rechteck. Bei Karten mit verstreuten Einzelzellen über die gesamte Breite wäre eine Aufteilung in Spaltenabschnitte separat zu messen.
