@@ -32,8 +32,10 @@ export function createRefresh(editor, actions) {
         const counts = Array(Object.keys(TILE).length).fill(0);
         const objects = [{ type: "spawn", x: editor.level.spawn[0], y: editor.level.spawn[1] }];
         for (let y = 0; y < editor.level.height; y++) {
-            for (let x = 0; x < editor.level.width; x++) {
-                const value = editor.level.tiles[y][x];
+            const row = editor.level.tiles[y];
+            counts[TILE.empty] += editor.level.width - row.length;
+            for (let x = 0; x < row.length; x++) {
+                const value = row[x] ?? TILE.empty;
                 counts[value]++;
                 if (value < TILE.metal) continue;
                 const type = getTypeForTile(value);

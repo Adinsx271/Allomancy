@@ -22,7 +22,7 @@ export function createObjectInspector(editor, actions) {
         }
 
         const { x, y } = editor.inspectedTile;
-        const value = editor.level.tiles[y][x];
+        const value = editor.level.tiles[y][x] ?? TILE.empty;
         const type = getTypeForTile(value);
         const typeLabels = getInspectorTypeLabels();
         const fragment = document.createDocumentFragment();

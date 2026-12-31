@@ -14,10 +14,10 @@ for (let i = 0; i < 8; i++) {
     const painted = performance.now();
     actions.undo();
     const undone = performance.now();
-    assert.equal(editor.level.tiles[0][0], i % 2);
+    assert.equal(editor.level.tiles[0][0] ?? 0, i % 2);
     actions.redo();
     const redone = performance.now();
-    assert.equal(editor.level.tiles[0][0], 1 - (i % 2));
+    assert.equal(editor.level.tiles[0][0] ?? 0, 1 - (i % 2));
     if (i) {
         times[0].push(painted - start);
         times[1].push(undone - painted);

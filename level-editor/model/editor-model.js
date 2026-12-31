@@ -73,19 +73,26 @@ export function createBlankLevel(name, width, height, withFloor = false) {
     };
     if (withFloor) {
         for (let y = surface; y < height; y++) {
-            result.tiles[y].fill(TILE.solid);
-            result.visuals[y].fill(DEFAULT_VISUAL[TILE.solid]);
+            result.tiles[y] = Array(width).fill(TILE.solid);
+            result.visuals[y] = Array(width).fill(DEFAULT_VISUAL[TILE.solid]);
         }
     }
     return result;
 }
 
+// Kleine Karten behalten feste Zeilen. Bei großen Karten sind fehlende Zellen leer.
+// Die logische Breite steht immer am Level, unabhängig vom belegten Zeilenende.
+function createRows(width, height, empty) {
+    const compact = width * height >= 65536;
+    return Array.from({ length: height }, () => (compact ? [] : Array(width).fill(empty)));
+}
+
 export function createTileGrid(width, height) {
-    return Array.from({ length: height }, () => Array(width).fill(TILE.empty));
+    return createRows(width, height, TILE.empty);
 }
 
 export function createVisualGrid(width, height) {
-    return Array.from({ length: height }, () => Array(width).fill(null));
+    return createRows(width, height, null);
 }
 
 export function clampInteger(value, minimum, maximum) {
@@ -140,8 +147,9 @@ export function serializeLevel(level) {
     // Objekt- und Geländesuche teilen einen Durchlauf. Pro Spalte gilt das exklusive Ende der letzten Fläche.
     const coveredUntil = new Uint32Array(level.width);
     for (let y = 0; y < level.height; y++) {
-        for (let x = 0; x < level.width; x++) {
-            const value = level.tiles[y][x];
+        const row = level.tiles[y];
+        for (let x = 0; x < row.length; x++) {
+            const value = row[x] ?? TILE.empty;
             if (value === TILE.solid && coveredUntil[x] <= y) {
                 x += appendSolidArea(level, x, y, coveredUntil, areas) - 1;
                 continue;
@@ -189,6 +197,17 @@ export function parseDefinition(definition, fileName = "level.json", beforeAlloc
     parsed.spawn = [...normalized.spawn];
     for (const area of normalized.areas) {
         for (let y = area.y; y < area.y + area.height; y++) {
+            if (area.width >= parsed.width / 2) {
+                // Breite Flächen ohne wiederholtes dynamisches Wachstum eintragen.
+                const end = area.x + area.width;
+                const tiles = parsed.tiles[y],
+                    visuals = parsed.visuals[y];
+                if (tiles.length < end) tiles.length = end;
+                if (visuals.length < end) visuals.length = end;
+                tiles.fill(TILE.solid, area.x, end);
+                visuals.fill(area.tile, area.x, end);
+                continue;
+            }
             for (let x = area.x; x < area.x + area.width; x++) {
                 parsed.tiles[y][x] = TILE.solid;
                 parsed.visuals[y][x] = area.tile;

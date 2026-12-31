@@ -65,7 +65,7 @@ export function createEditorRenderer(editor, actions) {
         const bounds = visibleTileBounds(size);
         for (let y = bounds.top; y <= bounds.bottom; y++) {
             for (let x = bounds.left; x <= bounds.right; x++) {
-                const tile = editor.level.tiles[y][x];
+                const tile = editor.level.tiles[y][x] ?? TILE.empty;
                 if (tile === TILE.empty) continue;
                 const visualTile = editor.level.visuals[y][x] ?? DEFAULT_VISUAL[tile];
                 if (editor.tilesetImage.complete && editor.tilesetImage.naturalWidth > 0) {

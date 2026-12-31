@@ -5,8 +5,8 @@ import { createViewport } from "../../level-editor/tools/Viewport.js";
 import { createLevelForm } from "../../level-editor/model/LevelForm.js";
 import { TILE_SIZE } from "../../level-editor/model/editor-model.js";
 
-function setup() {
-    const { editor, actions } = historyFixture(24, 16);
+function setup(width = 24, height = 16) {
+    const { editor, actions } = historyFixture(width, height);
     const { commitRectangle } = createViewport(editor, actions);
     Object.assign(actions, {
         commitRectangle,
@@ -93,4 +93,36 @@ test("Rechteck, Größenänderung und neuer Strich überqueren die vollständige
         actions.redo();
         assert.deepEqual(editor.level, value);
     }
+});
+
+test("Kurze Rasterzeilen überstehen Pinsel, Pipette, Radierer, Resize und beide Verlaufsrichtungen", () => {
+    const { editor, actions, stroke } = setup(8192, 128);
+    stroke("picker", [8191, 3]);
+    assert.equal(editor.activeTool, "erase");
+    stroke("erase", [8191, 3]);
+    assert.equal(editor.level.tiles[3].length, 0);
+    stroke("brush", [4, 2], [8191, 2]);
+    const painted = structuredClone(editor.level);
+    stroke("erase", [8191, 2]);
+    actions.undo();
+    assert.deepEqual(editor.level, painted);
+    for (const key of ["name", "width", "height", "spawnX", "spawnY", "currentFile"])
+        editor.elements[key] = { valueAsNumber: 12 };
+    const form = createLevelForm(editor, actions);
+    form.resizeLevel();
+    assert.equal(editor.level.tiles[2][4], 1);
+    assert.equal(editor.level.tiles[2][3], 0);
+    assert.equal(editor.level.visuals[2][3], null);
+    editor.elements.width.valueAsNumber = 8192;
+    editor.elements.height.valueAsNumber = 128;
+    form.resizeLevel();
+    const grown = structuredClone(editor.level);
+    assert.equal(grown.tiles[2].length, 12);
+    assert.equal(grown.tiles[127].length, 0);
+    actions.undo();
+    actions.undo();
+    assert.deepEqual(editor.level, painted);
+    actions.redo();
+    actions.redo();
+    assert.deepEqual(editor.level, grown);
 });

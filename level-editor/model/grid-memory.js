@@ -23,10 +23,16 @@ export function checkAllocation(bytes, environment = globalThis) {
 }
 
 // Verlaufseinträge werden nur gelesen. Beim Wiederherstellen erhält der Editor eigene Zeilen.
+function sameRow(row, old) {
+    if (old?.length !== row.length) return false;
+    // every() würde Lücken überspringen und gelöschte Zellen zurückholen.
+    for (let i = 0; i < row.length; i++) if (row[i] !== old[i]) return false;
+    return true;
+}
 export function snapshotRows(rows, previous) {
     return rows.map((row, i) => {
         const old = previous?.[i];
-        if (old?.length === row.length && row.every((cell, x) => cell === old[x])) return old;
+        if (sameRow(row, old)) return old;
         return row.slice();
     });
 }

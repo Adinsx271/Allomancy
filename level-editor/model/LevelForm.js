@@ -18,9 +18,14 @@ export function createLevelForm(editor, actions) {
         const tiles = createTileGrid(width, height);
         const visuals = createVisualGrid(width, height);
         for (let y = 0; y < Math.min(height, editor.level.height); y++) {
-            for (let x = 0; x < Math.min(width, editor.level.width); x++) {
-                tiles[y][x] = editor.level.tiles[y][x];
-                visuals[y][x] = editor.level.visuals[y][x];
+            if (!tiles[y].length) {
+                tiles[y] = editor.level.tiles[y].slice(0, width);
+                visuals[y] = editor.level.visuals[y].slice(0, width);
+                continue;
+            }
+            for (let x = 0; x < Math.min(width, editor.level.tiles[y].length); x++) {
+                tiles[y][x] = editor.level.tiles[y][x] ?? TILE.empty;
+                visuals[y][x] = editor.level.visuals[y][x] ?? null;
             }
         }
         editor.level.width = width;

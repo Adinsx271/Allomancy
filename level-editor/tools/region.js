@@ -1,4 +1,4 @@
-import { coordinateKey, serializeLevel } from "../model/editor-model.js";
+import { TILE, coordinateKey, serializeLevel } from "../model/editor-model.js";
 import { getSpawnIssue } from "../../shared/levels/levelValidation.js";
 
 function checkBounds(level, { x, y, width, height }) {
@@ -30,8 +30,8 @@ export function copyRegion(level, rect) {
             cells.push({
                 i,
                 j,
-                tile: level.tiles[y + j][x + i],
-                visual: level.visuals[y + j][x + i],
+                tile: level.tiles[y + j][x + i] ?? TILE.empty,
+                visual: level.visuals[y + j][x + i] ?? null,
                 data: structuredClone(data),
                 goal: level.goalTargets[key],
             });

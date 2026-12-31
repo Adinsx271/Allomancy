@@ -139,8 +139,8 @@ export function createCanvasTools(editor, actions) {
         if (editor.gesture) editor.gesture.last = key;
         actions.rememberRow(y);
         if (erase) {
-            editor.level.tiles[y][x] = TILE.empty;
-            editor.level.visuals[y][x] = null;
+            if (x < editor.level.tiles[y].length) editor.level.tiles[y][x] = TILE.empty;
+            if (x < editor.level.visuals[y].length) editor.level.visuals[y][x] = null;
             delete editor.level.goalTargets[coordinateKey(x, y)];
             delete editor.level.objectData[coordinateKey(x, y)];
         } else if (editor.activeTile === "spawn") {
@@ -178,7 +178,7 @@ export function createCanvasTools(editor, actions) {
         return `${type}-${suffix}`;
     }
     function pickTile(x, y) {
-        const value = editor.level.tiles[y][x];
+        const value = editor.level.tiles[y][x] ?? TILE.empty;
         if (value === TILE.empty) {
             actions.setTool("erase");
         } else {

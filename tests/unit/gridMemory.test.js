@@ -42,3 +42,11 @@ test("Verlauf teilt nur unveränderte Zeilen und behält frühere Werte nach Än
         [2, 3],
     ]);
 });
+
+test("Eine Lücke ersetzt auch bei gleicher Zeilenlänge einen alten Eintrag", () => {
+    const row = [];
+    row[7] = 2;
+    const [copy] = snapshotRows([row], [[1, 0, 0, 0, 0, 0, 0, 2]]);
+    assert.deepEqual(copy, row);
+    assert.notEqual(copy, row);
+});

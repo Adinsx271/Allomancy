@@ -28,8 +28,8 @@ export function createUndoRedo(editor, actions) {
             width: state.width,
             height: state.height,
             spawn: [...state.spawn],
-            tiles: state.rows ? editor.level.tiles : state.tiles.map((row) => [...row]),
-            visuals: state.rows ? editor.level.visuals : state.visuals.map((row) => [...row]),
+            tiles: state.rows ? editor.level.tiles : state.tiles.map((row) => row.slice()),
+            visuals: state.rows ? editor.level.visuals : state.visuals.map((row) => row.slice()),
             goalTargets: { ...state.goalTargets },
             objectData: structuredClone(state.objectData),
         };
